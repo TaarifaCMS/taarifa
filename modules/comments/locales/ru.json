@@ -1,0 +1,18 @@
+{
+  "admin": {
+    "comments": "Комментарии",
+    "comments_heading": "Модерация комментариев ({count})",
+    "comments_col_author": "Автор",
+    "comments_col_body": "Комментарий",
+    "comments_col_article": "Материал",
+    "comments_status_pending": "На модерации",
+    "comments_approve": "Одобрить",
+    "comments_hide": "Скрыть",
+    "comments_empty": "Комментариев пока нет",
+    "comments_confirm_delete": "Удалить этот комментарий?",
+    "comments_delete_title": "Удаление комментария",
+    "comments_err_moderate": "Ошибка модерации комментария",
+    "comments_err_delete": "Ошибка удаления комментария"
+  },
+  "public": {}
+}

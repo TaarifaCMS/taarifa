@@ -1,0 +1,117 @@
+paths:
+  /comments:
+    x-eov-operation-handler: comments.api.controller
+    get:
+      summary: List comments for moderation
+      operationId: listComments
+      x-eov-operation-handler: comments.api.controller
+      x-roles: [admin, moderator]
+      tags: [Comments]
+      responses:
+        '200':
+          description: Comments list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CommentDto'
+    post:
+      summary: Create a new comment on an article
+      operationId: createComment
+      x-eov-operation-handler: comments.api.controller
+      x-public: true
+      tags: [Comments]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCommentRequest'
+      responses:
+        '201':
+          description: Comment created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentDto'
+
+  /comments/{id}:
+    x-eov-operation-handler: comments.api.controller
+    patch:
+      summary: Approve or hide comment
+      operationId: setCommentState
+      x-eov-operation-handler: comments.api.controller
+      x-roles: [admin, moderator]
+      tags: [Comments]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [state]
+              properties:
+                state:
+                  type: integer
+                  enum: [0, 1]
+      responses:
+        '200':
+          description: State updated
+    delete:
+      summary: Delete comment
+      operationId: deleteComment
+      x-eov-operation-handler: comments.api.controller
+      x-roles: [admin, moderator]
+      tags: [Comments]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Comment deleted
+
+components:
+  schemas:
+    CommentDto:
+      type: object
+      required: [id, article_id, author_name, body, state, created]
+      properties:
+        id:
+          type: integer
+        article_id:
+          type: integer
+        article_title:
+          type: string
+        article_alias:
+          type: string
+        author_name:
+          type: string
+        author_email:
+          type: string
+        body:
+          type: string
+        state:
+          type: integer
+        created:
+          type: string
+
+    CreateCommentRequest:
+      type: object
+      required: [article_id, body]
+      properties:
+        article_id:
+          type: integer
+        body:
+          type: string
+          minLength: 2
+          maxLength: 3000

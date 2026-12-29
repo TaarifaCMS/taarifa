@@ -1,0 +1,18 @@
+{
+  "admin": {
+    "comments": "Коментари",
+    "comments_heading": "Модерација коментара ({count})",
+    "comments_col_author": "Аутор",
+    "comments_col_body": "Коментар",
+    "comments_col_article": "Чланак",
+    "comments_status_pending": "На модерацији",
+    "comments_approve": "Одобри",
+    "comments_hide": "Сакриј",
+    "comments_empty": "Још увек нема коментара",
+    "comments_confirm_delete": "Обрисати овај коментар?",
+    "comments_delete_title": "Брисање коментара",
+    "comments_err_moderate": "Грешка при модерацији коментара",
+    "comments_err_delete": "Грешка при брисању коментара"
+  },
+  "public": {}
+}

@@ -1,0 +1,18 @@
+{
+  "admin": {
+    "comments": "Comments",
+    "comments_col_author": "Author",
+    "comments_col_body": "Comment",
+    "comments_col_article": "Article",
+    "comments_status_pending": "Pending moderation",
+    "comments_approve": "Approve",
+    "comments_hide": "Hide",
+    "comments_empty": "No comments yet",
+    "comments_confirm_delete": "Delete this comment?",
+    "comments_delete_title": "Delete Comment",
+    "comments_err_moderate": "Error moderating comment",
+    "comments_err_delete": "Error deleting comment",
+    "comments_heading": "Comments Moderation ({count})"
+  },
+  "public": {}
+}

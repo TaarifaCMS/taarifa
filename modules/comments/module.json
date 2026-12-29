@@ -1,0 +1,19 @@
+{
+  "name": "comments",
+  "version": "0.1.0",
+  "enabled": true,
+  "order": 35,
+  "routePrefixes": ["/comments"],
+  "requires": [],
+  "adminMenu": [
+    {
+      "section": "audience",
+      "tab": "comments",
+      "href": "/admin/comments",
+      "labelKey": "admin.comments",
+      "icon": "💬",
+      "roles": ["admin", "moderator"],
+      "order": 10
+    }
+  ]
+}

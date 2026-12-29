@@ -86,6 +86,23 @@ export interface CreateBannerRequest {
   ordering?: number;
 }
 
+export interface CommentDto {
+  id: number;
+  article_id: number;
+  article_title?: string;
+  article_alias?: string;
+  author_name: string;
+  author_email?: string;
+  body: string;
+  state: number;
+  created: string;
+}
+
+export interface CreateCommentRequest {
+  article_id: number;
+  body: string;
+}
+
 export interface MenuTypeDto {
   id: number;
   menutype: string;

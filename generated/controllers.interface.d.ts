@@ -50,6 +50,19 @@ export interface BannersControllerInterface {
 
 }
 
+export interface CommentsControllerInterface {
+  listComments(req: Request<any, CommentDto[], any>, res: Response<CommentDto[]>, next: NextFunction): Promise<any>;
+
+  createComment(req: Request<any, CommentDto, CreateCommentRequest>, res: Response<CommentDto>, next: NextFunction): Promise<any>;
+
+  setCommentState(req: Request<any, any, {
+  state: '0' | '1';
+}>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  deleteComment(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
+
+}
+
 export interface MenusControllerInterface {
   listMenuTypes(req: Request<any, MenuTypeDto[], any>, res: Response<MenuTypeDto[]>, next: NextFunction): Promise<any>;
 
