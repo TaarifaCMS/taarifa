@@ -241,7 +241,8 @@
     "wm_slot_center_top": "center_top (Above center articles)",
     "wm_slot_center_bottom": "center_bottom (Below center articles)",
     "wm_slot_before_article": "before_article (Inside article before text)",
-    "wm_slot_after_article": "after_article (Inside article after text)"
+    "wm_slot_after_article": "after_article (Inside article after text)",
+    "ai_col_actions": "Actions"
   },
   "editor": {
     "new_title": "New Article",

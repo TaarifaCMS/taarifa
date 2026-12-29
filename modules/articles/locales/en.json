@@ -4,7 +4,8 @@
     "articles_err_state": "Error updating article status",
     "articles_featured_badge": "Featured",
     "articles_empty": "No articles yet",
-    "art_new": "New Article"
+    "art_new": "New Article",
+    "create_article": "New Article"
   },
   "public": {
     "articles_list": "Articles ({count})",

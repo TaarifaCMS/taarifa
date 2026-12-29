@@ -4,7 +4,8 @@
     "articles_err_state": "Ошибка изменения статуса материала",
     "articles_featured_badge": "На главной",
     "articles_empty": "Материалов пока нет",
-    "art_new": "Новая статья"
+    "art_new": "Новая статья",
+    "create_article": "Новая статья"
   },
   "public": {
     "articles_list": "Материалы газеты ({count})",

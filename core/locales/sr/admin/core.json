@@ -241,7 +241,8 @@
     "wm_slot_center_top": "center_top (Изнад чланака у центру)",
     "wm_slot_center_bottom": "center_bottom (Испод чланака у центру)",
     "wm_slot_before_article": "before_article (У чланку испред текста)",
-    "wm_slot_after_article": "after_article (У чланку иза текста)"
+    "wm_slot_after_article": "after_article (У чланку иза текста)",
+    "ai_col_actions": "Акције"
   },
   "editor": {
     "new_title": "Нови чланак",

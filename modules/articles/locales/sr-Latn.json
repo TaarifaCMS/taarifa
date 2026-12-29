@@ -4,7 +4,8 @@
     "articles_err_state": "Greška pri promeni statusa članka",
     "articles_featured_badge": "Na početnoj",
     "articles_empty": "Još uvek nema članaka",
-    "art_new": "Novi članak"
+    "art_new": "Novi članak",
+    "create_article": "Novi članak"
   },
   "public": {
     "articles_list": "Članci ({count})",
