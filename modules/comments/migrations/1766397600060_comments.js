@@ -4,7 +4,7 @@ exports.up = (pgm) => {
   const p = env.db.prefix;
 
   pgm.sql(`
-    CREATE TABLE ${p}comments (
+    CREATE TABLE IF NOT EXISTS ${p}comments (
       id SERIAL PRIMARY KEY,
       article_id INT NOT NULL,
       language_id INT NULL REFERENCES ${p}languages(lang_id) ON DELETE SET NULL,
@@ -17,7 +17,7 @@ exports.up = (pgm) => {
       created TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
 
-    CREATE INDEX idx_${p}comments_article_state ON ${p}comments (article_id, state, created);
+    CREATE INDEX IF NOT EXISTS idx_${p}comments_article_state ON ${p}comments (article_id, state, created);
   `);
 };
 

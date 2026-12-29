@@ -4,7 +4,7 @@ exports.up = (pgm) => {
   const p = env.db.prefix;
 
   pgm.sql(`
-    CREATE TABLE ${p}polls (
+    CREATE TABLE IF NOT EXISTS ${p}polls (
       id SERIAL PRIMARY KEY,
       original_language_id INT NOT NULL REFERENCES ${p}languages(lang_id) ON DELETE RESTRICT,
       scope VARCHAR(16) NOT NULL DEFAULT 'general',
@@ -26,10 +26,10 @@ exports.up = (pgm) => {
       CONSTRAINT chk_${p}polls_results CHECK (results_visibility IN ('always', 'after_vote', 'after_close'))
     );
 
-    CREATE INDEX idx_${p}polls_pos_state ON ${p}polls (position, state, ordering);
-    CREATE INDEX idx_${p}polls_scope ON ${p}polls (scope, state, is_closed);
+    CREATE INDEX IF NOT EXISTS idx_${p}polls_pos_state ON ${p}polls (position, state, ordering);
+    CREATE INDEX IF NOT EXISTS idx_${p}polls_scope ON ${p}polls (scope, state, is_closed);
 
-    CREATE TABLE ${p}poll_translations (
+    CREATE TABLE IF NOT EXISTS ${p}poll_translations (
       id SERIAL PRIMARY KEY,
       poll_id INT NOT NULL REFERENCES ${p}polls(id) ON DELETE CASCADE,
       language_id INT NOT NULL REFERENCES ${p}languages(lang_id) ON DELETE RESTRICT,
@@ -48,16 +48,16 @@ exports.up = (pgm) => {
       UNIQUE (language_id, slug)
     );
 
-    CREATE TABLE ${p}poll_options (
+    CREATE TABLE IF NOT EXISTS ${p}poll_options (
       id SERIAL PRIMARY KEY,
       poll_id INT NOT NULL REFERENCES ${p}polls(id) ON DELETE CASCADE,
       ordering INT NOT NULL DEFAULT 0,
       votes_count INT NOT NULL DEFAULT 0
     );
 
-    CREATE INDEX idx_${p}poll_options_poll ON ${p}poll_options (poll_id, ordering);
+    CREATE INDEX IF NOT EXISTS idx_${p}poll_options_poll ON ${p}poll_options (poll_id, ordering);
 
-    CREATE TABLE ${p}poll_option_translations (
+    CREATE TABLE IF NOT EXISTS ${p}poll_option_translations (
       id SERIAL PRIMARY KEY,
       option_id INT NOT NULL REFERENCES ${p}poll_options(id) ON DELETE CASCADE,
       language_id INT NOT NULL REFERENCES ${p}languages(lang_id) ON DELETE RESTRICT,
@@ -65,7 +65,7 @@ exports.up = (pgm) => {
       UNIQUE (option_id, language_id)
     );
 
-    CREATE TABLE ${p}poll_votes (
+    CREATE TABLE IF NOT EXISTS ${p}poll_votes (
       id BIGSERIAL PRIMARY KEY,
       poll_id INT NOT NULL REFERENCES ${p}polls(id) ON DELETE CASCADE,
       option_id INT NOT NULL REFERENCES ${p}poll_options(id) ON DELETE CASCADE,
@@ -74,8 +74,8 @@ exports.up = (pgm) => {
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
 
-    CREATE INDEX idx_${p}poll_votes_poll_user ON ${p}poll_votes (poll_id, user_id);
-    CREATE INDEX idx_${p}poll_votes_poll_hash ON ${p}poll_votes (poll_id, voter_hash);
+    CREATE INDEX IF NOT EXISTS idx_${p}poll_votes_poll_user ON ${p}poll_votes (poll_id, user_id);
+    CREATE INDEX IF NOT EXISTS idx_${p}poll_votes_poll_hash ON ${p}poll_votes (poll_id, voter_hash);
   `);
 };
 

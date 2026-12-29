@@ -1,3 +1,4 @@
+const { registerPollAiHandlers } = require('./polls.ai');
 const express = require('express');
 const pollsService = require('./polls.service');
 const PollsApiController = require('./polls.api.controller');
@@ -76,6 +77,7 @@ publicRouter.get('/poll/:id-:alias', webCtrl.pollPublicPage);
 publicRouter.get('/poll/:id', webCtrl.pollPublicPage);
 
 function init(app, context) {
+  registerPollAiHandlers(context);
   context.apiControllers.register('polls.api.controller', PollsApiController);
 
   trRepo.registerTranslatableEntity('poll', {

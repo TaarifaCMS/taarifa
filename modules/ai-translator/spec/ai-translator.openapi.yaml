@@ -1,0 +1,304 @@
+paths:
+  /ai/settings:
+    x-eov-operation-handler: ai-translator.api.controller
+    get:
+      summary: Get AI provider and translator settings
+      operationId: getAiTranslatorSettings
+      x-eov-operation-handler: ai-translator.api.controller
+      x-roles: [admin]
+      tags: [AI]
+      responses:
+        '200':
+          description: AI settings
+    put:
+      summary: Update AI provider and translator settings
+      operationId: updateAiTranslatorSettings
+      x-eov-operation-handler: ai-translator.api.controller
+      x-roles: [admin]
+      tags: [AI]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Updated settings
+
+  /ai/test:
+    x-eov-operation-handler: ai-translator.api.controller
+    post:
+      summary: Test LLM connection
+      operationId: testAiTranslatorConnection
+      x-eov-operation-handler: ai-translator.api.controller
+      x-roles: [admin]
+      tags: [AI]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: OK
+
+  /ai/models:
+    x-eov-operation-handler: ai-translator.api.controller
+    post:
+      summary: Fetch available models from provider
+      operationId: listAiProviderModels
+      x-eov-operation-handler: ai-translator.api.controller
+      x-roles: [admin]
+      tags: [AI]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Models list
+
+  /ai/jobs:
+    x-eov-operation-handler: ai-translator.api.controller
+    get:
+      summary: List AI background queue jobs
+      operationId: listAiTranslationJobs
+      x-eov-operation-handler: ai-translator.api.controller
+      x-roles: [admin, moderator, author]
+      tags: [AI]
+      parameters:
+        - name: since_id
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+        - name: group
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Jobs list
+    delete:
+      summary: Clear completed and failed jobs
+      operationId: clearCompletedAiJobs
+      x-eov-operation-handler: ai-translator.api.controller
+      x-roles: [admin, moderator]
+      tags: [AI]
+      responses:
+        '200':
+          description: Cleared
+
+  /ai/jobs/{id}/cancel:
+    x-eov-operation-handler: ai-translator.api.controller
+    post:
+      summary: Cancel pending job
+      operationId: cancelAiTranslationJob
+      x-eov-operation-handler: ai-translator.api.controller
+      x-roles: [admin, moderator]
+      tags: [AI]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Cancelled
+
+  /ai/jobs/{id}/retry:
+    x-eov-operation-handler: ai-translator.api.controller
+    post:
+      summary: Retry failed job
+      operationId: retryAiTranslationJob
+      x-eov-operation-handler: ai-translator.api.controller
+      x-roles: [admin, moderator]
+      tags: [AI]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Retried
+
+  /ai/untranslated:
+    x-eov-operation-handler: ai-translator.api.controller
+    get:
+      summary: Get untranslated content grouped by type
+      operationId: listUntranslatedContent
+      x-eov-operation-handler: ai-translator.api.controller
+      x-roles: [admin, moderator]
+      tags: [AI]
+      responses:
+        '200':
+          description: Grouped items
+
+  /ai/translate/article/{id}:
+    x-eov-operation-handler: ai-translator.api.controller
+    post:
+      summary: Translate article via AI
+      operationId: translateArticleByAi
+      x-eov-operation-handler: ai-translator.api.controller
+      x-roles: [admin, moderator, author]
+      tags: [AI]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [target_languages]
+              properties:
+                target_languages:
+                  type: array
+                  items:
+                    type: string
+                force_overwrite:
+                  type: boolean
+                async:
+                  type: boolean
+      responses:
+        '200':
+          description: Queued or translated
+
+  /ai/translate/article/{id}/publish/{lang}:
+    x-eov-operation-handler: ai-translator.api.controller
+    post:
+      summary: Publish machine translation
+      operationId: publishArticleTranslation
+      x-eov-operation-handler: ai-translator.api.controller
+      x-roles: [admin, moderator, author]
+      tags: [AI]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: lang
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Published
+
+  /ai/translate/category/{id}:
+    x-eov-operation-handler: ai-translator.api.controller
+    post:
+      summary: Translate category via AI
+      operationId: translateCategoryByAi
+      x-eov-operation-handler: ai-translator.api.controller
+      x-roles: [admin, moderator]
+      tags: [AI]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [target_languages]
+              properties:
+                target_languages:
+                  type: array
+                  items:
+                    type: string
+                force_overwrite:
+                  type: boolean
+                async:
+                  type: boolean
+      responses:
+        '200':
+          description: Queued or translated
+
+  /ai/translate/menu-item/{id}:
+    x-eov-operation-handler: ai-translator.api.controller
+    post:
+      summary: Translate menu item via AI
+      operationId: translateMenuItemByAi
+      x-eov-operation-handler: ai-translator.api.controller
+      x-roles: [admin, moderator]
+      tags: [AI]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [target_languages]
+              properties:
+                target_languages:
+                  type: array
+                  items:
+                    type: string
+                force_overwrite:
+                  type: boolean
+                async:
+                  type: boolean
+      responses:
+        '200':
+          description: Queued or translated
+
+  /ai/translate/poll/{id}:
+    x-eov-operation-handler: ai-translator.api.controller
+    post:
+      summary: Translate poll via AI
+      operationId: translatePollByAi
+      x-eov-operation-handler: ai-translator.api.controller
+      x-roles: [admin, moderator]
+      tags: [AI]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [target_languages]
+              properties:
+                target_languages:
+                  type: array
+                  items:
+                    type: string
+                force_overwrite:
+                  type: boolean
+                async:
+                  type: boolean
+      responses:
+        '200':
+          description: Queued or translated

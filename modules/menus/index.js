@@ -1,3 +1,4 @@
+const { registerMenuAiHandlers } = require('./menus.ai');
 const express = require('express');
 const menusService = require('./menus.service');
 const MenusApiController = require('./menus.api.controller');
@@ -42,6 +43,7 @@ const adminRouter = express.Router();
 adminRouter.get('/menus', requireRole('admin'), webCtrl.menusPage);
 
 function init(app, context) {
+  registerMenuAiHandlers(context);
   context.apiControllers.register('menus.api.controller', MenusApiController);
 
   trRepo.registerTranslatableEntity('menu', {

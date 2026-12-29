@@ -4,7 +4,7 @@ exports.up = (pgm) => {
   const p = env.db.prefix;
 
   pgm.sql(`
-    CREATE TABLE ${p}issues (
+    CREATE TABLE IF NOT EXISTS ${p}issues (
       id SERIAL PRIMARY KEY,
       number VARCHAR(64) NOT NULL,
       published_date DATE NOT NULL DEFAULT CURRENT_DATE,
@@ -15,9 +15,9 @@ exports.up = (pgm) => {
       CONSTRAINT chk_${p}issues_period CHECK (period_type IN ('daily', 'weekly', 'monthly', 'yearly', 'special'))
     );
 
-    CREATE INDEX idx_${p}issues_current ON ${p}issues (is_current, state, published_date DESC);
+    CREATE INDEX IF NOT EXISTS idx_${p}issues_current ON ${p}issues (is_current, state, published_date DESC);
 
-    CREATE TABLE ${p}issue_translations (
+    CREATE TABLE IF NOT EXISTS ${p}issue_translations (
       id SERIAL PRIMARY KEY,
       issue_id INT NOT NULL REFERENCES ${p}issues(id) ON DELETE CASCADE,
       language_id INT NOT NULL REFERENCES ${p}languages(lang_id) ON DELETE RESTRICT,

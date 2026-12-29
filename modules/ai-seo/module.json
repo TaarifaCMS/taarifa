@@ -1,0 +1,19 @@
+{
+  "name": "ai-seo",
+  "version": "0.1.0",
+  "enabled": true,
+  "order": 65,
+  "routePrefixes": [],
+  "requires": [],
+  "adminMenu": [
+    {
+      "section": "ai",
+      "tab": "ai-seo",
+      "href": "/admin/ai-seo",
+      "labelKey": "admin.ai_seo",
+      "icon": "🎯",
+      "roles": ["admin", "moderator"],
+      "order": 20
+    }
+  ]
+}

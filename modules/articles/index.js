@@ -1,3 +1,4 @@
+const { registerArticleAiHandlers } = require('./articles.ai');
 const express = require('express');
 const articlesService = require('./articles.service');
 const contentRepo = require('./content.repository');
@@ -22,6 +23,7 @@ publicRouter.get('/search', webCtrl.searchPage);
 publicRouter.get('/info/:alias', webCtrl.infoPage);
 
 function init(app, context) {
+  registerArticleAiHandlers(context);
   context.apiControllers.register('articles.api.controller', ArticlesApiController);
 
   trRepo.registerTranslatableEntity('article', {

@@ -4,7 +4,7 @@ exports.up = (pgm) => {
   const p = env.db.prefix;
 
   pgm.sql(`
-    CREATE TABLE ${p}config (
+    CREATE TABLE IF NOT EXISTS ${p}config (
       param_key VARCHAR(100) PRIMARY KEY,
       param_value TEXT NOT NULL DEFAULT '',
       param_group VARCHAR(50) NOT NULL DEFAULT 'site',
@@ -12,7 +12,7 @@ exports.up = (pgm) => {
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
 
-    CREATE TABLE ${p}languages (
+    CREATE TABLE IF NOT EXISTS ${p}languages (
       lang_id SERIAL PRIMARY KEY,
       lang_code VARCHAR(16) NOT NULL UNIQUE,
       bcp47 VARCHAR(16) NOT NULL UNIQUE,
@@ -24,10 +24,10 @@ exports.up = (pgm) => {
       ordering INT NOT NULL DEFAULT 0
     );
 
-    CREATE UNIQUE INDEX idx_${p}languages_single_default
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_${p}languages_single_default
       ON ${p}languages (is_default) WHERE is_default = TRUE;
 
-    CREATE TABLE ${p}users (
+    CREATE TABLE IF NOT EXISTS ${p}users (
       id SERIAL PRIMARY KEY,
       name VARCHAR(400) NOT NULL DEFAULT '',
       username VARCHAR(150) NOT NULL UNIQUE,
@@ -46,19 +46,19 @@ exports.up = (pgm) => {
       "lastvisitDate" TIMESTAMPTZ NULL
     );
 
-    CREATE INDEX idx_${p}users_role ON ${p}users (role);
-    CREATE UNIQUE INDEX idx_${p}users_phone_unique ON ${p}users (phone) WHERE phone IS NOT NULL AND phone <> '';
-    CREATE UNIQUE INDEX idx_${p}users_provider_unique ON ${p}users (auth_provider, provider_id) WHERE provider_id IS NOT NULL AND provider_id <> '';
+    CREATE INDEX IF NOT EXISTS idx_${p}users_role ON ${p}users (role);
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_${p}users_phone_unique ON ${p}users (phone) WHERE phone IS NOT NULL AND phone <> '';
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_${p}users_provider_unique ON ${p}users (auth_provider, provider_id) WHERE provider_id IS NOT NULL AND provider_id <> '';
 
-    CREATE TABLE ${p}session (
+    CREATE TABLE IF NOT EXISTS ${p}session (
       sid VARCHAR NOT NULL COLLATE "default" PRIMARY KEY,
       sess JSON NOT NULL,
       expire TIMESTAMP(6) NOT NULL
     );
 
-    CREATE INDEX idx_${p}session_expire ON ${p}session (expire);
+    CREATE INDEX IF NOT EXISTS idx_${p}session_expire ON ${p}session (expire);
 
-    CREATE TABLE ${p}categories (
+    CREATE TABLE IF NOT EXISTS ${p}categories (
       id SERIAL PRIMARY KEY,
       parent_id INT NOT NULL DEFAULT 0,
       lft INT NOT NULL DEFAULT 0,
@@ -73,9 +73,9 @@ exports.up = (pgm) => {
       modified_time TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
 
-    CREATE INDEX idx_${p}categories_extension ON ${p}categories (extension, published);
+    CREATE INDEX IF NOT EXISTS idx_${p}categories_extension ON ${p}categories (extension, published);
 
-    CREATE TABLE ${p}category_translations (
+    CREATE TABLE IF NOT EXISTS ${p}category_translations (
       id SERIAL PRIMARY KEY,
       category_id INT NOT NULL REFERENCES ${p}categories(id) ON DELETE CASCADE,
       language_id INT NOT NULL REFERENCES ${p}languages(lang_id) ON DELETE RESTRICT,
@@ -99,7 +99,7 @@ exports.up = (pgm) => {
       UNIQUE (extension, language_id, slug)
     );
 
-    CREATE TABLE ${p}redirects (
+    CREATE TABLE IF NOT EXISTS ${p}redirects (
       id SERIAL PRIMARY KEY,
       source_path VARCHAR(500) NOT NULL UNIQUE,
       target_path VARCHAR(500) NOT NULL,

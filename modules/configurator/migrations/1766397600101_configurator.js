@@ -4,7 +4,7 @@ exports.up = (pgm) => {
   const p = env.db.prefix;
 
   pgm.sql(`
-    CREATE TABLE ${p}position_modules (
+    CREATE TABLE IF NOT EXISTS ${p}position_modules (
       id SERIAL PRIMARY KEY,
       code VARCHAR(64) NOT NULL UNIQUE,
       position VARCHAR(32) NOT NULL DEFAULT 'right',
@@ -13,7 +13,7 @@ exports.up = (pgm) => {
       state SMALLINT NOT NULL DEFAULT 1
     );
 
-    CREATE TABLE ${p}position_module_translations (
+    CREATE TABLE IF NOT EXISTS ${p}position_module_translations (
       id SERIAL PRIMARY KEY,
       module_id INT NOT NULL REFERENCES ${p}position_modules(id) ON DELETE CASCADE,
       language_id INT NOT NULL REFERENCES ${p}languages(lang_id) ON DELETE RESTRICT,

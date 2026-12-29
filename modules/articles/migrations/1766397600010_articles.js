@@ -4,7 +4,7 @@ exports.up = (pgm) => {
   const p = env.db.prefix;
 
   pgm.sql(`
-    CREATE TABLE ${p}articles (
+    CREATE TABLE IF NOT EXISTS ${p}articles (
       id SERIAL PRIMARY KEY,
       catid INT NOT NULL DEFAULT 0,
       issue_id INT NULL,
@@ -28,13 +28,13 @@ exports.up = (pgm) => {
       publish_down TIMESTAMPTZ NULL
     );
 
-    CREATE INDEX idx_${p}articles_catid ON ${p}articles (catid, state);
-    CREATE INDEX idx_${p}articles_state ON ${p}articles (state, created DESC);
-    CREATE INDEX idx_${p}articles_issue ON ${p}articles (issue_id, state);
-    CREATE INDEX idx_${p}articles_featured ON ${p}articles (featured, state, created DESC);
-    CREATE INDEX idx_${p}articles_hits ON ${p}articles (hits DESC);
+    CREATE INDEX IF NOT EXISTS idx_${p}articles_catid ON ${p}articles (catid, state);
+    CREATE INDEX IF NOT EXISTS idx_${p}articles_state ON ${p}articles (state, created DESC);
+    CREATE INDEX IF NOT EXISTS idx_${p}articles_issue ON ${p}articles (issue_id, state);
+    CREATE INDEX IF NOT EXISTS idx_${p}articles_featured ON ${p}articles (featured, state, created DESC);
+    CREATE INDEX IF NOT EXISTS idx_${p}articles_hits ON ${p}articles (hits DESC);
 
-    CREATE TABLE ${p}article_translations (
+    CREATE TABLE IF NOT EXISTS ${p}article_translations (
       id SERIAL PRIMARY KEY,
       article_id INT NOT NULL REFERENCES ${p}articles(id) ON DELETE CASCADE,
       language_id INT NOT NULL REFERENCES ${p}languages(lang_id) ON DELETE RESTRICT,
@@ -57,8 +57,8 @@ exports.up = (pgm) => {
       UNIQUE (language_id, slug)
     );
 
-    CREATE INDEX idx_${p}art_tr_lang_status ON ${p}article_translations (language_id, status);
-    CREATE INDEX idx_${p}art_tr_fts ON ${p}article_translations
+    CREATE INDEX IF NOT EXISTS idx_${p}art_tr_lang_status ON ${p}article_translations (language_id, status);
+    CREATE INDEX IF NOT EXISTS idx_${p}art_tr_fts ON ${p}article_translations
       USING GIN (to_tsvector('simple', coalesce(title, '') || ' ' || coalesce(introtext, '') || ' ' || coalesce("fulltext", '')));
   `);
 };

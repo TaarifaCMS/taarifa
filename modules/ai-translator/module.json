@@ -1,0 +1,28 @@
+{
+  "name": "ai-translator",
+  "version": "0.1.0",
+  "enabled": true,
+  "order": 60,
+  "routePrefixes": [],
+  "requires": [],
+  "adminMenu": [
+    {
+      "section": "ai",
+      "tab": "ai-translator",
+      "href": "/admin/ai-translator",
+      "labelKey": "admin.ai_translator",
+      "icon": "🌐",
+      "roles": ["admin", "moderator"],
+      "order": 10
+    },
+    {
+      "section": "ai",
+      "tab": "ai-settings",
+      "href": "/admin/ai-settings",
+      "labelKey": "admin.ai_settings",
+      "icon": "🤖",
+      "roles": ["admin"],
+      "order": 30
+    }
+  ]
+}

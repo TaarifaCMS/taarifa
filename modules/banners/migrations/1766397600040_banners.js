@@ -3,7 +3,7 @@ const env = require('../../../core/server/env');
 exports.up = (pgm) => {
   const p = env.db.prefix;
   pgm.sql(`
-    CREATE TABLE ${p}banners (
+    CREATE TABLE IF NOT EXISTS ${p}banners (
       id SERIAL PRIMARY KEY,
       name VARCHAR(255) NOT NULL,
       position VARCHAR(32) NOT NULL DEFAULT 'right',

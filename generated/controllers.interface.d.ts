@@ -8,6 +8,70 @@ export interface MediaControllerInterface {
 
 }
 
+export interface AI SEOControllerInterface {
+  getAiSeoAudit(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  generateHomepageSeoByAi(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  generateArticleSeoByAi(req: Request<any, any, Record<string, any>>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  generateCategorySeoByAi(req: Request<any, any, Record<string, any>>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  generatePollSeoByAi(req: Request<any, any, Record<string, any>>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  batchGenerateSeoByAi(req: Request<any, any, {
+  items: Record<string, any>[];
+}>, res: Response<any>, next: NextFunction): Promise<any>;
+
+}
+
+export interface AIControllerInterface {
+  getAiTranslatorSettings(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  updateAiTranslatorSettings(req: Request<any, any, Record<string, any>>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  testAiTranslatorConnection(req: Request<any, any, Record<string, any>>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  listAiProviderModels(req: Request<any, any, Record<string, any>>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  listAiTranslationJobs(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  clearCompletedAiJobs(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  cancelAiTranslationJob(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  retryAiTranslationJob(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  listUntranslatedContent(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  translateArticleByAi(req: Request<any, any, {
+  target_languages: string[];
+  force_overwrite?: boolean;
+  async?: boolean;
+}>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  publishArticleTranslation(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  translateCategoryByAi(req: Request<any, any, {
+  target_languages: string[];
+  force_overwrite?: boolean;
+  async?: boolean;
+}>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  translateMenuItemByAi(req: Request<any, any, {
+  target_languages: string[];
+  force_overwrite?: boolean;
+  async?: boolean;
+}>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  translatePollByAi(req: Request<any, any, {
+  target_languages: string[];
+  force_overwrite?: boolean;
+  async?: boolean;
+}>, res: Response<any>, next: NextFunction): Promise<any>;
+
+}
+
 export interface ArticlesControllerInterface {
   listArticles(req: Request<any, ArticleListResponse, any>, res: Response<ArticleListResponse>, next: NextFunction): Promise<any>;
 

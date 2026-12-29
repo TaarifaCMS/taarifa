@@ -1,0 +1,120 @@
+paths:
+  /ai/seo/audit:
+    x-eov-operation-handler: ai-seo.api.controller
+    get:
+      summary: Audit SEO completeness across homepage, articles, categories and polls
+      operationId: getAiSeoAudit
+      x-eov-operation-handler: ai-seo.api.controller
+      x-roles: [admin, moderator]
+      tags: [AI SEO]
+      responses:
+        '200':
+          description: Audit report
+
+  /ai/seo/homepage:
+    x-eov-operation-handler: ai-seo.api.controller
+    post:
+      summary: Generate homepage SEO metadata via AI
+      operationId: generateHomepageSeoByAi
+      x-eov-operation-handler: ai-seo.api.controller
+      x-roles: [admin]
+      tags: [AI SEO]
+      responses:
+        '200':
+          description: Generated
+
+  /ai/seo/article/{id}:
+    x-eov-operation-handler: ai-seo.api.controller
+    post:
+      summary: Generate SEO metadata for article
+      operationId: generateArticleSeoByAi
+      x-eov-operation-handler: ai-seo.api.controller
+      x-roles: [admin, moderator, author]
+      tags: [AI SEO]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Generated
+
+  /ai/seo/category/{id}:
+    x-eov-operation-handler: ai-seo.api.controller
+    post:
+      summary: Generate SEO metadata for category
+      operationId: generateCategorySeoByAi
+      x-eov-operation-handler: ai-seo.api.controller
+      x-roles: [admin, moderator]
+      tags: [AI SEO]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Generated
+
+  /ai/seo/poll/{id}:
+    x-eov-operation-handler: ai-seo.api.controller
+    post:
+      summary: Generate SEO metadata for poll
+      operationId: generatePollSeoByAi
+      x-eov-operation-handler: ai-seo.api.controller
+      x-roles: [admin, moderator]
+      tags: [AI SEO]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Generated
+
+  /ai/seo/batch:
+    x-eov-operation-handler: ai-seo.api.controller
+    post:
+      summary: Batch enqueue SEO generation tasks
+      operationId: batchGenerateSeoByAi
+      x-eov-operation-handler: ai-seo.api.controller
+      x-roles: [admin, moderator]
+      tags: [AI SEO]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items]
+              properties:
+                items:
+                  type: array
+                  items:
+                    type: object
+      responses:
+        '200':
+          description: Enqueued
