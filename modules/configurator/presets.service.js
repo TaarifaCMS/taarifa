@@ -7,7 +7,7 @@ const { createTranslator } = require('../../core/i18n/translate');
 const { slugify } = require('../../core/utils/slugify');
 const { BadRequestError, NotFoundError } = require('../../core/server/AppError');
 
-const PRESETS_DIR = path.join(process.cwd(), 'configs/presets');
+const PRESETS_DIR = path.join(__dirname, 'presets');
 const BUILTIN_PRESET_CODES = new Set(['one-page', 'blog-portal', 'newspaper', 'ecommerce']);
 const REGISTRY_FILE = path.join(PRESETS_DIR, 'registry.json');
 
