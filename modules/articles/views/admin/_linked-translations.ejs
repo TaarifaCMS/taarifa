@@ -1,0 +1,130 @@
+<% if (article) { %>
+  <div class="ta-tabs ta-mb-12" id="articleTranslationTabs">
+    <a href="/admin/articles/<%= article.id %>/edit?edit_lang=<%= encodeURIComponent(originalLangCode) %>"
+       class="ta-tab <%= String(currentArticleLang).toLowerCase() === originalLangCode.toLowerCase() ? 'active' : '' %>">
+      📄 <%= t('admin.editor_tab_main_article', { lang: originalLangCode.toUpperCase() }) %>
+    </a>
+    <% createdTranslationsList.forEach(tr => {
+      const trCode = String(tr.lang_sef || tr.language);
+      const isTabActive = trCode.toLowerCase() === String(currentArticleLang).toLowerCase();
+    %>
+      <a href="/admin/articles/<%= article.id %>/edit?edit_lang=<%= encodeURIComponent(trCode) %>"
+         class="ta-tab <%= isTabActive ? 'active' : '' %>">
+        🌐 <%= trCode.toUpperCase() %>
+      </a>
+    <% }) %>
+    <% if (missingAllowedLocales.length > 0) { %>
+      <button type="button" class="ta-tab" id="openAddTranslationTabBtn" title="<%= t('admin.editor_tab_add_translation') %>">
+        ➕
+      </button>
+    <% } %>
+  </div>
+
+  <div class="card ta-mb-16">
+    <h3 style="margin-bottom:10px;"><%= t('admin.ai_linked_translations') %> (<%= createdLangCodes.size %>/<%= allowedLocalesList.length %>)</h3>
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th style="width:130px;"><%= t('admin.menus_language') %></th>
+            <th style="width:130px;"><%= t('admin.editor_tr_col_state') %></th>
+            <th><%= t('admin.col_title') %></th>
+            <th style="width:150px;"><%= t('admin.editor_tr_col_seo') %></th>
+            <th style="width:150px;"><%= t('admin.editor_tr_col_pub') %></th>
+            <th style="width:310px;"><%= t('admin.col_actions') %></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% allowedLocalesList.forEach(loc => {
+            const locCode = String(loc.code);
+            const tr = linkedList.find(item => String(item.lang_sef || item.language).toLowerCase() === locCode.toLowerCase()) || null;
+            const isOriginalRow = locCode.toLowerCase() === originalLangCode.toLowerCase();
+            const isCurrentTab = locCode.toLowerCase() === String(currentArticleLang).toLowerCase();
+            const isCreated = Boolean(tr);
+            const isPub = tr && tr.status === 'published';
+            const hasTrSeo = Boolean(tr && String(tr.meta_title || '').trim() && String(tr.meta_description || '').trim());
+          %>
+            <tr>
+              <td>
+                <code><%= locCode %></code>
+                <% if (isOriginalRow) { %>
+                  <span class="ta-badge ta-badge-neutral" style="margin-left:4px;"><%= t('admin.editor_tr_original_badge') %></span>
+                <% } %>
+              </td>
+              <td>
+                <% if (isCreated) { %>
+                  <span class="ta-badge ta-badge-success"><%= t('admin.editor_tr_created') %></span>
+                <% } else { %>
+                  <span class="ta-badge ta-badge-neutral"><%= t('admin.editor_tr_not_created') %></span>
+                <% } %>
+              </td>
+              <td>
+                <% if (isCreated) { %>
+                  <strong><%= tr.title %></strong>
+                <% } else { %>
+                  <span class="ta-text-muted">— <%= loc.name %></span>
+                <% } %>
+              </td>
+              <td>
+                <% if (!isCreated) { %>
+                  <span class="ta-text-muted">—</span>
+                <% } else if (hasTrSeo) { %>
+                  <span class="ta-badge ta-badge-success"><%= t('admin.editor_tr_seo_filled') %></span>
+                <% } else { %>
+                  <span class="ta-badge ta-badge-warning"><%= t('admin.editor_tr_seo_empty') %></span>
+                <% } %>
+              </td>
+              <td>
+                <% if (!isCreated) { %>
+                  <span class="ta-text-muted">—</span>
+                <% } else {
+                  const badgeCls = isPub ? 'ta-badge-success' : (tr.status === 'machine' ? 'ta-badge-warning' : 'ta-badge-neutral');
+                %>
+                  <span class="ta-badge <%= badgeCls %>">
+                    <%= isPub ? t('admin.status_published') : (tr.status === 'machine' ? t('admin.status_ai_draft') : t('admin.status_pending')) %>
+                  </span>
+                <% } %>
+              </td>
+              <td>
+                <div class="table-actions">
+                  <% if (isCreated) { %>
+                    <a href="/admin/articles/<%= article.id %>/edit?edit_lang=<%= encodeURIComponent(locCode) %>"
+                       class="ta-btn ta-btn-sm <%= isCurrentTab ? 'ta-btn-primary' : 'ta-btn-secondary' %>">
+                      <%= t('admin.btn_edit') %>
+                    </a>
+                    <% if (!hasTrSeo && isAiSeoEnabled) { %>
+                      <button type="button" class="ta-btn ta-btn-secondary ta-btn-sm"
+                              data-generate-tr-seo="<%= locCode %>"
+                              data-article-id="<%= article.id %>">
+                        ✨ SEO
+                      </button>
+                    <% } %>
+                    <% if (!isPub) { %>
+                      <button type="button" class="ta-btn ta-btn-accent ta-btn-sm"
+                              data-publish-translation="<%= locCode %>"
+                              data-article-id="<%= article.id %>">
+                        <%= t('admin.btn_publish') %>
+                      </button>
+                    <% } %>
+                    <% if (!isOriginalRow) { %>
+                      <button type="button" class="ta-btn ta-btn-danger ta-btn-sm"
+                              data-delete-translation="<%= locCode %>"
+                              data-article-id="<%= article.id %>">
+                        <%= t('admin.ban_delete') %>
+                      </button>
+                    <% } %>
+                  <% } else { %>
+                    <button type="button" class="ta-btn ta-btn-secondary ta-btn-sm"
+                            data-open-create-tr-lang="<%= locCode %>">
+                      ➕ <%= t('admin.editor_tr_btn_create') %>
+                    </button>
+                  <% } %>
+                </div>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+<% } %>

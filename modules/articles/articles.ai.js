@@ -60,6 +60,23 @@ function registerArticleAiHandlers(context) {
       { forceOverwrite }
     );
 
+
+    const combinedHtml = `${baseTr.introtext || ''} ${baseTr.fulltext || ''}`;
+    const pollIds = [...new Set([...combinedHtml.matchAll(/\[\[poll:(\d+)\]\]/gi)].map((m) => Number(m[1])).filter(Boolean))];
+    if (pollIds.length > 0 && typeof context.ai.hasHandler === 'function' && context.ai.hasHandler('poll')) {
+      for (const pollId of pollIds) {
+        try {
+          await context.ai.translateEntity('poll', pollId, targetLangObj.sef, {
+            forceOverwrite,
+            jobId,
+            userId
+          });
+        } catch (pollErr) {
+          console.warn(`[Articles AI] Embedded poll #${pollId} translation skipped:`, pollErr.message);
+        }
+      }
+    }
+
     return {
       skipped: upsertRes.skipped,
       action: prevTr ? 'updated' : 'created',

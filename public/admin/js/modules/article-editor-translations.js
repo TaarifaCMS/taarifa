@@ -5,11 +5,11 @@
   const saveArticleRecord = (overrideState) => window.TaarifaArticleEditor.saveArticleRecord(overrideState);
 
   const editorAiBtn = document.getElementById('editorAiTranslateBtn');
-    if (editorAiBtn) {
-      editorAiBtn.addEventListener('click', () => {
-        window.TaarifaAiTranslate.openFor('article');
-      });
-    }
+  if (editorAiBtn) {
+    editorAiBtn.addEventListener('click', () => {
+      window.TaarifaAiTranslate.openFor('article');
+    });
+  }
 
   if (editorForm) {
     editorForm.addEventListener('submit', async (e) => {
@@ -85,7 +85,6 @@
     });
   }
 
-
   async function handleSaveStay() {
     const statusEl = document.getElementById('editorStatus');
     if (statusEl) {
@@ -93,7 +92,6 @@
       statusEl.className = 'status-msg';
     }
     try {
-      const config = getConfig();
       const wasNew = !getConfig().articleId;
       const saved = await saveArticleRecord();
       const langVal = document.getElementById('articleLangSelect')?.value || 'ru';
@@ -139,31 +137,68 @@
   document.getElementById('editorPublishBtn')?.addEventListener('click', handlePublishNow);
   document.getElementById('editorTopPublishBtn')?.addEventListener('click', handlePublishNow);
 
-  function openManualTranslateModal() {
+  const modeSelect = document.getElementById('createTrModeSelect');
+  const copyRow = document.getElementById('manualTrCopySourceRow');
+  if (modeSelect && copyRow) {
+    modeSelect.addEventListener('change', () => {
+      copyRow.style.display = modeSelect.value === 'ai' ? 'none' : '';
+    });
+  }
+
+  function openManualTranslateModal(preselectedLang = '') {
     const sel = document.getElementById('manualTrTargetLang');
     if (!sel || sel.options.length === 0) return;
+    if (preselectedLang) {
+      for (let i = 0; i < sel.options.length; i++) {
+        if (sel.options[i].value.toLowerCase() === String(preselectedLang).toLowerCase()) {
+          sel.selectedIndex = i;
+          break;
+        }
+      }
+    }
+    if (modeSelect) {
+      modeSelect.value = 'manual';
+      if (copyRow) copyRow.style.display = '';
+    }
     if (window.TaarifaModal) window.TaarifaModal.open('manualTranslateModal');
   }
 
-  document.getElementById('editorManualTranslateBtn')?.addEventListener('click', openManualTranslateModal);
-  document.getElementById('editorTopManualTrBtn')?.addEventListener('click', openManualTranslateModal);
+  document.getElementById('editorManualTranslateBtn')?.addEventListener('click', () => openManualTranslateModal());
+  document.getElementById('editorTopManualTrBtn')?.addEventListener('click', () => openManualTranslateModal());
+  document.getElementById('openAddTranslationTabBtn')?.addEventListener('click', () => openManualTranslateModal());
+
+  document.addEventListener('click', (e) => {
+    const createBtn = e.target.closest('[data-open-create-tr-lang]');
+    if (!createBtn) return;
+    openManualTranslateModal(createBtn.dataset.openCreateTrLang || '');
+  });
 
   document.getElementById('confirmManualTranslateBtn')?.addEventListener('click', async (e) => {
     const btn = e.currentTarget;
     const targetLang = document.getElementById('manualTrTargetLang')?.value || '';
+    const mode = document.getElementById('createTrModeSelect')?.value || 'manual';
     const copyFlag = document.getElementById('manualTrCopySourceCheck')?.checked ? '1' : '0';
     if (!targetLang) return;
     btn.disabled = true;
     try {
       const saved = await saveArticleRecord();
       const artId = (saved && saved.id) ? saved.id : getConfig().articleId;
+      if (mode === 'ai') {
+        await window.TaarifaApi.post(`/api/v1/ai-translator/articles/${artId}`, {
+          target_languages: [targetLang],
+          force_overwrite: false,
+          async: false
+        });
+        if (window.TaarifaToast) window.TaarifaToast.success(t('admin.ai_done_toast'));
+        window.location.href = `/admin/articles/${artId}/edit?edit_lang=${encodeURIComponent(targetLang)}`;
+        return;
+      }
       window.location.href = `/admin/articles/${artId}/edit?edit_lang=${encodeURIComponent(targetLang)}&copy=${copyFlag}`;
     } catch (err) {
       btn.disabled = false;
       if (window.TaarifaToast) window.TaarifaToast.error(err.message || t('editor.err_save_article'));
     }
   });
-
 
   document.addEventListener('click', async (e) => {
     const delBtn = e.target.closest('[data-delete-translation]');
@@ -186,7 +221,6 @@
     }
   });
 
-
   document.addEventListener('click', async (e) => {
     const seoBtn = e.target.closest('[data-generate-tr-seo]');
     if (!seoBtn) return;
@@ -202,6 +236,4 @@
       if (window.TaarifaToast) window.TaarifaToast.error(err.message || t('admin.ai_seo_err'));
     }
   });
-
 })();
-

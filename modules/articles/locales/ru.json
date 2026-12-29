@@ -5,7 +5,21 @@
     "articles_featured_badge": "На главной",
     "articles_empty": "Материалов пока нет",
     "art_new": "Новая статья",
-    "create_article": "Новая статья"
+    "create_article": "Новая статья",
+    "editor_tab_main_article": "Основной материал ({lang})",
+    "editor_tab_add_translation": "Создать перевод",
+    "editor_tr_col_state": "Перевод",
+    "editor_tr_col_seo": "SEO",
+    "editor_tr_col_pub": "Публикация",
+    "editor_tr_created": "Создан",
+    "editor_tr_not_created": "Не создан",
+    "editor_tr_original_badge": "Основной",
+    "editor_tr_seo_filled": "SEO заполнено",
+    "editor_tr_seo_empty": "SEO не заполнено",
+    "editor_tr_btn_create": "Создать",
+    "editor_tr_mode_label": "Способ создания перевода",
+    "editor_tr_mode_manual": "Ручной перевод",
+    "editor_tr_mode_ai": "AI-перевод"
   },
   "public": {
     "articles_list": "Материалы газеты ({count})",

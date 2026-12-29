@@ -1,0 +1,35 @@
+<%- include('../../../../admin/partials/ui/modal-open', {
+  id: 'manualTranslateModal',
+  title: t('admin.editor_manual_tr_modal_title'),
+  size: 'md'
+}) %>
+  <div class="ta-modal-body">
+    <label class="ta-field"><%= t('admin.editor_tr_mode_label') %>
+      <select id="createTrModeSelect" class="ta-input">
+        <option value="manual">✍️ <%= t('admin.editor_tr_mode_manual') %></option>
+        <% if (isAiEnabled) { %>
+          <option value="ai">✨ <%= t('admin.editor_tr_mode_ai') %></option>
+        <% } %>
+      </select>
+    </label>
+
+    <label class="ta-field ta-mt-12"><%= t('admin.editor_manual_tr_select_lang') %>
+      <select id="manualTrTargetLang" class="ta-input">
+        <% missingAllowedLocales.forEach(loc => { %>
+          <option value="<%= loc.code %>">
+            <%= loc.name %> (<%= loc.code %>)
+          </option>
+        <% }) %>
+      </select>
+    </label>
+
+    <label class="ta-checkbox-label ta-mt-12" id="manualTrCopySourceRow">
+      <input type="checkbox" id="manualTrCopySourceCheck" checked>
+      <span><%= t('admin.editor_manual_tr_copy_source') %></span>
+    </label>
+  </div>
+  <div class="ta-modal-footer">
+    <button type="button" class="ta-btn ta-btn-secondary" data-modal-close="manualTranslateModal"><%= t('editor.cancel') %></button>
+    <button type="button" class="ta-btn ta-btn-primary" id="confirmManualTranslateBtn">➕ <%= t('admin.editor_manual_tr_open_btn') %></button>
+  </div>
+<%- include('../../../../admin/partials/ui/modal-close', { id: 'manualTranslateModal', hideFooter: true }) %>

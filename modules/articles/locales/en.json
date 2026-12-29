@@ -5,7 +5,21 @@
     "articles_featured_badge": "Featured",
     "articles_empty": "No articles yet",
     "art_new": "New Article",
-    "create_article": "New Article"
+    "create_article": "New Article",
+    "editor_tab_main_article": "Main article ({lang})",
+    "editor_tab_add_translation": "Add translation",
+    "editor_tr_col_state": "Translation",
+    "editor_tr_col_seo": "SEO",
+    "editor_tr_col_pub": "Publication",
+    "editor_tr_created": "Created",
+    "editor_tr_not_created": "Not created",
+    "editor_tr_original_badge": "Main",
+    "editor_tr_seo_filled": "SEO filled",
+    "editor_tr_seo_empty": "SEO empty",
+    "editor_tr_btn_create": "Create",
+    "editor_tr_mode_label": "Translation method",
+    "editor_tr_mode_manual": "Manual translation",
+    "editor_tr_mode_ai": "AI translation"
   },
   "public": {
     "articles_list": "Articles ({count})",

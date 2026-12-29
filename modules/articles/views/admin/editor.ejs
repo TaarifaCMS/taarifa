@@ -11,9 +11,51 @@
 <%
   const isArticlePublished = article && Number(article.state) === 1 && (!article.translation_status || article.translation_status === 'published');
   const backUrl = (article && Number(article.catid) === 0) ? '/admin/info-pages' : '/admin';
-  const allLangCodes = new Set((availableLocales || []).map(l => String(l.code || '').toLowerCase()).filter(Boolean));
+
+  const rawEnabledStr = String((typeof siteConfig !== 'undefined' && siteConfig?.enabled_languages) || '').trim();
+  const enabledCodesList = rawEnabledStr
+    ? rawEnabledStr.split(',').map(s => s.trim()).filter(Boolean)
+    : (availableLocales || []).map(l => l.code).filter(Boolean);
+  const defaultSiteCode = String((typeof siteConfig !== 'undefined' && siteConfig?.default_language) || (defaultLocObj ? defaultLocObj.code : 'ru')).trim();
+  if (defaultSiteCode && !enabledCodesList.some(c => c.toLowerCase() === defaultSiteCode.toLowerCase())) {
+    enabledCodesList.unshift(defaultSiteCode);
+  }
+
+  const allowedLocalesList = [];
+  const seenAllowed = new Set();
+  for (const code of enabledCodesList) {
+    const low = String(code).toLowerCase();
+    if (seenAllowed.has(low)) continue;
+    seenAllowed.add(low);
+    const found = (availableLocales || []).find(l => String(l.code).toLowerCase() === low);
+    allowedLocalesList.push(found || { code, name: code.toUpperCase() });
+  }
+  for (const tr of linkedList) {
+    const c = String(tr.lang_sef || tr.language || '').trim();
+    const low = c.toLowerCase();
+    if (c && !seenAllowed.has(low)) {
+      seenAllowed.add(low);
+      const found = (availableLocales || []).find(l => String(l.code).toLowerCase() === low);
+      allowedLocalesList.push(found || { code: c, name: tr.lang_name || c.toUpperCase() });
+    }
+  }
+
+  const originalTr = article
+    ? (linkedList.find(tr => Number(tr.language_id) === Number(article.original_language_id)) || linkedList[0] || null)
+    : null;
+  const originalLangCode = originalTr
+    ? String(originalTr.lang_sef || originalTr.language || currentArticleLang)
+    : String(currentArticleLang);
+
+  const createdTranslationsList = linkedList.filter(tr => {
+    const c = String(tr.lang_sef || tr.language || '').toLowerCase();
+    return c && c !== originalLangCode.toLowerCase();
+  });
+
   const createdLangCodes = new Set(linkedList.map(tr => String(tr.lang_sef || tr.language || '').toLowerCase()).filter(Boolean));
-  const hasMissingTranslations = !article || allLangCodes.size === 0 || [...allLangCodes].some(c => !createdLangCodes.has(c));
+  const missingAllowedLocales = allowedLocalesList.filter(loc => !createdLangCodes.has(String(loc.code).toLowerCase()));
+  const hasMissingTranslations = !article || missingAllowedLocales.length > 0;
+
   let parsedImages = {};
   if (article && article.images) {
     try { parsedImages = typeof article.images === 'string' ? JSON.parse(article.images) : article.images; } catch (_) {}
@@ -46,72 +88,7 @@
 
 
 
-<% if (article && linkedList.length > 0) { %>
-  <div class="card ta-mb-16">
-    <h3 style="margin-bottom:10px;"><%= t('admin.ai_linked_translations') %> (<%= linkedList.length %>)</h3>
-    <div class="table-scroll">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th style="width:90px;"><%= t('admin.menus_language') %></th>
-            <th><%= t('admin.col_title') %></th>
-            <th style="width:140px;"><%= t('admin.col_status') %></th>
-            <th style="width:340px;"><%= t('admin.col_actions') %></th>
-          </tr>
-        </thead>
-        <tbody>
-          <% linkedList.forEach(tr => {
-            const trCode = tr.lang_sef || tr.language;
-            const isCurrentTab = String(trCode).toLowerCase() === String(currentArticleLang).toLowerCase();
-            const isPub = tr.status === 'published';
-            const badgeCls = isPub ? 'ta-badge-success' : (tr.status === 'machine' ? 'ta-badge-warning' : 'ta-badge-neutral');
-            const hasTrSeo = Boolean(String(tr.meta_title || '').trim() && String(tr.meta_description || '').trim() && String(tr.meta_keywords || '').trim());
-          %>
-            <tr>
-              <td><code><%= trCode %></code></td>
-              <td><strong><%= tr.title %></strong></td>
-              <td>
-                <span class="ta-badge <%= badgeCls %>">
-                  <%= isPub ? t('admin.status_published') : (tr.status === 'machine' ? t('admin.status_ai_draft') : t('admin.status_pending')) %>
-                </span>
-              </td>
-              <td>
-                <div class="table-actions">
-                  <a href="/admin/articles/<%= article.id %>/edit?edit_lang=<%= encodeURIComponent(trCode) %>"
-                     class="ta-btn ta-btn-sm <%= isCurrentTab ? 'ta-btn-primary' : 'ta-btn-secondary' %>">
-                    <%= t('admin.btn_edit') %>
-                  </a>
-                  <% if (!hasTrSeo && isAiSeoEnabled) { %>
-                    <button type="button" class="ta-btn ta-btn-secondary ta-btn-sm"
-                            data-generate-tr-seo="<%= trCode %>"
-                            data-article-id="<%= article.id %>">
-                      ✨ <%= t('admin.ai_seo_generate_btn') %>
-                    </button>
-                  <% } %>
-                  <% if (!isPub) { %>
-                    <button type="button" class="ta-btn ta-btn-accent ta-btn-sm"
-                            data-publish-translation="<%= trCode %>"
-                            data-article-id="<%= article.id %>">
-                      <%= t('admin.btn_publish') %>
-                    </button>
-                  <% } %>
-                  <% if (Number(tr.language_id) !== Number(article.original_language_id)) { %>
-                    <button type="button" class="ta-btn ta-btn-danger ta-btn-sm"
-                            data-delete-translation="<%= trCode %>"
-                            data-article-id="<%= article.id %>">
-                      <%= t('admin.ban_delete') %>
-                    </button>
-                  <% } %>
-                </div>
-              </td>
-            </tr>
-          <% }) %>
-        </tbody>
-      </table>
-    </div>
-  </div>
-<% } %>
-
+<%- include('./_linked-translations', { article, linkedList, allowedLocalesList, createdLangCodes, createdTranslationsList, originalLangCode, currentArticleLang, missingAllowedLocales, isAiSeoEnabled }) %>
 
 <% if (joomlaEnabled && modernEnabled) { %>
   <div class="ta-tabs ta-mb-16" id="editorModeTabs">
@@ -291,41 +268,7 @@
 
 <%- include('./_image-modal') %>
 
-<%- include('../../../../admin/partials/ui/modal-open', {
-  id: 'manualTranslateModal',
-  title: t('admin.editor_manual_tr_modal_title'),
-  size: 'md'
-}) %>
-  <div class="ta-modal-body">
-    <label class="ta-field"><%= t('admin.editor_manual_tr_select_lang') %>
-      <select id="manualTrTargetLang" class="ta-input">
-        <%
-          const existingCodes = new Set(linkedList.map(tr => String(tr.lang_sef || tr.language).toLowerCase()));
-          const seenModalLangs = new Set();
-          (availableLocales || []).forEach(loc => {
-            if (!loc.code || seenModalLangs.has(loc.code)) return;
-            seenModalLangs.add(loc.code);
-            const codeLow = String(loc.code).toLowerCase();
-            if (codeLow === String(currentArticleLang).toLowerCase()) return;
-            const hasTr = existingCodes.has(codeLow);
-        %>
-          <option value="<%= loc.code %>">
-            <%= loc.name %> (<%= loc.code %>) — <%= hasTr ? t('admin.editor_manual_tr_exists') : t('admin.editor_manual_tr_new') %>
-          </option>
-        <% }) %>
-      </select>
-    </label>
-
-    <label class="ta-checkbox-label ta-mt-12">
-      <input type="checkbox" id="manualTrCopySourceCheck" checked>
-      <span><%= t('admin.editor_manual_tr_copy_source') %></span>
-    </label>
-  </div>
-  <div class="ta-modal-footer">
-    <button type="button" class="ta-btn ta-btn-secondary" data-modal-close="manualTranslateModal"><%= t('editor.cancel') %></button>
-    <button type="button" class="ta-btn ta-btn-primary" id="confirmManualTranslateBtn">➕ <%= t('admin.editor_manual_tr_open_btn') %></button>
-  </div>
-<%- include('../../../../admin/partials/ui/modal-close', { id: 'manualTranslateModal', hideFooter: true }) %>
+<%- include('./_create-translation-modal', { isAiEnabled, missingAllowedLocales }) %>
 
 
 <script id="articleEditorConfig" type="application/json"><%- JSON.stringify({

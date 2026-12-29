@@ -5,7 +5,21 @@
     "articles_featured_badge": "На почетној",
     "articles_empty": "Још увек нема чланака",
     "art_new": "Нови чланак",
-    "create_article": "Нови чланак"
+    "create_article": "Нови чланак",
+    "editor_tab_main_article": "Основни чланак ({lang})",
+    "editor_tab_add_translation": "Додај превод",
+    "editor_tr_col_state": "Превод",
+    "editor_tr_col_seo": "SEO",
+    "editor_tr_col_pub": "Објава",
+    "editor_tr_created": "Креиран",
+    "editor_tr_not_created": "Није креиран",
+    "editor_tr_original_badge": "Основни",
+    "editor_tr_seo_filled": "SEO попуњен",
+    "editor_tr_seo_empty": "SEO празан",
+    "editor_tr_btn_create": "Креирај",
+    "editor_tr_mode_label": "Начин превођења",
+    "editor_tr_mode_manual": "Ручни превод",
+    "editor_tr_mode_ai": "AI превод"
   },
   "public": {
     "articles_list": "Чланци ({count})",
