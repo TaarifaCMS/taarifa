@@ -234,7 +234,14 @@
     "editor_toast_tr_deleted": "Перевод удалён",
     "cat_language": "Язык",
     "cat_ordering": "Порядок",
-    "cat_items_count": "Материалы"
+    "cat_items_count": "Материалы",
+    "wm_col_position": "Расположение на сайте",
+    "wm_col_limit": "Кол-во",
+    "wm_mod_lang_title": "Переключатель языков (мультиязычность)",
+    "wm_slot_center_top": "center_top (Над материалами в центре)",
+    "wm_slot_center_bottom": "center_bottom (Под материалами в центре)",
+    "wm_slot_before_article": "before_article (В статье перед текстом)",
+    "wm_slot_after_article": "after_article (В статье после текста)"
   },
   "editor": {
     "new_title": "Новый материал",

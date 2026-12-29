@@ -1,0 +1,328 @@
+paths:
+  /polls:
+    x-eov-operation-handler: polls.api.controller
+    get:
+      operationId: listPollsAdmin
+      x-eov-operation-handler: polls.api.controller
+      x-roles: [admin, moderator, author]
+      tags: [Polls]
+      summary: List polls for admin dashboard
+      responses:
+        '200':
+          description: Polls list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+    post:
+      operationId: createPoll
+      x-eov-operation-handler: polls.api.controller
+      x-roles: [admin, moderator, author]
+      tags: [Polls]
+      summary: Create a new poll
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePollRequest'
+      responses:
+        '201':
+          description: Created poll
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /polls/{id}:
+    x-eov-operation-handler: polls.api.controller
+    get:
+      operationId: getPollPublic
+      x-eov-operation-handler: polls.api.controller
+      x-public: true
+      tags: [Polls]
+      summary: Get poll data and available statistics
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: content_lang
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 16
+      responses:
+        '200':
+          description: Poll payload
+          content:
+            application/json:
+              schema:
+                type: object
+    put:
+      operationId: updatePoll
+      x-eov-operation-handler: polls.api.controller
+      x-roles: [admin, moderator, author]
+      tags: [Polls]
+      summary: Update poll settings, translation or options
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdatePollRequest'
+      responses:
+        '200':
+          description: Updated poll
+          content:
+            application/json:
+              schema:
+                type: object
+    delete:
+      operationId: deletePoll
+      x-eov-operation-handler: polls.api.controller
+      x-roles: [admin, moderator, author]
+      tags: [Polls]
+      summary: Delete poll
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /polls/{id}/close:
+    x-eov-operation-handler: polls.api.controller
+    patch:
+      operationId: togglePollClosed
+      x-eov-operation-handler: polls.api.controller
+      x-roles: [admin, moderator, author]
+      tags: [Polls]
+      summary: Close or reopen poll
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TogglePollClosedRequest'
+      responses:
+        '200':
+          description: Close state updated
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /polls/{id}/vote:
+    x-eov-operation-handler: polls.api.controller
+    post:
+      operationId: votePoll
+      x-eov-operation-handler: polls.api.controller
+      x-public: true
+      tags: [Polls]
+      summary: Submit vote to a poll
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VotePollRequest'
+      responses:
+        '200':
+          description: Vote recorded
+          content:
+            application/json:
+              schema:
+                type: object
+
+components:
+  schemas:
+    PollOptionInput:
+      oneOf:
+        - type: string
+          minLength: 1
+          maxLength: 400
+        - type: object
+          required: [label]
+          properties:
+            id:
+              type: integer
+            label:
+              type: string
+              minLength: 1
+              maxLength: 400
+
+    CreatePollRequest:
+      type: object
+      required: [title, options]
+      additionalProperties: false
+      properties:
+        scope:
+          type: string
+          enum: [general, article]
+        article_id:
+          type: integer
+          nullable: true
+        title:
+          type: string
+          minLength: 1
+          maxLength: 255
+        alias:
+          type: string
+          maxLength: 400
+        description:
+          type: string
+        language:
+          type: string
+          maxLength: 16
+        position:
+          type: string
+          maxLength: 32
+        access_mode:
+          type: string
+          enum: [all, auth_only]
+        allow_multiple:
+          type: integer
+          enum: [0, 1]
+        allow_revote:
+          type: integer
+          enum: [0, 1]
+        results_visibility:
+          type: string
+          enum: [always, after_vote, after_close]
+        state:
+          type: integer
+          enum: [0, 1]
+        is_closed:
+          type: integer
+          enum: [0, 1]
+        closes_at:
+          type: string
+          nullable: true
+        ordering:
+          type: integer
+        meta_title:
+          type: string
+          maxLength: 255
+        meta_description:
+          type: string
+          maxLength: 500
+        meta_keywords:
+          type: string
+          maxLength: 1000
+        options:
+          type: array
+          minItems: 2
+          items:
+            $ref: '#/components/schemas/PollOptionInput'
+
+    UpdatePollRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        scope:
+          type: string
+          enum: [general, article]
+        article_id:
+          type: integer
+          nullable: true
+        title:
+          type: string
+          minLength: 1
+          maxLength: 255
+        alias:
+          type: string
+          maxLength: 400
+        description:
+          type: string
+        language:
+          type: string
+          maxLength: 16
+        position:
+          type: string
+          maxLength: 32
+        access_mode:
+          type: string
+          enum: [all, auth_only]
+        allow_multiple:
+          type: integer
+          enum: [0, 1]
+        allow_revote:
+          type: integer
+          enum: [0, 1]
+        results_visibility:
+          type: string
+          enum: [always, after_vote, after_close]
+        state:
+          type: integer
+          enum: [0, 1]
+        is_closed:
+          type: integer
+          enum: [0, 1]
+        closes_at:
+          type: string
+          nullable: true
+        ordering:
+          type: integer
+        meta_title:
+          type: string
+          maxLength: 255
+        meta_description:
+          type: string
+          maxLength: 500
+        meta_keywords:
+          type: string
+          maxLength: 1000
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/PollOptionInput'
+
+    TogglePollClosedRequest:
+      type: object
+      required: [is_closed]
+      additionalProperties: false
+      properties:
+        is_closed:
+          type: integer
+          enum: [0, 1]
+
+    VotePollRequest:
+      type: object
+      required: [option_ids]
+      additionalProperties: false
+      properties:
+        option_ids:
+          type: array
+          minItems: 1
+          items:
+            type: integer

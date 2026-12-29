@@ -234,7 +234,14 @@
     "editor_toast_tr_deleted": "Превод је обрисан",
     "cat_language": "Језик",
     "cat_ordering": "Редослед",
-    "cat_items_count": "Ставке"
+    "cat_items_count": "Ставке",
+    "wm_col_position": "Позиција на сајту",
+    "wm_col_limit": "Број",
+    "wm_mod_lang_title": "Прекидач језика (вишејезичност)",
+    "wm_slot_center_top": "center_top (Изнад чланака у центру)",
+    "wm_slot_center_bottom": "center_bottom (Испод чланака у центру)",
+    "wm_slot_before_article": "before_article (У чланку испред текста)",
+    "wm_slot_after_article": "after_article (У чланку иза текста)"
   },
   "editor": {
     "new_title": "Нови чланак",

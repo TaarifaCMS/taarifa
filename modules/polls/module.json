@@ -1,0 +1,19 @@
+{
+  "name": "polls",
+  "version": "0.1.0",
+  "enabled": true,
+  "order": 30,
+  "routePrefixes": ["/poll", "/polls"],
+  "requires": [],
+  "adminMenu": [
+    {
+      "section": "audience",
+      "tab": "polls",
+      "href": "/admin/polls",
+      "labelKey": "admin.polls_manager",
+      "icon": "📊",
+      "roles": ["admin", "moderator", "author"],
+      "order": 20
+    }
+  ]
+}

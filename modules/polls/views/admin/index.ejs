@@ -1,0 +1,153 @@
+<%
+  const isAiEnabled = typeof siteConfig !== 'undefined' && siteConfig && String(siteConfig.ai_translator_enabled || '0') === '1';
+  const allPolls = Array.isArray(polls) ? polls : [];
+  const generalPolls = allPolls.filter(p => (p.scope || 'general') !== 'article');
+  const articlePolls = allPolls.filter(p => p.scope === 'article');
+%>
+<div class="page-head">
+  <h1><%= t('admin.polls_manager') %></h1>
+  <div class="page-head-actions">
+    <button type="button" class="ta-btn ta-btn-primary" id="openCreatePollBtn"><%= t('admin.polls_btn_create_general') %></button>
+  </div>
+</div>
+
+
+
+<div class="card ta-mb-16">
+  <h3 class="ta-mb-12"><%= t('admin.polls_group_general') %> (<%= generalPolls.length %>)</h3>
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th class="ta-w-56">ID</th>
+          <th><%= t('admin.polls_col_question') %></th>
+          <th class="ta-w-110"><%= t('admin.polls_col_position') %></th>
+          <th class="ta-w-165"><%= t('admin.polls_col_stats') %></th>
+          <th class="ta-w-155"><%= t('admin.polls_col_closes_at') %></th>
+          <th class="ta-w-120"><%= t('admin.polls_col_author') %></th>
+          <th class="ta-w-110"><%= t('admin.polls_col_status') %></th>
+          <th class="ta-w-270"><%= t('admin.ai_col_actions') %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (generalPolls.length === 0) { %>
+          <tr><td colspan="8" class="ta-muted"><%= t('admin.polls_empty_general') %></td></tr>
+        <% } %>
+        <% generalPolls.forEach(p => { %>
+          <tr>
+            <td><%= p.id %></td>
+            <td>
+              <strong><%= p.title %></strong>
+              <div class="ta-muted ta-text-xs">
+                <% const trLangs = (p.translations || []).map(tr => tr.lang_sef || tr.language).filter(Boolean).join(', '); %><%= t('admin.polls_meta_counts', { options: (p.options || []).length, translations: (p.translations || []).length }) %><%= trLangs ? ` (${trLangs})` : '' %>
+              </div>
+            </td>
+            <td><code><%= p.position || 'none' %></code></td>
+            <td><strong><%= p.total_voters || 0 %></strong> / <%= p.views_count || 0 %></td>
+            <td class="ta-text-xs"><%= p.closes_at ? formatDateTime(p.closes_at) : t('admin.polls_no_deadline') %></td>
+            <td class="ta-text-xs"><%= p.author_name || '—' %></td>
+            <td>
+              <% if (p.effectively_closed) { %>
+                <span class="ta-badge ta-badge-neutral"><%= t('admin.polls_status_closed') %></span>
+              <% } else if (Number(p.state) === 1) { %>
+                <span class="ta-badge ta-badge-success"><%= t('admin.polls_status_active') %></span>
+              <% } else { %>
+                <span class="ta-badge ta-badge-warning"><%= t('admin.polls_status_hidden') %></span>
+              <% } %>
+            </td>
+            <td>
+              <div class="table-actions">
+                <button type="button" class="ta-btn ta-btn-secondary ta-btn-sm" data-edit-poll="<%= p.id %>"><%= t('admin.polls_btn_edit') %></button>
+                <button type="button" class="ta-btn ta-btn-secondary ta-btn-sm"
+                        data-toggle-close-poll="<%= p.id %>"
+                        data-closed="<%= p.effectively_closed ? 1 : 0 %>">
+                  <%= p.effectively_closed ? t('admin.polls_btn_resume') : t('admin.polls_btn_close') %>
+                </button>
+                <% if (isAiEnabled) { %>
+                  <button type="button" class="ta-btn ta-btn-secondary ta-btn-sm"
+                          data-ai-translate-poll="<%= p.id %>"
+                          data-lang="<%= p.lang_sef || 'ru' %>">✨ AI</button>
+                <% } %>
+                <button type="button" class="ta-btn ta-btn-danger ta-btn-sm" data-delete-poll="<%= p.id %>"><%= t('admin.polls_btn_delete') %></button>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h3 class="ta-mb-12"><%= t('admin.polls_group_articles') %> (<%= articlePolls.length %>)</h3>
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th class="ta-w-56">ID</th>
+          <th><%= t('admin.polls_col_question_article') %></th>
+          <th class="ta-w-165"><%= t('admin.polls_col_stats') %></th>
+          <th class="ta-w-155"><%= t('admin.polls_col_closes_at') %></th>
+          <th class="ta-w-120"><%= t('admin.polls_col_author') %></th>
+          <th class="ta-w-110"><%= t('admin.polls_col_status') %></th>
+          <th class="ta-w-270"><%= t('admin.ai_col_actions') %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (articlePolls.length === 0) { %>
+          <tr><td colspan="7" class="ta-muted"><%= t('admin.polls_empty_articles') %></td></tr>
+        <% } %>
+        <% articlePolls.forEach(p => { %>
+          <tr>
+            <td><%= p.id %></td>
+            <td>
+              <strong><%= p.title %></strong>
+              <div class="ta-muted ta-text-xs">
+                <% if (p.article_id) { %>
+                  <%= t('admin.polls_meta_article') %> <a href="/admin/articles/<%= p.article_id %>/edit">#<%= p.article_id %> <%= p.article_title || '' %></a> ·
+                <% } %>
+                <% const trLangs = (p.translations || []).map(tr => tr.lang_sef || tr.language).filter(Boolean).join(', '); %><%= t('admin.polls_meta_translations', { translations: (p.translations || []).length }) %><%= trLangs ? ` (${trLangs})` : '' %>
+              </div>
+            </td>
+            <td><strong><%= p.total_voters || 0 %></strong> / <%= p.views_count || 0 %></td>
+            <td class="ta-text-xs"><%= p.closes_at ? formatDateTime(p.closes_at) : t('admin.polls_no_deadline') %></td>
+            <td class="ta-text-xs"><%= p.author_name || '—' %></td>
+            <td>
+              <% if (p.effectively_closed) { %>
+                <span class="ta-badge ta-badge-neutral"><%= t('admin.polls_status_closed') %></span>
+              <% } else if (Number(p.state) === 1) { %>
+                <span class="ta-badge ta-badge-success"><%= t('admin.polls_status_active') %></span>
+              <% } else { %>
+                <span class="ta-badge ta-badge-warning"><%= t('admin.polls_status_hidden') %></span>
+              <% } %>
+            </td>
+            <td>
+              <div class="table-actions">
+                <button type="button" class="ta-btn ta-btn-secondary ta-btn-sm" data-edit-poll="<%= p.id %>"><%= t('admin.polls_btn_edit') %></button>
+                <button type="button" class="ta-btn ta-btn-secondary ta-btn-sm"
+                        data-toggle-close-poll="<%= p.id %>"
+                        data-closed="<%= p.effectively_closed ? 1 : 0 %>">
+                  <%= p.effectively_closed ? t('admin.polls_btn_resume') : t('admin.polls_btn_close') %>
+                </button>
+                <% if (isAiEnabled) { %>
+                  <button type="button" class="ta-btn ta-btn-secondary ta-btn-sm"
+                          data-ai-translate-poll="<%= p.id %>"
+                          data-lang="<%= p.lang_sef || 'ru' %>">✨ AI</button>
+                <% } %>
+                <button type="button" class="ta-btn ta-btn-danger ta-btn-sm" data-delete-poll="<%= p.id %>"><%= t('admin.polls_btn_delete') %></button>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('./_poll-editor-modal') %>
+<%- include('../../../../admin/partials/ui/ai-translate-widget', { entityType: 'poll', hideNotice: true }) %>
+
+
+
+<script id="pollsInitialData" type="application/json"><%- JSON.stringify(allPolls).replace(/</g, '\\u003c') %></script>
+<script src="/admin/js/modules/polls.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '1' %>"></script>

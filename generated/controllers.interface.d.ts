@@ -23,6 +23,23 @@ export interface BannersControllerInterface {
 
 }
 
+export interface PollsControllerInterface {
+  listPollsAdmin(req: Request<any, Record<string, any>[], any>, res: Response<Record<string, any>[]>, next: NextFunction): Promise<any>;
+
+  createPoll(req: Request<any, Record<string, any>, CreatePollRequest>, res: Response<Record<string, any>>, next: NextFunction): Promise<any>;
+
+  getPollPublic(req: Request<any, Record<string, any>, any>, res: Response<Record<string, any>>, next: NextFunction): Promise<any>;
+
+  updatePoll(req: Request<any, Record<string, any>, UpdatePollRequest>, res: Response<Record<string, any>>, next: NextFunction): Promise<any>;
+
+  deletePoll(req: Request<any, Record<string, any>, any>, res: Response<Record<string, any>>, next: NextFunction): Promise<any>;
+
+  togglePollClosed(req: Request<any, Record<string, any>, TogglePollClosedRequest>, res: Response<Record<string, any>>, next: NextFunction): Promise<any>;
+
+  votePoll(req: Request<any, Record<string, any>, VotePollRequest>, res: Response<Record<string, any>>, next: NextFunction): Promise<any>;
+
+}
+
 export interface StatsControllerInterface {
   getStatsOverview(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
 
