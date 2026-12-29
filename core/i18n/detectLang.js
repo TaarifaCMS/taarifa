@@ -93,7 +93,7 @@ function detectLanguage(req, options = {}) {
   }
 
   // 4. Язык интерфейса из профиля авторизованного пользователя (админка / API)
-  const userUiLang = req.session?.user?.ui_lang || req.user?.ui_lang;
+  const userUiLang = req.session?.adminLang || req.session?.adminUser?.ui_lang || req.session?.user?.ui_lang || req.user?.ui_lang;
   const fromUser = normalizeLangCode(userUiLang, allowedCodes);
   if (fromUser) {
     return { lang: fromUser, source: 'user', explicit: false };

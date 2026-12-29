@@ -51,7 +51,11 @@ async function persistUserUiLang(userId, lang) {
 
 module.exports = function localeMiddleware(req, res, next) {
   const allLocales = getAvailableLocales();
-  const isAdminArea = req.path.startsWith('/admin') || req.path.startsWith('/api/');
+  const fullPath = req.originalUrl || req.path || "";
+  if (/^\/(favicon\.ico|robots\.txt|sitemap\.xml|images\/|uploads\/|assets\/|vendor\/)/i.test(fullPath)) {
+    return next();
+  }
+  const isAdminArea = fullPath.startsWith("/admin") || fullPath.startsWith("/api/");
   const siteConfig = res.locals.siteConfig || {};
   const defaultLang = normalizeLangCode(siteConfig.default_language, allLocales.map((l) => l.code)) || 'en';
 
@@ -77,10 +81,15 @@ module.exports = function localeMiddleware(req, res, next) {
     });
 
     if (req.session) {
-      req.session.lang = lang;
+      if (isAdminArea) req.session.adminLang = lang;
+      else req.session.lang = lang;
       if (req.session.user && req.session.user.ui_lang !== lang) {
         req.session.user.ui_lang = lang;
         persistUserUiLang(req.session.user.id, lang);
+      }
+      if (req.session.adminUser && req.session.adminUser.ui_lang !== lang) {
+        req.session.adminUser.ui_lang = lang;
+        persistUserUiLang(req.session.adminUser.id, lang);
       }
     }
   }
