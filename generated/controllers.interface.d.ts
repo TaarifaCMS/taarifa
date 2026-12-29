@@ -1,10 +1,70 @@
 // AUTO-GENERATED FILE FROM MODULAR OPENAPI SPECS. DO NOT EDIT MANUALLY.
 import { Request, Response, NextFunction } from 'express';
 
+export interface AuthControllerInterface {
+  registerReader(req: Request<any, any, {
+  name?: string;
+  email: string;
+  password: string;
+}>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  loginReader(req: Request<any, any, {
+  email: string;
+  password: string;
+}>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  logoutReader(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  listUsers(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  updateUserRole(req: Request<any, any, Record<string, any>>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  deleteUser(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
+
+}
+
+export interface CategoriesControllerInterface {
+  listCategories(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  createCategory(req: Request<any, any, {
+  title: string;
+  alias?: string;
+  parent_id?: number;
+  language?: string;
+  extension?: string;
+  icon?: string;
+  ordering?: number;
+  published?: number;
+  intro_text?: string;
+  description?: string;
+  meta_title?: string;
+  metadesc?: string;
+  metakey?: string;
+  meta_description?: string;
+  meta_keywords?: string;
+}>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  updateCategory(req: Request<any, any, Record<string, any>>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  deleteCategory(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  deleteCategoryTranslation(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  publishCategoryTranslation(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
+
+}
+
 export interface MediaControllerInterface {
   listMediaFiles(req: Request<any, MediaFileDto[], any>, res: Response<MediaFileDto[]>, next: NextFunction): Promise<any>;
 
   deleteMediaFile(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
+
+}
+
+export interface SettingsControllerInterface {
+  getSiteSettings(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  updateSiteSettings(req: Request<any, any, Record<string, any>>, res: Response<any>, next: NextFunction): Promise<any>;
 
 }
 

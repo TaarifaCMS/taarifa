@@ -1,0 +1,113 @@
+paths:
+  /auth/register:
+    x-eov-operation-handler: auth.api.controller
+    post:
+      summary: Register reader account
+      operationId: registerReader
+      x-eov-operation-handler: auth.api.controller
+      x-public: true
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                name:
+                  type: string
+                email:
+                  type: string
+                password:
+                  type: string
+      responses:
+        '201':
+          description: Registered
+
+  /auth/login:
+    x-eov-operation-handler: auth.api.controller
+    post:
+      summary: Login reader account
+      operationId: loginReader
+      x-eov-operation-handler: auth.api.controller
+      x-public: true
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                password:
+                  type: string
+      responses:
+        '200':
+          description: Logged in
+
+  /auth/logout:
+    x-eov-operation-handler: auth.api.controller
+    post:
+      summary: Logout reader account
+      operationId: logoutReader
+      x-eov-operation-handler: auth.api.controller
+      x-public: true
+      tags: [Auth]
+      responses:
+        '200':
+          description: Logged out
+
+  /users:
+    x-eov-operation-handler: auth.api.controller
+    get:
+      summary: List users
+      operationId: listUsers
+      x-eov-operation-handler: auth.api.controller
+      x-roles: [admin]
+      tags: [Auth]
+      responses:
+        '200':
+          description: Users list
+
+  /users/{id}:
+    x-eov-operation-handler: auth.api.controller
+    put:
+      summary: Update user role or moderation status
+      operationId: updateUserRole
+      x-eov-operation-handler: auth.api.controller
+      x-roles: [admin]
+      tags: [Auth]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Updated
+    delete:
+      summary: Delete user
+      operationId: deleteUser
+      x-eov-operation-handler: auth.api.controller
+      x-roles: [admin]
+      tags: [Auth]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Deleted

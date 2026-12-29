@@ -1,0 +1,27 @@
+paths:
+  /settings:
+    x-eov-operation-handler: settings.api.controller
+    get:
+      summary: Get global site settings
+      operationId: getSiteSettings
+      x-eov-operation-handler: settings.api.controller
+      x-roles: [admin]
+      tags: [Settings]
+      responses:
+        '200':
+          description: Site settings
+    put:
+      summary: Update global site settings
+      operationId: updateSiteSettings
+      x-eov-operation-handler: settings.api.controller
+      x-roles: [admin]
+      tags: [Settings]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Updated settings

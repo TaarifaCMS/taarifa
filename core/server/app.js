@@ -1,3 +1,5 @@
+const SettingsApiController = require('../settings/settings.api.controller');
+const AuthApiController = require('../auth/auth.api.controller');
 const path = require('path');
 const express = require('express');
 const session = require('express-session');
@@ -135,6 +137,8 @@ async function createApp(options = {}) {
   adminRouter.use(languagesRoutes.adminRouter);
   adminRouter.use(usersRoutes.adminRouter);
   themesRoutes.registerApi(context);
+  context.apiControllers.register('settings.api.controller', SettingsApiController);
+  context.apiControllers.register('auth.api.controller', AuthApiController);
   adminRouter.use(themesRoutes.adminRouter);
 
   publicRouter.use(createShellMiddleware(context));

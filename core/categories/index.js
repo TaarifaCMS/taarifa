@@ -1,3 +1,4 @@
+const CategoriesApiController = require('./categories.api.controller');
 const repo = require('./category.repository');
 const trRepo = require('../i18n/translations.repository');
 const { resolveAlias } = require('../utils/slugify');
@@ -157,6 +158,7 @@ function initCategories(context) {
 
   const manager = new CategoryManager(context.events);
   context.categories = manager;
+  if (context.apiControllers) context.apiControllers.register('categories.api.controller', CategoriesApiController);
   return manager;
 }
 

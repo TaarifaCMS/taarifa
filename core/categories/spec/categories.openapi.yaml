@@ -1,0 +1,144 @@
+paths:
+  /categories:
+    x-eov-operation-handler: categories.api.controller
+    get:
+      summary: List all categories
+      operationId: listCategories
+      x-eov-operation-handler: categories.api.controller
+      x-roles: [admin, moderator, author]
+      tags: [Categories]
+      responses:
+        '200':
+          description: Categories list
+    post:
+      summary: Create category
+      operationId: createCategory
+      x-eov-operation-handler: categories.api.controller
+      x-roles: [admin, moderator]
+      tags: [Categories]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title]
+              properties:
+                title:
+                  type: string
+                alias:
+                  type: string
+                parent_id:
+                  type: integer
+                language:
+                  type: string
+                extension:
+                  type: string
+                icon:
+                  type: string
+                ordering:
+                  type: integer
+                published:
+                  type: integer
+                intro_text:
+                  type: string
+                description:
+                  type: string
+                meta_title:
+                  type: string
+                metadesc:
+                  type: string
+                metakey:
+                  type: string
+                meta_description:
+                  type: string
+                meta_keywords:
+                  type: string
+      responses:
+        '201':
+          description: Created
+
+  /categories/{id}:
+    x-eov-operation-handler: categories.api.controller
+    put:
+      summary: Update category
+      operationId: updateCategory
+      x-eov-operation-handler: categories.api.controller
+      x-roles: [admin, moderator]
+      tags: [Categories]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Updated
+    delete:
+      summary: Delete category
+      operationId: deleteCategory
+      x-eov-operation-handler: categories.api.controller
+      x-roles: [admin, moderator]
+      tags: [Categories]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Deleted
+
+  /categories/{id}/translations/{lang}:
+    x-eov-operation-handler: categories.api.controller
+    delete:
+      summary: Delete category translation
+      operationId: deleteCategoryTranslation
+      x-eov-operation-handler: categories.api.controller
+      x-roles: [admin, moderator]
+      tags: [Categories]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: lang
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Deleted
+
+  /categories/{id}/translations/{lang}/publish:
+    x-eov-operation-handler: categories.api.controller
+    patch:
+      summary: Publish category translation
+      operationId: publishCategoryTranslation
+      x-eov-operation-handler: categories.api.controller
+      x-roles: [admin, moderator]
+      tags: [Categories]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: lang
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Published
