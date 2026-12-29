@@ -1,0 +1,161 @@
+html { scroll-behavior: smooth; }
+.ta-anchor { display: inline-block; width: 0; height: 0; overflow: hidden; visibility: hidden; }
+figure.ta-media { position: relative; margin: 1.1em 0; max-width: 100%; display: table; }
+figure.ta-media img { display: block; max-width: 100%; height: auto; border-radius: 6px; }
+figure.ta-media.float-left { float: left; margin: 0.35em 1.25em 0.85em 0; max-width: 52%; }
+figure.ta-media.float-right { float: right; margin: 0.35em 0 0.85em 1.25em; max-width: 52%; }
+figure.ta-media.has-contour { display: block; }
+figure.ta-media figcaption { margin-top: 6px; font-size: 0.88em; line-height: 1.4; color: #475569; box-sizing: border-box; }
+figure.ta-media.caption-overlay figcaption { position: absolute; left: 0; bottom: 0; margin-top: 0; padding: 8px 12px; background: linear-gradient(transparent, rgba(15, 23, 42, 0.82)); color: #ffffff; border-radius: 0 0 6px 6px; }
+@media (max-width: 680px) {
+  figure.ta-media.float-left, figure.ta-media.float-right { float: none; max-width: 100%; margin: 1em 0; shape-outside: none !important; }
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.2em 0;
+  font-size: 0.96em;
+}
+th, td {
+  border: 1px solid #cbd5e1;
+  padding: 9px 12px;
+  text-align: left;
+  vertical-align: top;
+}
+th {
+  background: #f1f5f9;
+  font-weight: 700;
+  color: #0f172a;
+}
+tr:nth-child(even) td {
+  background: #f8fafc;
+}
+
+.ta-gallery {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin: 1.2em 0 1.5em;
+  align-items: stretch;
+}
+.ta-gallery.has-thumbs {
+  grid-template-columns: 96px minmax(0, 1fr) 96px;
+}
+.ta-gallery-stage {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0f172a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 260px;
+}
+.ta-gallery-main-img { width: auto; max-width: 100%; max-height: 520px; object-fit: contain; display: block; }
+.ta-gallery-side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 480px;
+  overflow-y: auto;
+}
+.ta-gallery-thumb {
+  width: 100%;
+  height: 76px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: pointer;
+  background: #f1f5f9;
+  opacity: 0.78;
+  transition: opacity 0.15s, border-color 0.15s;
+}
+.ta-gallery-thumb:hover,
+.ta-gallery-thumb.is-active {
+  opacity: 1;
+  border-color: #2563eb;
+}
+.ta-gallery-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.ta-gallery-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.65);
+  color: #ffffff;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.ta-gallery-nav.prev { left: 10px; }
+.ta-gallery-nav.next { right: 10px; }
+.ta-gallery-counter {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.72);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+}
+@media (max-width: 720px) {
+  .ta-gallery.has-thumbs {
+    grid-template-columns: 1fr;
+  }
+  .ta-gallery-side {
+    flex-direction: row;
+    max-height: none;
+  }
+  .ta-gallery-thumb {
+    width: 76px;
+    height: 58px;
+    flex: 0 0 auto;
+  }
+}
+
+.news-card-body {
+  display: block;
+}
+.news-card-cover {
+  display: block;
+  margin: 8px 0 12px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #f8fafc;
+}
+.news-card-cover img {
+  display: block;
+  width: 100% !important;
+  height: auto !important;
+  max-height: none !important;
+  object-fit: contain !important;
+  border-radius: 8px;
+}
+.news-card-body.is-portrait .news-card-cover {
+  float: left;
+  width: 145px;
+  margin: 2px 14px 6px 0;
+}
+@media (max-width: 460px) {
+  .news-card-body.is-portrait .news-card-cover {
+    float: none;
+    width: 100%;
+    max-width: 220px;
+    margin: 0 auto 10px;
+  }
+}
