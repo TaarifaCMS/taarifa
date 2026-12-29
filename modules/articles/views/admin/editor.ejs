@@ -337,7 +337,7 @@
   modernEnabled
 }) %></script>
 <script src="/admin/js/core/taarifa-editor.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '1' %>-8"></script>
-<%- include('../../../../admin/partials/ui/poll-editor-modal') %>
+<% try { %><%- include('../../../polls/views/admin/_poll-editor-modal') %><% } catch (e) {} %>
 <script src="/admin/js/modules/polls.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '1' %>"></script>
 <script src="/admin/js/modules/article-editor.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '1' %>"></script>
 <script src="/admin/js/modules/article-editor-translations.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '1' %>"></script>
