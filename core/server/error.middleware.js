@@ -1,3 +1,4 @@
+const { logger } = require('../logger');
 const { createTranslator } = require('../i18n/translate');
 const { formatDateTime } = require('../utils/dateFormatter');
 const { escapeHtml } = require('../utils/html');
@@ -15,7 +16,7 @@ function localizeErrorParams(params, lang) {
 module.exports = function errorMiddleware(err, req, res, next) {
   const status = err.status || 500;
   if (status >= 500) {
-    console.error('[Error]', err);
+    logger.child('http').error(err.message || 'Unhandled server error', { requestId: req.requestId, url: req.originalUrl, err });
   }
 
   const lang = res.locals?.currentLang || 'en';

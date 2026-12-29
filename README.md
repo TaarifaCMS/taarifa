@@ -12,15 +12,19 @@
   - Ядро (`core/`) способно запускаться и работать **при полном отсутствии модулей** (`modules/`).
   - Любой модуль можно включить/отключить в `module.json` или физически удалить его папку с диска без поломки ядра и соседних модулей.
 - **Joomla-подход к расширениям и контрактам:**
-  - Расширяемые менеджеры ядра (`CategoryManager`, `MediaManager`, `AiManager`) с валидацией контрактов и безопасным откатом (`fallback`) на базовую реализацию при сбое кастомного провайдера.
-  - Реестр слотов и хуков (`context.registry`): `shellData`, `adminTopbarModules`, `adminMenu`.
+  - Расширяемые менеджеры ядра (`CategoryManager`, `MediaManager`, `AiManager`, `LoggerManager`) с валидацией контрактов и безопасным откатом (`fallback`) на базовую реализацию при сбое кастомного провайдера или транспорта.
+  - Реестр слотов и хуков (`context.registry`): `shellData`, `adminTopbarModules`, `contentTags`.
   - Позиционные модули (`position_modules`) вместо легаси-«виджетов».
+  - Сменные темы оформления (`themes/default`, `themes/editorial-clean`) с поддержкой переопределения шаблонов модулей (Joomla Template Overrides).
+- **Единое структурированное логирование и ретеншен (`core/logger` + `system-logs`):**
+  - Уровни логирования (`debug`, `info`, `warn`, `error`), дочерние логгеры модулей (`context.logger.child('scope')`), сквозной `X-Request-Id` для HTTP-запросов и автоматическое маскирование секретов (`password`, `api_key`, `token`, `authorization` и др.).
+  - Подключаемые транспорты хранения (`context.logger.registerTransport('elastic' | 'db' | ..., adapter)`) с безопасной изоляцией ошибок и встроенной ежедневной ротацией NDJSON-файлов (`logs/taarifa-YYYY-MM-DD.log`) с автоочисткой по сроку хранения (`log_retention_days`).
 - **Contract-First OpenAPI 3.0 & TypeScript DTO:**
-  - Каждый модуль описывает свои REST API-эндпоинты в `modules/<name>/spec/*.openapi.yaml`.
+  - Ядро и модули описывают свои REST API-эндпоинты в `**/spec/*.openapi.yaml`.
   - Генератор `node core/spec/codegen.js` объединяет спецификации ядра и установленных модулей, валидирует запросы через `express-openapi-validator` и генерирует TypeScript-типы в `generated/`.
 - **Встроенный AI-движок (`core/ai` + `ai-translator` + `ai-seo`):**
   - Поддержка OpenAI, Anthropic, Google Gemini, OpenRouter и любых OpenAI-совместимых API.
-  - Фоновая очередь переводов (`ai_jobs`) с чанкингом длинного HTML, глоссарием (`ai_glossary`), учётом токенов (`ai_usage`) и AI-генерацией SEO-метаданных.
+  - Фоновая очередь переводов (`ai_jobs`) с чанкингом длинного HTML, глоссарием (`ai_glossary`), учётом токенов (`ai_usage`), автопереводом вложенных опросов `[[poll:ID]]` и AI-генерацией SEO-метаданных.
 
 ---
 
@@ -39,28 +43,31 @@ taarifa/
 │   ├── categories/         # CategoryManager и базовый провайдер дерева категорий
 │   ├── database/           # Пул PostgreSQL (db.t('table')), мигратор node-pg-migrate
 │   ├── i18n/               # Загрузчик словарей и репозиторий переводов сущностей
+│   ├── logger/             # LoggerManager, маскирование секретов, Console/File транспорты
 │   ├── media/              # MediaManager и локальный адаптер загрузки файлов
 │   ├── module-loader/      # Автообнаружение и монтирование модулей
 │   ├── server/             # Express-приложение, обработка ошибок (AppError), asyncHandler
 │   ├── settings/           # Глобальные настройки сайта
 │   ├── spec/               # Базовая OpenAPI-спецификация ядра и codegen.js
 │   ├── tests/              # Тесты ядра, страж модульности и тесты изоляции модулей
-│   ├── theme-engine/       # Рендерер тем и админ-страниц модулей
+│   ├── theme-engine/       # Рендерер тем, конструктор сеток и админ-страниц модулей
 │   └── utils/              # Slugify, транслитерация, шифрование секретов
 ├── generated/              # Автогенерируемые OpenAPI-спецификация и TypeScript DTO
+├── logs/                   # Ежедневные файлы логов NDJSON (игнорируются в Git)
 ├── modules/                # Подключаемые функциональные модули
 │   ├── ai-seo/             # AI-аудит и генерация SEO-метаданных
 │   ├── ai-translator/      # AI-переводчик контента, настройки LLM и очередь задач
-│   ├── articles/           # Статьи, редактор, полнотекстовый поиск, RSS
+│   ├── articles/           # Статьи, редактор с вкладками переводов, полнотекстовый поиск, RSS
 │   ├── banners/            # Рекламные слоты и баннеры
 │   ├── comments/           # Комментарии читателей и модерация
-│   ├── configurator/       # Конфигуратор позиционных модулей, пресетов и ZIP-экспорт/импорт
+│   ├── configurator/       # Конфигуратор позиционных модулей, пресетов (presets/) и ZIP-экспорт/импорт
 │   ├── issues/             # Выпуски / номера издания
 │   ├── menus/              # Многоуровневые навигационные меню
 │   ├── polls/              # Опросы читателей и голосование
-│   └── stats/              # Аналитика просмотров и экспорт в CSV
+│   ├── stats/              # Аналитика просмотров и экспорт в CSV
+│   └── system-logs/        # Просмотр системных логов, фильтрация и политика хранения
 ├── public/                 # Публичная статика (ассеты админки, uploads, vendor)
-└── themes/                 # Темы оформления публичной части сайта (default и др.)
+└── themes/                 # Сменные темы оформления публичной части сайта (default, editorial-clean)
 ```
 
 ---
@@ -122,8 +129,9 @@ npm run test:module -- articles
 - **Модули (`modules/<A>/`) НИКОГДА не импортируют напрямую из соседних модулей (`modules/<B>/`).**
 - Любое взаимодействие между ядром и модулями или между двумя модулями происходит **исключительно через контракты и реестры `context`**:
   - Сервисы: `context.services.register('name', service)` / `context.services.get('name')` (с обязательной проверкой на `null`/`undefined`, так как целевой модуль может быть отключён).
-  - Хуки и слоты UI: `context.registry.add('shellData' | 'adminTopbarModules', 'moduleName', fn)`.
-  - AI-обработчики: `context.ai.registerHandler(entityType, fn)`, `registerTitleResolver`, `registerUntranslatedProvider`.
+  - Хуки и слоты UI: `context.registry.add('shellData' | 'adminTopbarModules' | 'contentTags', 'moduleName', fn)`.
+  - Логирование и внешние хранилища логов: `context.logger.child('moduleName')` и `context.logger.registerTransport('elastic' | 'db', adapter)` (с методами `write(entry)`, опциональными `query(filters)` и `cleanup(retentionDays)`).
+  - AI-обработчики: `context.ai.registerHandler(entityType, fn)`, `hasHandler(entityType)`, `translateEntity(...)`.
   - Провайдеры категорий и медиа: `context.categories.registerProvider(...)`, `context.media.registerAdapter(...)`.
 
 ### 2. Единая Joomla-терминология
@@ -132,8 +140,8 @@ npm run test:module -- articles
 - Расширения верхней панели админки регистрируются через слот **`adminTopbarModules`**.
 
 ### 3. Стандартная структура модуля
-Каждый модуль в `modules/<name>/` обязан быть самодостаточным и содержать:
-- `module.json` — манифест модуля (`name`, `version`, `enabled`, `order`, `adminMenu`).
+Каждый модуль в `modules/<name>/` обязан быть самодостаточным (включая собственные пресеты, словари и шаблоны) и содержать:
+- `module.json` — манифест модуля (`name`, `version`, `enabled`, `order`, `adminMenu` как массив пунктов меню).
 - `index.js` — точка входа с экспортом `{ init(app, context), adminRouter?, publicRouter? }`.
 - `spec/<name>.openapi.yaml` — описание всех REST API маршрутов и DTO-схем модуля.
 - `migrations/<13-digit-timestamp>_<name>.js` — идемпотентные SQL-миграции (`CREATE TABLE IF NOT EXISTS`, `CREATE INDEX IF NOT EXISTS`) с использованием префикса `env.db.prefix` и `db.t('table')`.

@@ -1,0 +1,25 @@
+{
+  "admin": {
+    "system_logs": "Системные логи",
+    "logs_title": "Системные логи и хранение",
+    "logs_settings_heading": "Настройки логирования и срок хранения",
+    "logs_level_label": "Минимальный уровень логирования",
+    "logs_retention_label": "Срок хранения логов (дней)",
+    "logs_file_enabled": "Записывать логи в ежедневные файлы (logs/)",
+    "logs_http_enabled": "Логировать HTTP-запросы",
+    "logs_btn_save": "Сохранить настройки",
+    "logs_btn_cleanup": "Очистить устаревшие логи",
+    "logs_active_transports": "Активные транспорты",
+    "logs_filter_level": "Уровень",
+    "logs_filter_scope": "Модуль / Подсистема",
+    "logs_filter_date": "Дата",
+    "logs_filter_search": "Поиск по тексту",
+    "logs_btn_refresh": "Обновить",
+    "logs_col_time": "Время (UTC)",
+    "logs_col_level": "Уровень",
+    "logs_col_scope": "Модуль",
+    "logs_col_message": "Сообщение и детали",
+    "logs_empty": "Записи логов по выбранным фильтрам не найдены",
+    "logs_cleaned_toast": "Устаревшие файлы логов удалены"
+  }
+}

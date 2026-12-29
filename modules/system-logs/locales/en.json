@@ -1,0 +1,25 @@
+{
+  "admin": {
+    "system_logs": "System Logs",
+    "logs_title": "System Logs & Retention",
+    "logs_settings_heading": "Logging & Retention Policy",
+    "logs_level_label": "Minimum log level",
+    "logs_retention_label": "Retention period (days)",
+    "logs_file_enabled": "Write logs to daily files (logs/)",
+    "logs_http_enabled": "Log HTTP requests",
+    "logs_btn_save": "Save settings",
+    "logs_btn_cleanup": "Clean up old logs now",
+    "logs_active_transports": "Active transports",
+    "logs_filter_level": "Level",
+    "logs_filter_scope": "Module / Scope",
+    "logs_filter_date": "Date",
+    "logs_filter_search": "Search message",
+    "logs_btn_refresh": "Refresh",
+    "logs_col_time": "Time (UTC)",
+    "logs_col_level": "Level",
+    "logs_col_scope": "Module",
+    "logs_col_message": "Message & Details",
+    "logs_empty": "No log entries found for selected filters",
+    "logs_cleaned_toast": "Old log files cleaned up"
+  }
+}

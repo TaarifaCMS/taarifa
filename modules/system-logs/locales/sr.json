@@ -1,0 +1,25 @@
+{
+  "admin": {
+    "system_logs": "Системски логови",
+    "logs_title": "Системски логови и чување",
+    "logs_settings_heading": "Подешавања логовања и период чувања",
+    "logs_level_label": "Минимални ниво логовања",
+    "logs_retention_label": "Период чувања логова (дана)",
+    "logs_file_enabled": "Уписуј логове у дневне фајлове (logs/)",
+    "logs_http_enabled": "Логуј HTTP захтеве",
+    "logs_btn_save": "Сачувај подешавања",
+    "logs_btn_cleanup": "Обриши старе логове",
+    "logs_active_transports": "Активни транспорти",
+    "logs_filter_level": "Ниво",
+    "logs_filter_scope": "Модул",
+    "logs_filter_date": "Датум",
+    "logs_filter_search": "Претрага",
+    "logs_btn_refresh": "Освежи",
+    "logs_col_time": "Време (UTC)",
+    "logs_col_level": "Ниво",
+    "logs_col_scope": "Модул",
+    "logs_col_message": "Порука и детаљи",
+    "logs_empty": "Нема записа за изабране филтере",
+    "logs_cleaned_toast": "Стари фајлови логова су обрисани"
+  }
+}

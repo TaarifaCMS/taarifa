@@ -312,3 +312,12 @@ export interface StatsControllerInterface {
 
 }
 
+export interface SystemLogsControllerInterface {
+  getSystemLogs(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  updateSystemLogSettings(req: Request<any, any, Record<string, any>>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  cleanupSystemLogs(req: Request<any, any, Record<string, any>>, res: Response<any>, next: NextFunction): Promise<any>;
+
+}
+

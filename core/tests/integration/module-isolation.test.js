@@ -22,7 +22,8 @@ describe('Module Isolation & Contract Verification (Stage 5)', () => {
       'issues',
       'menus',
       'polls',
-      'stats'
+      'stats',
+      'system-logs'
     ]);
   });
 

@@ -1,0 +1,166 @@
+<div class="page-head">
+  <h1>📜 <%= t('admin.logs_title') %></h1>
+  <div class="page-head-actions">
+    <button type="button" class="ta-btn ta-btn-secondary ta-btn-sm" id="cleanupLogsBtn">🧹 <%= t('admin.logs_btn_cleanup') %></button>
+  </div>
+</div>
+
+<div class="card ta-mb-16">
+  <h3 style="margin-bottom:12px;"><%= t('admin.logs_settings_heading') %></h3>
+  <form id="logSettingsForm" class="form-grid">
+    <label><%= t('admin.logs_level_label') %>
+      <select name="log_level" id="logLevelSelect">
+        <% ['debug', 'info', 'warn', 'error'].forEach(lvl => { %>
+          <option value="<%= lvl %>" <%= (logConfig.level === lvl) ? 'selected' : '' %>><%= lvl.toUpperCase() %></option>
+        <% }) %>
+      </select>
+    </label>
+    <label><%= t('admin.logs_retention_label') %>
+      <input type="number" name="log_retention_days" id="logRetentionInput" min="1" max="3650" value="<%= logConfig.retentionDays %>">
+    </label>
+    <label class="ta-checkbox-label">
+      <input type="checkbox" name="log_file_enabled" id="logFileEnabledCheck" <%= logConfig.fileEnabled ? 'checked' : '' %>>
+      <span><%= t('admin.logs_file_enabled') %></span>
+    </label>
+    <label class="ta-checkbox-label">
+      <input type="checkbox" name="log_http_requests" id="logHttpEnabledCheck" <%= logConfig.httpLoggingEnabled ? 'checked' : '' %>>
+      <span><%= t('admin.logs_http_enabled') %></span>
+    </label>
+    <div class="full-col table-actions">
+      <button type="submit" class="ta-btn ta-btn-primary">💾 <%= t('admin.logs_btn_save') %></button>
+      <span class="ta-text-muted"><%= t('admin.logs_active_transports') %>: <code><%= logConfig.transports.join(', ') %></code></span>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <div class="form-grid ta-mb-16">
+    <label><%= t('admin.logs_filter_level') %>
+      <select id="filterLogLevel">
+        <option value="">All</option>
+        <option value="error">ERROR</option>
+        <option value="warn">WARN</option>
+        <option value="info">INFO</option>
+        <option value="debug">DEBUG</option>
+      </select>
+    </label>
+    <label><%= t('admin.logs_filter_scope') %>
+      <input type="text" id="filterLogScope" placeholder="http, ai-queue, articles...">
+    </label>
+    <label><%= t('admin.logs_filter_date') %>
+      <select id="filterLogDate">
+        <option value="">Latest</option>
+        <% (logFiles || []).forEach(day => { %>
+          <option value="<%= day %>"><%= day %></option>
+        <% }) %>
+      </select>
+    </label>
+    <label><%= t('admin.logs_filter_search') %>
+      <input type="text" id="filterLogSearch" placeholder="...">
+    </label>
+    <div class="full-col">
+      <button type="button" class="ta-btn ta-btn-secondary ta-btn-sm" id="refreshLogsBtn">🔄 <%= t('admin.logs_btn_refresh') %></button>
+    </div>
+  </div>
+
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width:180px;"><%= t('admin.logs_col_time') %></th>
+          <th style="width:90px;"><%= t('admin.logs_col_level') %></th>
+          <th style="width:140px;"><%= t('admin.logs_col_scope') %></th>
+          <th><%= t('admin.logs_col_message') %></th>
+        </tr>
+      </thead>
+      <tbody id="logsTableBody">
+        <% if (!items || items.length === 0) { %>
+          <tr><td colspan="4" class="ta-text-muted"><%= t('admin.logs_empty') %></td></tr>
+        <% } else { %>
+          <% items.forEach(row => {
+            const cls = row.level === 'error' ? 'ta-badge-danger' : (row.level === 'warn' ? 'ta-badge-warning' : 'ta-badge-neutral');
+          %>
+            <tr>
+              <td><code><%= row.timestamp %></code></td>
+              <td><span class="ta-badge <%= cls %>"><%= String(row.level || '').toUpperCase() %></span></td>
+              <td><code><%= row.scope %></code></td>
+              <td>
+                <div><strong><%= row.message %></strong></div>
+                <% if (row.meta && Object.keys(row.meta).length > 0) { %>
+                  <pre style="margin:4px 0 0;font-size:11px;white-space:pre-wrap;color:#475569;"><%= JSON.stringify(row.meta) %></pre>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+(() => {
+  const t = (k) => (window.TaarifaI18n ? window.TaarifaI18n.t(k) : k);
+
+  document.getElementById('logSettingsForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      await window.TaarifaApi.put('/api/v1/system-logs/settings', {
+        log_level: document.getElementById('logLevelSelect').value,
+        log_retention_days: Number(document.getElementById('logRetentionInput').value),
+        log_file_enabled: document.getElementById('logFileEnabledCheck').checked,
+        log_http_requests: document.getElementById('logHttpEnabledCheck').checked
+      });
+      if (window.TaarifaToast) window.TaarifaToast.success(t('admin.saved'));
+    } catch (err) {
+      if (window.TaarifaToast) window.TaarifaToast.error(err.message || t('admin.save_error'));
+    }
+  });
+
+  document.getElementById('cleanupLogsBtn')?.addEventListener('click', async () => {
+    try {
+      await window.TaarifaApi.post('/api/v1/system-logs/cleanup', {
+        retentionDays: Number(document.getElementById('logRetentionInput').value)
+      });
+      if (window.TaarifaToast) window.TaarifaToast.success(t('admin.logs_cleaned_toast'));
+      loadLogs();
+    } catch (err) {
+      if (window.TaarifaToast) window.TaarifaToast.error(err.message || t('admin.save_error'));
+    }
+  });
+
+  async function loadLogs() {
+    const qp = new URLSearchParams();
+    const lvl = document.getElementById('filterLogLevel').value.trim();
+    const scp = document.getElementById('filterLogScope').value.trim();
+    const dt = document.getElementById('filterLogDate').value.trim();
+    const srch = document.getElementById('filterLogSearch').value.trim();
+    if (lvl) qp.set('level', lvl);
+    if (scp) qp.set('scope', scp);
+    if (dt) qp.set('date', dt);
+    if (srch) qp.set('search', srch);
+    const res = await window.TaarifaApi.get('/api/v1/system-logs?' + qp.toString());
+    const tbody = document.getElementById('logsTableBody');
+    if (!res.items || res.items.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="4" class="ta-text-muted">${t('admin.logs_empty')}</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = res.items.map((row) => {
+      const cls = row.level === 'error' ? 'ta-badge-danger' : (row.level === 'warn' ? 'ta-badge-warning' : 'ta-badge-neutral');
+      const metaHtml = row.meta && Object.keys(row.meta).length > 0
+        ? `<pre style="margin:4px 0 0;font-size:11px;white-space:pre-wrap;color:#475569;">${JSON.stringify(row.meta).replace(/</g, '&lt;')}</pre>`
+        : '';
+      return `<tr>
+        <td><code>${row.timestamp}</code></td>
+        <td><span class="ta-badge ${cls}">${String(row.level || '').toUpperCase()}</span></td>
+        <td><code>${row.scope || ''}</code></td>
+        <td><div><strong>${String(row.message || '').replace(/</g, '&lt;')}</strong></div>${metaHtml}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  document.getElementById('refreshLogsBtn')?.addEventListener('click', loadLogs);
+  ['filterLogLevel', 'filterLogDate'].forEach((id) => document.getElementById(id)?.addEventListener('change', loadLogs));
+  ['filterLogScope', 'filterLogSearch'].forEach((id) => document.getElementById(id)?.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); loadLogs(); } }));
+})();
+</script>

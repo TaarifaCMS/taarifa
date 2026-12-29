@@ -1,0 +1,69 @@
+paths:
+  /system-logs:
+    x-eov-operation-handler: system-logs.api.controller
+    get:
+      summary: Query system log entries
+      operationId: getSystemLogs
+      x-eov-operation-handler: system-logs.api.controller
+      x-roles: [admin]
+      tags: [SystemLogs]
+      parameters:
+        - name: level
+          in: query
+          schema:
+            type: string
+        - name: scope
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: date
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Logs list
+
+  /system-logs/settings:
+    x-eov-operation-handler: system-logs.api.controller
+    put:
+      summary: Update logger retention and level settings
+      operationId: updateSystemLogSettings
+      x-eov-operation-handler: system-logs.api.controller
+      x-roles: [admin]
+      tags: [SystemLogs]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Settings saved
+
+  /system-logs/cleanup:
+    x-eov-operation-handler: system-logs.api.controller
+    post:
+      summary: Run log retention cleanup
+      operationId: cleanupSystemLogs
+      x-eov-operation-handler: system-logs.api.controller
+      x-roles: [admin]
+      tags: [SystemLogs]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Cleanup summary

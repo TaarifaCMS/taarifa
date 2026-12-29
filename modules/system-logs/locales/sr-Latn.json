@@ -1,0 +1,25 @@
+{
+  "admin": {
+    "system_logs": "Sistemski logovi",
+    "logs_title": "Sistemski logovi i čuvanje",
+    "logs_settings_heading": "Podešavanja logovanja i period čuvanja",
+    "logs_level_label": "Minimalni nivo logovanja",
+    "logs_retention_label": "Period čuvanja logova (dana)",
+    "logs_file_enabled": "Upisuj logove u dnevne fajlove (logs/)",
+    "logs_http_enabled": "Loguj HTTP zahteve",
+    "logs_btn_save": "Sačuvaj podešavanja",
+    "logs_btn_cleanup": "Obriši stare logove",
+    "logs_active_transports": "Aktivni transporti",
+    "logs_filter_level": "Nivo",
+    "logs_filter_scope": "Modul",
+    "logs_filter_date": "Datum",
+    "logs_filter_search": "Pretraga",
+    "logs_btn_refresh": "Osveži",
+    "logs_col_time": "Vreme (UTC)",
+    "logs_col_level": "Nivo",
+    "logs_col_scope": "Modul",
+    "logs_col_message": "Poruka i detalji",
+    "logs_empty": "Nema zapisa za izabrane filtere",
+    "logs_cleaned_toast": "Stari fajlovi logova su obrisani"
+  }
+}

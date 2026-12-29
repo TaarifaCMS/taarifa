@@ -1,3 +1,4 @@
+const { logger, createHttpLoggerMiddleware } = require('../logger');
 const SettingsApiController = require('../settings/settings.api.controller');
 const AuthApiController = require('../auth/auth.api.controller');
 const path = require('path');
@@ -46,6 +47,7 @@ async function createApp(options = {}) {
   initCategories(context);
   initMedia(context);
 
+  context.logger = logger;
   app.locals.context = context;
 
   app.set('trust proxy', 1);
@@ -57,6 +59,7 @@ async function createApp(options = {}) {
     path.join(process.cwd(), 'views')
   ]);
 
+  app.use(createHttpLoggerMiddleware(logger));
   app.use(express.json());
   app.use(express.urlencoded({ extended: true }));
 

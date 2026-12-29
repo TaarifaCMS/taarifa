@@ -1,0 +1,18 @@
+{
+  "name": "system-logs",
+  "version": "1.0.0",
+  "description": "System logs viewer, retention policy and transport settings",
+  "enabled": true,
+  "order": 95,
+  "adminMenu": [
+    {
+      "section": "system",
+      "tab": "system-logs",
+      "href": "/admin/system-logs",
+      "icon": "📜",
+      "labelKey": "admin.system_logs",
+      "roles": ["admin"],
+      "order": 30
+    }
+  ]
+}
