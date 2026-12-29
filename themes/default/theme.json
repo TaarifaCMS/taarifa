@@ -1,4 +1,10 @@
 {
+  "name": "default",
+  "version": "1.0.0",
+  "title": "Taarifa Default Editorial",
+  "description": "Classic multi-column newspaper & portal theme with configurable layout rows",
+  "author": "Taarifa Core Team",
+  "fallbackTheme": "default",
   "layoutRows": [
     {
       "id": "top",

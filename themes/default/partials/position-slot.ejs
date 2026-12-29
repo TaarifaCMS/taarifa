@@ -1,16 +1,16 @@
-<% const slotWidgets = (typeof widgets !== 'undefined' && widgets && widgets[slot]) ? widgets[slot] : []; %>
+<% const slotWidgets = (typeof positionModules !== 'undefined' && positionModules && positionModules[slot]) ? positionModules[slot] : []; %>
 <% const isCatPage = (typeof category !== 'undefined' && category && Array.isArray(category.children)); %>
 <% slotWidgets.forEach(w => { %>
   <% if (w.code === 'site_logo') { %>
     <div class="widget" style="padding: 12px 14px;">
-      <%- include('./widgets/site_logo', { slot }) %>
+      <%- include('./position-modules/site_logo', { slot }) %>
     </div>
   <% } else if (w.code === 'issues_feed') { %>
-    <%- include('./widgets/issues_feed', { widget: w, slot }) %>
+    <%- include('./position-modules/issues_feed', { widget: w, slot }) %>
   <% } else if (w.code === 'custom_menu' && ((Array.isArray(w.items) && w.items.length > 0) || w.show_home)) { %>
-    <%- include('./widgets/custom_menu', { widget: w, slot }) %>
+    <%- include('./position-modules/custom_menu', { widget: w, slot }) %>
   <% } else if (w.code === 'categories_tree' && !isCatPage) { %>
-    <%- include('./widgets/categories_tree', { widget: w }) %>
+    <%- include('./position-modules/categories_tree', { widget: w }) %>
   <% } else if (w.code === 'most_read' && typeof mostRead !== 'undefined' && mostRead.length > 0) { %>
     <section class="widget">
       <h3 class="widget-header"><%= t('public.widget_most_read') %></h3>

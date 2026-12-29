@@ -1,0 +1,37 @@
+<header class="modern-header">
+  <div class="header-top-wrap">
+    <div class="header-top-inner">
+      <% if (String(siteConfig.logo_enabled ?? '1') !== '0' && (siteConfig.logo_position || 'header_top') === 'header_top') { %>
+        <%- include('./position-modules/site_logo', { slot: 'header_top' }) %>
+      <% } else { %>
+        <div></div>
+      <% } %>
+
+      <div class="header-actions" style="display:flex; align-items:center; gap:10px;">
+        <% if (String(siteConfig.language_switcher_enabled ?? '1') !== '0' && (siteConfig.language_switcher_position || 'header_top') === 'header_top') { %>
+          <%- include('./position-modules/language_switcher') %>
+        <% } %>
+
+        <% if (typeof user !== 'undefined' && user) { %>
+          <div style="display:inline-flex; align-items:center; gap:8px;">
+            <% if (user.avatar_url) { %>
+              <img src="<%= user.avatar_url %>" alt="" style="width:28px; height:28px; border-radius:50%; object-fit:cover;">
+            <% } %>
+            <span style="font-size:13px; font-weight:600; color:#0B132B;"><%= user.name %></span>
+            <button type="button"
+                    onclick="fetch('/api/v1/auth/logout', { method: 'POST' }).then(() => location.reload())"
+                    style="font-size:12px; padding:5px 10px; border-radius:6px; border:1px solid #CBD5E1; background:#F8FAFC; color:#334155; cursor:pointer; font-weight:600;">
+              <%= t('public.logout_btn') %>
+            </button>
+          </div>
+        <% } else if (String(siteConfig.registration_enabled ?? '1') !== '0') { %>
+          <a href="/auth" style="font-size:13px; font-weight:600; padding:6px 14px; border-radius:8px; background:#0B132B; color:#FFFFFF;">
+            <%= t('public.auth_login_btn') %>
+          </a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <%- include('./position-slot', { slot: 'header_nav' }) %>
+</header>

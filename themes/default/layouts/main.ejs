@@ -55,7 +55,7 @@
 <body>
   <%
     function hasSlotContent(slotName) {
-      const hasW = typeof widgets !== 'undefined' && widgets && Array.isArray(widgets[slotName]) && widgets[slotName].length > 0;
+      const hasW = typeof positionModules !== 'undefined' && positionModules && Array.isArray(positionModules[slotName]) && positionModules[slotName].length > 0;
       const hasB = typeof banners !== 'undefined' && banners && Array.isArray(banners[slotName]) && banners[slotName].length > 0;
       const hasP = typeof pollsByPosition !== 'undefined' && pollsByPosition && Array.isArray(pollsByPosition[slotName]) && pollsByPosition[slotName].length > 0;
       const hasM = typeof menusByPosition !== 'undefined' && menusByPosition && Array.isArray(menusByPosition[slotName]) && menusByPosition[slotName].length > 0;
@@ -95,9 +95,9 @@
             <main class="main-content ta-fluid-col">
               <%- include('../partials/banner-slot', { slot: 'center_top' }) %>
               <%- include('../partials/poll-slot', { slot: 'center_top' }) %>
-              <%- include('../partials/widget-slot', { slot: 'center_top' }) %>
+              <%- include('../partials/position-slot', { slot: 'center_top' }) %>
               <div class="content-area"><%- body %></div>
-              <%- include('../partials/widget-slot', { slot: 'center_bottom' }) %>
+              <%- include('../partials/position-slot', { slot: 'center_bottom' }) %>
               <%- include('../partials/banner-slot', { slot: 'center_bottom' }) %>
               <%- include('../partials/poll-slot', { slot: 'center_bottom' }) %>
             </main>
@@ -109,7 +109,7 @@
             <aside class="ta-fluid-col ta-slot-<%= col.slot %>">
               <%- include('../partials/banner-slot', { slot: col.slot }) %>
               <%- include('../partials/poll-slot', { slot: col.slot }) %>
-              <%- include('../partials/widget-slot', { slot: col.slot }) %>
+              <%- include('../partials/position-slot', { slot: col.slot }) %>
             </aside>
           <% } %>
         <% }) %>

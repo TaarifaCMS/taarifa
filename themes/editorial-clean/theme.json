@@ -1,0 +1,52 @@
+{
+  "name": "editorial-clean",
+  "version": "1.0.0",
+  "title": "Editorial Clean (Two-Column)",
+  "description": "Minimalist two-column magazine & blog theme with wide reading column",
+  "author": "Taarifa Core Team",
+  "fallbackTheme": "default",
+  "containerMaxWidth": 1160,
+  "columnGap": 32,
+  "baseFontSize": 16,
+  "primaryColor": "#18181b",
+  "accentColor": "#2563eb",
+  "bgColor": "#ffffff",
+  "fontFamily": "Georgia, 'Times New Roman', serif",
+  "layoutRows": [
+    {
+      "id": "top",
+      "title": "Header (Top)",
+      "zone": "header",
+      "columns": [
+        { "slot": "logo_top", "percent": 50, "color": "#4f46e5", "isCore": false },
+        { "slot": "auth_top", "percent": 50, "color": "#0284c7", "isCore": false }
+      ]
+    },
+    {
+      "id": "header_nav",
+      "title": "Navigation (Header Nav)",
+      "zone": "header",
+      "columns": [
+        { "slot": "header_nav", "percent": 100, "color": "#0d9488", "isCore": false }
+      ]
+    },
+    {
+      "id": "main_body",
+      "title": "Main Grid (Editorial 70/30)",
+      "zone": "main",
+      "columns": [
+        { "slot": "component", "percent": 70, "color": "#1e293b", "isCore": true },
+        { "slot": "right", "percent": 30, "color": "#d97706", "isCore": false }
+      ]
+    },
+    {
+      "id": "footer",
+      "title": "Footer",
+      "zone": "footer",
+      "columns": [
+        { "slot": "footer_left", "percent": 50, "color": "#334155", "isCore": false },
+        { "slot": "footer_right", "percent": 50, "color": "#1e293b", "isCore": false }
+      ]
+    }
+  ]
+}

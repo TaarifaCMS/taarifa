@@ -2,11 +2,11 @@
   <section class="widget">
     <div class="widget-body" style="display:flex; justify-content:space-between; align-items:center;">
       <span style="font-size:13px; font-weight:600; color:#334155;"><%= t('public.language_label') %></span>
-      <%- include('./widgets/language_switcher') %>
+      <%- include('./position-modules/language_switcher') %>
     </div>
   </section>
 <% } %>
-<%- include('./widget-slot', { slot: 'left' }) %>
+<%- include('./position-slot', { slot: 'left' }) %>
 <%- include('./banner-slot', { slot: 'left' }) %>
 
 <%- include('./poll-slot', { slot: 'left' }) %>

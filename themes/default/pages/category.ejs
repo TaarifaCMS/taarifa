@@ -31,11 +31,11 @@
 </header>
 
 <%
-  const allActiveWidgets = Object.values((typeof widgets !== 'undefined' && widgets) ? widgets : {}).flat();
+  const allActiveWidgets = Object.values((typeof positionModules !== 'undefined' && positionModules) ? positionModules : {}).flat();
   const catWidget = allActiveWidgets.find(w => w.code === 'categories_tree');
 %>
 <% if (catWidget) { %>
-  <%- include('../partials/widgets/categories_tree', { widget: catWidget }) %>
+  <%- include('../partials/position-modules/categories_tree', { widget: catWidget }) %>
 <% } %>
 
 <% if (articles && articles.length > 0) { %>

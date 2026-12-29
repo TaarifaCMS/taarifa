@@ -87,6 +87,16 @@ function assertSafeThemeName(name) {
   }
 }
 
+function validateThemeManifest(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    throw new BadRequestError({ code: "theme_invalid_manifest" });
+  }
+  if (raw.layoutRows !== undefined && !Array.isArray(raw.layoutRows)) {
+    throw new BadRequestError({ code: "theme_invalid_layout_rows" });
+  }
+  return true;
+}
+
 function cloneDefaultRows() {
   return JSON.parse(JSON.stringify(DEFAULT_LAYOUT_ROWS));
 }
@@ -188,8 +198,13 @@ async function listThemes() {
     .filter((e) => e.isDirectory() && /^[a-zA-Z0-9_-]+$/.test(e.name))
     .map((e) => {
       const themeDir = path.join(THEMES_ROOT, e.name);
+      const meta = getThemeConfig(e.name);
       return {
         name: e.name,
+        title: meta.title || e.name,
+        version: meta.version || "1.0.0",
+        description: meta.description || "",
+        author: meta.author || "",
         isActive: e.name === activeTheme,
         files: scanThemeFiles(themeDir, themeDir)
       };
@@ -286,6 +301,7 @@ async function importThemeZip(zipBuffer, themeName) {
 
 module.exports = {
   DEFAULT_LAYOUT_ROWS,
+  validateThemeManifest,
   getThemeConfig,
   getThemeLayoutSlots,
   listThemes,

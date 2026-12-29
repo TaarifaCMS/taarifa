@@ -2,14 +2,14 @@
   <div class="header-top-wrap">
     <div class="header-top-inner">
       <% if (String(siteConfig.logo_enabled ?? '1') !== '0' && (siteConfig.logo_position || 'header_top') === 'header_top') { %>
-        <%- include('./widgets/site_logo', { slot: 'header_top' }) %>
+        <%- include('./position-modules/site_logo', { slot: 'header_top' }) %>
       <% } else { %>
         <div></div>
       <% } %>
 
       <div class="header-actions" style="display:flex; align-items:center; gap:10px;">
         <% if (String(siteConfig.language_switcher_enabled ?? '1') !== '0' && (siteConfig.language_switcher_position || 'header_top') === 'header_top') { %>
-          <%- include('./widgets/language_switcher') %>
+          <%- include('./position-modules/language_switcher') %>
         <% } %>
 
         <% if (typeof user !== 'undefined' && user) { %>
@@ -33,5 +33,5 @@
     </div>
   </div>
 
-  <%- include('./widget-slot', { slot: 'header_nav' }) %>
+  <%- include('./position-slot', { slot: 'header_nav' }) %>
 </header>
