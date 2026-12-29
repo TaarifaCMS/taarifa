@@ -1,0 +1,132 @@
+const path = require('path');
+const express = require('express');
+const session = require('express-session');
+const pgSession = require('connect-pg-simple')(session);
+const { rateLimit } = require('express-rate-limit');
+const env = require('./env');
+const brand = require('./brand');
+const db = require('../database/pool');
+const { createCoreContext } = require('../events');
+const { initSettings } = require('../settings');
+const { initLanguages } = require('../languages');
+const { initCategories } = require('../categories');
+const { initMedia } = require('../media');
+const { requireAdminWeb, verifySameOrigin } = require('../auth/auth.middleware');
+const { loadAndMountModules } = require('../module-loader');
+const siteConfigMiddleware = require('./siteConfig.middleware');
+const langPrefixMiddleware = require('./langPrefix.middleware');
+const localeMiddleware = require('./locale.middleware');
+const redirectMiddleware = require('./redirect.middleware');
+const errorMiddleware = require('./error.middleware');
+const { createShellMiddleware } = require('../theme-engine/shell');
+const { detectLanguage } = require('../i18n/detectLang');
+const { createTranslator } = require('../i18n/translate');
+
+async function createApp(options = {}) {
+  const app = express();
+
+  if (process.env.NODE_ENV === 'production' && (!env.sessionSecret || env.sessionSecret === 'change_me_to_a_strong_random_secret')) {
+    throw new Error('FATAL: SESSION_SECRET must be set to a strong secret in production.');
+  }
+
+  const context = createCoreContext({ db, env, brand });
+  initSettings(context);
+  initLanguages(context);
+  initCategories(context);
+  initMedia(context);
+
+  app.locals.context = context;
+
+  app.set('trust proxy', 1);
+  app.set('view engine', 'ejs');
+  app.set('views', [
+    path.join(process.cwd(), 'themes'),
+    path.join(process.cwd(), 'admin'),
+    path.join(process.cwd(), 'modules')
+  ]);
+
+  app.use(express.json());
+  app.use(express.urlencoded({ extended: true }));
+
+  const sessionConfig = {
+    secret: env.sessionSecret,
+    resave: false,
+    saveUninitialized: false,
+    rolling: true,
+    cookie: {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production' ? 'auto' : false,
+      maxAge: 7 * 24 * 60 * 60 * 1000
+    }
+  };
+
+  if (!options.memorySession && process.env.NODE_ENV !== 'test' && db.pool) {
+    sessionConfig.store = new pgSession({
+      pool: db.pool,
+      tableName: `${env.db.prefix}session`,
+      createTableIfMissing: false
+    });
+  }
+
+  app.use(session(sessionConfig));
+  app.use(verifySameOrigin);
+
+  const authLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 20,
+    standardHeaders: true,
+    legacyHeaders: false,
+    handler: (req, res) => {
+      const { lang } = detectLanguage(req);
+      const { t } = createTranslator(lang);
+      const msg = t('errors.too_many_login_attempts');
+      res.status(429).json({ code: 'too_many_login_attempts', message: msg, error: msg });
+    }
+  });
+  app.use(['/admin/login', '/api/v1/auth/login', '/auth/login'], authLimiter);
+
+  app.use(express.static(path.join(process.cwd(), 'public'), { redirect: false }));
+
+  app.use('/themes/:theme/css', (req, res, next) => {
+    if (!/^[a-zA-Z0-9_-]+$/.test(req.params.theme)) return res.status(400).end();
+    express.static(path.join(process.cwd(), 'themes', req.params.theme, 'assets/css'))(req, res, next);
+  });
+
+  if (!options.skipDbMiddleware) {
+    app.use(siteConfigMiddleware);
+  }
+  app.use(langPrefixMiddleware);
+  app.use(localeMiddleware);
+  if (!options.skipDbMiddleware) {
+    app.use(redirectMiddleware);
+  }
+
+  const rootRouter = express.Router();
+  const adminRouter = express.Router();
+  const publicRouter = express.Router();
+
+  adminRouter.use(requireAdminWeb);
+  publicRouter.use(createShellMiddleware(context));
+
+  loadAndMountModules({
+    app,
+    adminRouter,
+    publicRouter,
+    context,
+    modulesDir: options.modulesDir
+  });
+
+  publicRouter.get('/', (req, res) => {
+    res.status(200).send(`<h1>${brand.fullName}</h1><p>Core engine is running.</p>`);
+  });
+
+  rootRouter.use('/admin', adminRouter);
+  rootRouter.use('/', publicRouter);
+  app.use('/', rootRouter);
+  app.use(errorMiddleware);
+
+  return { app, context };
+}
+
+module.exports = { createApp };
