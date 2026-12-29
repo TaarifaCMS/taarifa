@@ -180,7 +180,7 @@ paths:
 
   /ai-translator/articles/{id}/translations/{lang}/publish:
     x-eov-operation-handler: ai-translator.api.controller
-    post:
+    patch:
       summary: Publish machine translation
       operationId: publishArticleTranslation
       x-eov-operation-handler: ai-translator.api.controller
