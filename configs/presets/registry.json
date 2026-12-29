@@ -1,0 +1,26 @@
+[
+  {
+    "code": "one-page",
+    "file": "one-page.json",
+    "titleKey": "admin.preset_one_page_title",
+    "descKey": "admin.preset_one_page_desc"
+  },
+  {
+    "code": "blog-portal",
+    "file": "blog-portal.json",
+    "titleKey": "admin.preset_blog_portal_title",
+    "descKey": "admin.preset_blog_portal_desc"
+  },
+  {
+    "code": "newspaper",
+    "file": "newspaper.json",
+    "titleKey": "admin.preset_newspaper_title",
+    "descKey": "admin.preset_newspaper_desc"
+  },
+  {
+    "code": "ecommerce",
+    "file": "ecommerce.json",
+    "titleKey": "admin.preset_ecommerce_title",
+    "descKey": "admin.preset_ecommerce_desc"
+  }
+]

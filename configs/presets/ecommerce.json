@@ -1,0 +1,47 @@
+{
+  "code": "ecommerce",
+  "version": "1.0.0",
+  "titleKey": "admin.preset_ecommerce_title",
+  "descKey": "admin.preset_ecommerce_desc",
+  "theme": {
+    "active_theme": "default"
+  },
+  "modules": [
+    "articles",
+    "categories",
+    "comments",
+    "banners",
+    "stats",
+    "ai_translator",
+    "ai_seo",
+    "migration",
+    "shop"
+  ],
+  "systemWidgets": {
+    "home_news_feed": {},
+    "site_logo": {
+      "position": "header_top"
+    },
+    "comments_module": {},
+    "readers_auth": {},
+    "language_switcher": {
+      "position": "header_top"
+    },
+    "gallery": {
+      "position": "article_top"
+    }
+  },
+  "widgets": {
+    "custom_menu": {
+      "position": "header_nav"
+    }
+  },
+  "menus": {
+    "mainmenu": {
+      "position": "header_nav"
+    }
+  },
+  "settings": {
+    "editor_default_mode": "modern"
+  }
+}

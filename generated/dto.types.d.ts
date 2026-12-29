@@ -103,6 +103,24 @@ export interface CreateCommentRequest {
   body: string;
 }
 
+export interface PositionModuleDto {
+  id: number;
+  code: string;
+  title: string;
+  position: string;
+  ordering: number;
+  items_limit: number;
+  state: '0' | '1';
+}
+
+export interface UpdatePositionModuleRequest {
+  title: string;
+  position: string;
+  ordering: number;
+  items_limit: number;
+  state: '0' | '1';
+}
+
 export interface IssueDto {
   id: number;
   number: string;

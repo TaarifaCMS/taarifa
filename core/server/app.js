@@ -117,6 +117,16 @@ async function createApp(options = {}) {
 
   adminRouter.use(authRoutes.adminPublicRouter);
   adminRouter.use(requireAdminWeb);
+  adminRouter.use((req, res, next) => {
+    res.locals.adminTopbarItems = [];
+    for (const [, renderer] of context.registry.getAll("adminTopbarModules")) {
+      if (typeof renderer === "function") {
+        const html = renderer({ req, res, locals: res.locals });
+        if (html) res.locals.adminTopbarItems.push(html);
+      }
+    }
+    next();
+  });
 
   adminRouter.use(categoriesRoutes.adminRouter);
   adminRouter.use(mediaRoutes.adminRouter);

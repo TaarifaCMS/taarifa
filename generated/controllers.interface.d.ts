@@ -63,6 +63,33 @@ export interface CommentsControllerInterface {
 
 }
 
+export interface ConfiguratorControllerInterface {
+  listPositionModules(req: Request<any, PositionModuleDto[], any>, res: Response<PositionModuleDto[]>, next: NextFunction): Promise<any>;
+
+  updatePositionModule(req: Request<any, PositionModuleDto, UpdatePositionModuleRequest>, res: Response<PositionModuleDto>, next: NextFunction): Promise<any>;
+
+  listPresets(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  savePreset(req: Request<any, any, {
+  title: string;
+  code?: string;
+  description?: string;
+}>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  applyPreset(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  installPreset(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  updatePresetJson(req: Request<any, any, {
+  json: string;
+}>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  exportConfigZip(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  importConfigZip(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
+
+}
+
 export interface IssuesControllerInterface {
   listIssues(req: Request<any, IssueDto[], any>, res: Response<IssueDto[]>, next: NextFunction): Promise<any>;
 

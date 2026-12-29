@@ -1,0 +1,59 @@
+{
+  "code": "blog-portal",
+  "version": "1.0.0",
+  "titleKey": "admin.preset_blog_portal_title",
+  "descKey": "admin.preset_blog_portal_desc",
+  "theme": {
+    "active_theme": "default"
+  },
+  "providers": {
+    "menu_manager": "core:menus"
+  },
+  "modules": [
+    "core:articles",
+    "core:polls",
+    "core:categories",
+    "core:ai-seo",
+    "core:ai-translator",
+    "core:banners",
+    "core:migration",
+    "core:stats"
+  ],
+  "systemWidgets": {
+    "gallery": {
+      "position": "article_top"
+    },
+    "home_news_feed": {},
+    "site_logo": {
+      "position": "header_top"
+    },
+    "comments_module": {},
+    "readers_auth": {},
+    "language_switcher": {
+      "position": "header_top"
+    }
+  },
+  "widgets": {
+    "most_discussed": {
+      "position": "right"
+    },
+    "recently_read": {
+      "position": "right"
+    },
+    "search": {
+      "position": "right"
+    },
+    "polls": {
+      "position": "right"
+    }
+  },
+  "menus": {
+    "mainmenu": {
+      "position": "header_nav"
+    }
+  },
+  "settings": {
+    "editor_default_mode": "modern"
+  },
+  "banners": []
+}

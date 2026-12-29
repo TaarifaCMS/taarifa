@@ -1,0 +1,219 @@
+paths:
+  /position-modules:
+    x-eov-operation-handler: configurator.api.controller
+    get:
+      summary: List all position modules
+      operationId: listPositionModules
+      x-eov-operation-handler: configurator.api.controller
+      x-roles: [admin]
+      tags: [Configurator]
+      responses:
+        '200':
+          description: Modules list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PositionModuleDto'
+
+  /position-modules/{id}:
+    x-eov-operation-handler: configurator.api.controller
+    put:
+      summary: Update position module settings
+      operationId: updatePositionModule
+      x-eov-operation-handler: configurator.api.controller
+      x-roles: [admin]
+      tags: [Configurator]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdatePositionModuleRequest'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PositionModuleDto'
+
+  /configurator/presets:
+    x-eov-operation-handler: configurator.api.controller
+    get:
+      summary: List available and downloaded configuration presets
+      operationId: listPresets
+      x-eov-operation-handler: configurator.api.controller
+      x-roles: [admin]
+      tags: [Configurator]
+      responses:
+        '200':
+          description: Presets list
+    post:
+      summary: Save current site layout as a custom preset
+      operationId: savePreset
+      x-eov-operation-handler: configurator.api.controller
+      x-roles: [admin]
+      tags: [Configurator]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title]
+              properties:
+                title:
+                  type: string
+                code:
+                  type: string
+                description:
+                  type: string
+      responses:
+        '200':
+          description: Saved
+
+  /configurator/presets/{code}/apply:
+    x-eov-operation-handler: configurator.api.controller
+    post:
+      summary: Apply downloaded preset
+      operationId: applyPreset
+      x-eov-operation-handler: configurator.api.controller
+      x-roles: [admin]
+      tags: [Configurator]
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Applied
+
+  /configurator/presets/{code}/install:
+    x-eov-operation-handler: configurator.api.controller
+    post:
+      summary: Download and install preset from catalog
+      operationId: installPreset
+      x-eov-operation-handler: configurator.api.controller
+      x-roles: [admin]
+      tags: [Configurator]
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Installed
+
+  /configurator/presets/{code}/json:
+    x-eov-operation-handler: configurator.api.controller
+    put:
+      summary: Update custom preset JSON and apply
+      operationId: updatePresetJson
+      x-eov-operation-handler: configurator.api.controller
+      x-roles: [admin]
+      tags: [Configurator]
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [json]
+              properties:
+                json:
+                  type: string
+      responses:
+        '200':
+          description: Updated
+
+  /configurator/export:
+    x-eov-operation-handler: configurator.api.controller
+    get:
+      summary: Export current configuration as ZIP archive
+      operationId: exportConfigZip
+      x-eov-operation-handler: configurator.api.controller
+      x-roles: [admin]
+      tags: [Configurator]
+      responses:
+        '200':
+          description: ZIP file
+
+  /configurator/import:
+    x-eov-operation-handler: configurator.api.controller
+    post:
+      summary: Import and apply configuration from ZIP archive
+      operationId: importConfigZip
+      x-eov-operation-handler: configurator.api.controller
+      x-roles: [admin]
+      tags: [Configurator]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: Imported
+
+components:
+  schemas:
+    PositionModuleDto:
+      type: object
+      required: [id, code, title, position, ordering, items_limit, state]
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+        title:
+          type: string
+        position:
+          type: string
+          pattern: '^[a-z0-9_-]{1,32}$'
+        ordering:
+          type: integer
+        items_limit:
+          type: integer
+        state:
+          type: integer
+          enum: [0, 1]
+
+    UpdatePositionModuleRequest:
+      type: object
+      required: [title, position, ordering, items_limit, state]
+      properties:
+        title:
+          type: string
+        position:
+          type: string
+          pattern: '^[a-z0-9_-]{1,32}$'
+        ordering:
+          type: integer
+        items_limit:
+          type: integer
+        state:
+          type: integer
+          enum: [0, 1]

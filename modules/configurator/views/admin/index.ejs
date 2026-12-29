@@ -1,0 +1,173 @@
+<%
+  const widgetList = Array.isArray(widgets) ? widgets : [];
+  const bannerList = Array.isArray(banners) ? banners : [];
+  const moduleList = Array.isArray(modules) ? modules : [];
+  const slotsList = Array.isArray(layoutSlots) ? layoutSlots : [];
+  const presetList = Array.isArray(typeof presets !== 'undefined' ? presets : null) ? presets : [];
+  const downloadedPresets = presetList.filter((p) => p.downloaded);
+  const availablePresets = presetList.filter((p) => !p.downloaded);
+  const currentPreset = presetList.find((p) => p.active) || downloadedPresets[0] || null;
+  const isCurrentReadonly = !currentPreset || Boolean(currentPreset.isBuiltin);
+  const cfg = siteConfig || {};
+%>
+
+<div class="page-head">
+  <h1><%= t('admin.widgets_heading') %></h1>
+  <div class="page-head-actions" style="display:flex; gap:8px; flex-wrap:wrap;">
+    <button type="button" class="ta-btn ta-btn-primary" id="cfgSaveAsPresetBtn">💾 <%= t('admin.cfg_btn_save_as') %></button>
+    <a href="/api/v1/configurator/export-zip" class="ta-btn ta-btn-secondary">📦 <%= t('admin.cfg_btn_export_zip') %></a>
+    <button type="button" class="ta-btn ta-btn-secondary" id="cfgImportZipBtn">📥 <%= t('admin.cfg_btn_import_zip') %></button>
+    <input type="file" id="cfgImportZipInput" accept=".zip" style="display:none;">
+    <a href="/admin/banners" class="ta-btn ta-btn-primary"><%= t('admin.wm_manage_banners') %></a>
+  </div>
+</div>
+
+
+<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:16px; margin-bottom:16px;">
+  <div class="card">
+    <h3 style="margin-bottom:12px;">✅ <%= t('admin.cfg_sec_downloaded') %> (<%= downloadedPresets.length %>)</h3>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <% downloadedPresets.forEach((p) => { %>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 12px; border:1px solid <%= p.active ? '#2563eb' : 'var(--ta-border, #e2e8f0)' %>; border-radius:8px; background:<%= p.active ? '#eff6ff' : '#fff' %>;">
+          <div>
+            <div style="font-weight:700; font-size:14px;"><%= p.title %></div>
+            <div style="font-size:12px; color:var(--ta-muted, #64748b); margin-top:2px;"><%= p.description %></div>
+          </div>
+          <div>
+            <% if (p.active) { %>
+              <span class="ta-badge ta-badge-success"><%= t('admin.cfg_active_badge') %></span>
+            <% } else { %>
+              <button type="button" class="ta-btn ta-btn-primary ta-btn-sm" data-cfg-apply="<%= p.code %>"><%= t('admin.cfg_btn_apply') %></button>
+            <% } %>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-bottom:12px;">☁️ <%= t('admin.cfg_sec_available') %> (<%= availablePresets.length %>)</h3>
+    <% if (availablePresets.length === 0) { %>
+      <p class="ta-muted" style="font-size:13px;">—</p>
+    <% } else { %>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <% availablePresets.forEach((p) => { %>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 12px; border:1px dashed var(--ta-border, #cbd5e1); border-radius:8px; background:#f8fafc;">
+            <div>
+              <div style="font-weight:700; font-size:14px;"><%= p.title %></div>
+              <div style="font-size:12px; color:var(--ta-muted, #64748b); margin-top:2px;"><%= p.description %></div>
+            </div>
+            <button type="button" class="ta-btn ta-btn-primary ta-btn-sm" data-cfg-install="<%= p.code %>">⬇ <%= t('admin.cfg_btn_download_install') %></button>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+
+<div class="card" style="margin-bottom:16px;" id="cfgJsonEditorCard"
+     data-active-preset-code="<%= currentPreset ? currentPreset.code : '' %>"
+     data-active-preset-readonly="<%= isCurrentReadonly ? '1' : '0' %>">
+  <div class="card-header-row" style="margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+      <h3 style="margin:0;">🧾 <%= t('admin.cfg_json_heading') %><% if (currentPreset) { %>: <code><%= currentPreset.code %>.json</code><% } %></h3>
+      <% if (isCurrentReadonly) { %>
+        <span class="ta-badge ta-badge-warning">🔒 <%= t('admin.cfg_json_readonly_badge') %></span>
+      <% } else { %>
+        <span class="ta-badge ta-badge-success">✏️ <%= t('admin.cfg_json_editable_badge') %></span>
+      <% } %>
+    </div>
+
+    <div style="display:flex; gap:8px; align-items:center;">
+      <% if (!isCurrentReadonly && currentPreset) { %>
+        <button type="button" class="ta-btn ta-btn-primary ta-btn-sm" id="cfgSaveJsonBtn">💾 <%= t('admin.cfg_btn_save_json') %></button>
+      <% } %>
+    </div>
+  </div>
+
+  <% if (isCurrentReadonly) { %>
+    <p class="ta-muted" style="font-size:12px; margin-bottom:8px;"><%= t('admin.cfg_json_readonly_hint') %></p>
+  <% } %>
+  <div id="cfgJsonDirtyBanner" class="ta-hidden" style="margin-bottom:8px; padding:8px 12px; border-radius:8px; background:#fef3c7; border:1px solid #f59e0b; color:#92400e; font-size:12px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+    <span>⚡ <%= t('admin.cfg_json_dirty_hint') %></span>
+    <button type="button" class="ta-btn ta-btn-primary ta-btn-sm" id="cfgDirtySaveAsBtn">💾 <%= t('admin.cfg_btn_save_as') %></button>
+  </div>
+
+  <textarea id="cfgJsonTextarea" class="ta-input" rows="14" spellcheck="false"
+            <%= isCurrentReadonly ? 'readonly' : '' %>
+            style="font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size:12px; line-height:1.5; background:<%= isCurrentReadonly ? '#f8fafc' : '#ffffff' %>;"><%= currentPreset ? currentPreset.rawJson : '{}' %></textarea>
+</div>
+
+<div class="card">
+  <div class="card-header-row">
+    <div class="ta-tabs" role="tablist">
+      <button type="button" class="ta-tab active" data-wm-filter="all">
+        <%= t('admin.wm_tab_all', { count: widgetList.length + bannerList.length + moduleList.length }) %>
+      </button>
+      <button type="button" class="ta-tab" data-wm-filter="widget">
+        <%= t('admin.wm_tab_widgets', { count: widgetList.length }) %>
+      </button>
+      <button type="button" class="ta-tab" data-wm-filter="banner">
+        <%= t('admin.wm_tab_banners', { count: bannerList.length }) %>
+      </button>
+      <button type="button" class="ta-tab" data-wm-filter="module">
+        <%= t('admin.wm_tab_modules', { count: moduleList.length }) %>
+      </button>
+    </div>
+
+    <div class="table-actions ta-muted">
+      <span><span class="status-led led-ok">✓</span> <%= t('admin.wm_legend_ok') %></span>
+      <span><span class="status-led led-stop">STOP</span> <%= t('admin.wm_legend_stop') %></span>
+      <span><span class="status-led led-err">✕</span> <%= t('admin.wm_legend_err') %></span>
+    </div>
+  </div>
+
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th class="ta-w-56 ta-text-center"><%= t('admin.wm_col_state') %></th>
+          <th><%= t('admin.wm_col_block') %></th>
+          <th><%= t('admin.wm_col_type') %></th>
+          <th><%= t('admin.wm_col_position') %></th>
+          <th><%= t('common.order') %></th>
+          <th><%= t('admin.wm_col_limit') %></th>
+          <th><%= t('common.status') %></th>
+          <th><%= t('common.actions') %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <%- include('./_widgets-table', { widgetList, layoutSlots: slotsList }) %>
+        <%- include('./_banners-table', { bannerList, layoutSlots: slotsList }) %>
+        <%- include('./_modules-table', { moduleList, layoutSlots: slotsList }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('./_feed-settings-modal') %>
+
+<%- include('../../../../admin/partials/ui/modal-open', {
+  id: 'savePresetModal',
+  title: t('admin.cfg_modal_save_title'),
+  size: 'md'
+}) %>
+  <form id="savePresetForm" class="ta-modal-body" style="display:flex; flex-direction:column; gap:12px;">
+    <label class="ta-field"><%= t('admin.cfg_field_preset_title') %>
+      <input type="text" id="savePresetTitleInput" class="ta-input" required maxlength="120">
+    </label>
+    <label class="ta-field"><%= t('admin.cfg_field_preset_code') %>
+      <input type="text" id="savePresetCodeInput" class="ta-input" maxlength="64" placeholder="my-custom-site">
+    </label>
+    <label class="ta-field"><%= t('admin.cfg_field_preset_desc') %>
+      <textarea id="savePresetDescInput" class="ta-input" rows="2" maxlength="300"></textarea>
+    </label>
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
+      <button type="button" class="ta-btn ta-btn-secondary" data-modal-close><%= t('common.cancel') %></button>
+      <button type="submit" class="ta-btn ta-btn-primary" id="savePresetSubmitBtn">💾 <%= t('common.save') %></button>
+    </div>
+  </form>
+<%- include('../../../../admin/partials/ui/modal-close', { hideFooter: true }) %>
+
+<script id="wmSiteConfigData" type="application/json"><%- JSON.stringify(cfg).replace(/<\/script>/gi, '<\\/script>').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029') %></script>
+<script src="/admin/js/modules/configurator.js"></script>

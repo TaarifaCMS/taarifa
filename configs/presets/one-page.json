@@ -1,0 +1,33 @@
+{
+  "code": "one-page",
+  "version": "1.0.0",
+  "titleKey": "admin.preset_one_page_title",
+  "descKey": "admin.preset_one_page_desc",
+  "theme": {
+    "active_theme": "default"
+  },
+  "providers": {
+    "menu_manager": "core:menus"
+  },
+  "modules": [
+    "core:stats",
+    "core:ai-translator",
+    "core:ai-seo"
+  ],
+  "systemWidgets": {
+    "site_logo": {
+      "position": "header_top"
+    },
+    "language_switcher": {
+      "position": "header_top"
+    },
+    "gallery": {
+      "position": "article_top"
+    }
+  },
+  "widgets": {},
+  "menus": {},
+  "settings": {
+    "editor_default_mode": "modern"
+  }
+}

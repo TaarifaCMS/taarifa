@@ -1,0 +1,19 @@
+{
+  "name": "configurator",
+  "version": "0.1.0",
+  "enabled": true,
+  "order": 50,
+  "routePrefixes": [],
+  "requires": [],
+  "adminMenu": [
+    {
+      "section": "appearance",
+      "tab": "configurator",
+      "href": "/admin/configurator",
+      "labelKey": "admin.configurator",
+      "icon": "🧩",
+      "roles": ["admin"],
+      "order": 10
+    }
+  ]
+}

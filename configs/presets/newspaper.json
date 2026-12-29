@@ -1,0 +1,67 @@
+{
+  "code": "newspaper",
+  "version": "1.0.0",
+  "titleKey": "admin.preset_newspaper_title",
+  "descKey": "admin.preset_newspaper_desc",
+  "theme": {
+    "active_theme": "default"
+  },
+  "providers": {
+    "menu_manager": "core:menus"
+  },
+  "modules": [
+    "core:articles",
+    "core:polls",
+    "core:categories",
+    "core:ai-seo",
+    "core:ai-translator",
+    "core:banners",
+    "core:migration",
+    "core:stats"
+  ],
+  "systemWidgets": {
+    "gallery": {
+      "position": "article_top"
+    },
+    "issues_module": {
+      "position": "component"
+    },
+    "site_logo": {
+      "position": "header_top"
+    },
+    "comments_module": {},
+    "readers_auth": {},
+    "language_switcher": {
+      "position": "header_top"
+    }
+  },
+  "widgets": {
+    "info": {
+      "position": "right"
+    },
+    "archive": {
+      "position": "left"
+    },
+    "most_read": {
+      "position": "left"
+    },
+    "search": {
+      "position": "right"
+    },
+    "most_discussed": {
+      "position": "center_bottom"
+    },
+    "recently_read": {
+      "position": "center_bottom"
+    }
+  },
+  "menus": {
+    "mainmenu": {
+      "position": "header_nav"
+    }
+  },
+  "settings": {
+    "editor_default_mode": "modern"
+  },
+  "banners": []
+}
