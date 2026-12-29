@@ -1,6 +1,13 @@
 // AUTO-GENERATED FILE FROM MODULAR OPENAPI SPECS. DO NOT EDIT MANUALLY.
 import { Request, Response, NextFunction } from 'express';
 
+export interface MediaControllerInterface {
+  listMediaFiles(req: Request<any, MediaFileDto[], any>, res: Response<MediaFileDto[]>, next: NextFunction): Promise<any>;
+
+  deleteMediaFile(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
+
+}
+
 export interface BannersControllerInterface {
   listBanners(req: Request<any, BannerDto[], any>, res: Response<BannerDto[]>, next: NextFunction): Promise<any>;
 

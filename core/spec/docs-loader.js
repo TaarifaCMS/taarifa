@@ -12,6 +12,18 @@ const DEFAULT_MODULES_DIR = path.join(ROOT_DIR, 'modules');
 function collectSpecFiles(modulesDir = DEFAULT_MODULES_DIR, activeModules = null) {
   const files = [];
 
+  const coreRoot = path.join(ROOT_DIR, 'core');
+  if (fs.existsSync(coreRoot)) {
+    for (const d of fs.readdirSync(coreRoot, { withFileTypes: true })) {
+      if (!d.isDirectory() || d.name === 'spec') continue;
+      const sDir = path.join(coreRoot, d.name, 'spec');
+      if (!fs.existsSync(sDir)) continue;
+      for (const f of fs.readdirSync(sDir).sort()) {
+        if (f.endsWith('.openapi.yaml') || f.endsWith('.yaml')) files.push(path.join(sDir, f));
+      }
+    }
+  }
+
   if (fs.existsSync(CORE_SPEC_DIR)) {
     for (const f of fs.readdirSync(CORE_SPEC_DIR).sort()) {
       if (f !== 'base.openapi.yaml' && (f.endsWith('.openapi.yaml') || f.endsWith('.yaml'))) {

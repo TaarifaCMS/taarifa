@@ -24,7 +24,13 @@
     <input type="text" name="logo_top_text" value="<%= settings.logo_top_text %>">
   </label>
   <label><%= t('settings.logo_image_path') %>
-    <input type="text" name="logo_image" value="<%= settings.logo_image %>">
+    <div style="display:flex;gap:8px;align-items:center;">
+      <input type="text" id="settings-logo-image-input" name="logo_image" value="<%= settings.logo_image %>" style="flex:1;">
+      <button type="button" class="btn" id="settings-pick-logo-btn" title="<%= t('admin.media') %>">🖼️ <%= t('admin.media') %></button>
+    </div>
+    <div id="settings-logo-preview-wrap" style="margin-top:8px;<%= settings.logo_image ? '' : 'display:none;' %>">
+      <img id="settings-logo-preview" src="<%= settings.logo_image || '' %>" alt="Logo" style="max-height:48px;border:1px solid #e2e8f0;border-radius:6px;padding:4px;background:#fff;">
+    </div>
   </label>
   <label><%= t('settings.active_theme') %>
     <input type="text" name="active_theme" value="<%= settings.active_theme %>">
@@ -50,3 +56,34 @@
     </select>
   </label>
 </div>
+<script src="/admin/js/core/media-picker.js"></script>
+<script>
+  (function () {
+    const btn = document.getElementById('settings-pick-logo-btn');
+    const input = document.getElementById('settings-logo-image-input');
+    const wrap = document.getElementById('settings-logo-preview-wrap');
+    const img = document.getElementById('settings-logo-preview');
+    if (!btn || !input) return;
+
+    function syncPreview(url) {
+      if (url) {
+        img.src = url;
+        wrap.style.display = 'block';
+      } else {
+        wrap.style.display = 'none';
+      }
+    }
+
+    input.addEventListener('input', () => syncPreview(input.value.trim()));
+    btn.addEventListener('click', () => {
+      if (!window.TaarifaMediaPicker) return;
+      window.TaarifaMediaPicker.open({
+        filter: 'images',
+        onSelect(url) {
+          input.value = url;
+          syncPreview(url);
+        }
+      });
+    });
+  })();
+</script>

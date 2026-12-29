@@ -62,9 +62,12 @@ class MediaManager {
   }
 }
 
+const MediaApiController = require('./media.api.controller');
+
 function initMedia(context) {
   const manager = new MediaManager(context.events);
   context.media = manager;
+  if (context.apiControllers) context.apiControllers.register('media.api.controller', MediaApiController);
   return manager;
 }
 

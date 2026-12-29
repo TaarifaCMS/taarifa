@@ -1,5 +1,17 @@
 // AUTO-GENERATED FILE FROM MODULAR OPENAPI SPECS. DO NOT EDIT MANUALLY.
 
+export interface MediaFileDto {
+  id: string;
+  filename: string;
+  category: string;
+  storageGroup: string;
+  url: string;
+  ext: string;
+  size: number;
+  sizeFormatted: string;
+  updatedAt: string;
+}
+
 export interface BannerDto {
   id: number;
   name: string;
