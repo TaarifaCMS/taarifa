@@ -13,6 +13,12 @@ const { initCategories } = require('../categories');
 const { initMedia } = require('../media');
 const { requireAdminWeb, verifySameOrigin } = require('../auth/auth.middleware');
 const authRoutes = require('../auth/auth.routes');
+const usersRoutes = require('../auth/users.routes');
+const settingsRoutes = require('../settings/settings.routes');
+const languagesRoutes = require('../languages/languages.routes');
+const categoriesRoutes = require('../categories/categories.routes');
+const mediaRoutes = require('../media/media.routes');
+const themesRoutes = require('../theme-engine/themes.routes');
 const { loadAndMountModules } = require('../module-loader');
 const siteConfigMiddleware = require('./siteConfig.middleware');
 const langPrefixMiddleware = require('./langPrefix.middleware');
@@ -20,7 +26,6 @@ const localeMiddleware = require('./locale.middleware');
 const redirectMiddleware = require('./redirect.middleware');
 const errorMiddleware = require('./error.middleware');
 const { createShellMiddleware } = require('../theme-engine/shell');
-const { renderAdminPage } = require('../theme-engine/viewRenderer');
 const { detectLanguage } = require('../i18n/detectLang');
 const { createTranslator } = require('../i18n/translate');
 
@@ -111,6 +116,13 @@ async function createApp(options = {}) {
 
   adminRouter.use(authRoutes.adminPublicRouter);
   adminRouter.use(requireAdminWeb);
+
+  adminRouter.use(categoriesRoutes.adminRouter);
+  adminRouter.use(mediaRoutes.adminRouter);
+  adminRouter.use(settingsRoutes.adminRouter);
+  adminRouter.use(languagesRoutes.adminRouter);
+  adminRouter.use(usersRoutes.adminRouter);
+  adminRouter.use(themesRoutes.adminRouter);
 
   adminRouter.get('/', (req, res) => {
     res.redirect('/admin/categories');
