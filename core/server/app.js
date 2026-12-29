@@ -69,7 +69,7 @@ async function createApp(options = {}) {
     }
   };
 
-  if (!options.memorySession && process.env.NODE_ENV !== 'test' && db.pool) {
+  if (!options.memorySession && db.pool) {
     sessionConfig.store = new pgSession({
       pool: db.pool,
       tableName: `${env.db.prefix}session`,
