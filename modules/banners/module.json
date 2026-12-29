@@ -1,0 +1,19 @@
+{
+  "name": "banners",
+  "version": "0.1.0",
+  "enabled": true,
+  "order": 30,
+  "routePrefixes": ["/banner-click"],
+  "requires": [],
+  "adminMenu": [
+    {
+      "section": "appearance",
+      "tab": "banners",
+      "href": "/admin/banners",
+      "labelKey": "admin.banners",
+      "icon": "🖼️",
+      "roles": ["admin"],
+      "order": 30
+    }
+  ]
+}

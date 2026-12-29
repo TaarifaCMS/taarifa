@@ -20,6 +20,7 @@ const categoriesRoutes = require('../categories/categories.routes');
 const mediaRoutes = require('../media/media.routes');
 const themesRoutes = require('../theme-engine/themes.routes');
 const { loadAndMountModules } = require('../module-loader');
+const { setupSwaggerAndValidator } = require('../spec/docs-loader');
 const siteConfigMiddleware = require('./siteConfig.middleware');
 const langPrefixMiddleware = require('./langPrefix.middleware');
 const localeMiddleware = require('./locale.middleware');
@@ -142,6 +143,8 @@ async function createApp(options = {}) {
   publicRouter.get('/', (req, res) => {
     res.status(200).send(`<h1>${brand.fullName}</h1><p>Core engine is running. <a href="/admin/login">Admin Panel →</a></p>`);
   });
+
+  setupSwaggerAndValidator(app, context, { modulesDir: options.modulesDir });
 
   rootRouter.use('/admin', adminRouter);
   rootRouter.use('/', publicRouter);

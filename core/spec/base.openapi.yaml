@@ -1,0 +1,14 @@
+openapi: 3.0.3
+info:
+  title: Taarifa CMS API
+  version: 0.1.0
+  description: Modular, Spec-First REST API for Taarifa CMS.
+
+servers:
+  - url: /api/v1
+    description: Main REST API v1
+
+paths: {}
+
+components:
+  schemas: {}

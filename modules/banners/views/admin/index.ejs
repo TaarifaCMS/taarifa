@@ -1,0 +1,146 @@
+<%
+  const bannerPositions = [];
+  const seenBanPos = new Set();
+
+  if (typeof layoutSlots !== 'undefined' && Array.isArray(layoutSlots)) {
+    layoutSlots.forEach(s => {
+      if (s && s.value && !seenBanPos.has(s.value)) {
+        seenBanPos.add(s.value);
+        bannerPositions.push({ value: s.value, label: s.label || s.value });
+      }
+    });
+  }
+
+  const internalBannerSlots = [
+    { value: 'center_top', label: t('admin.wm_slot_center_top') },
+    { value: 'center_bottom', label: t('admin.wm_slot_center_bottom') },
+    { value: 'before_article', label: t('admin.wm_slot_before_article') },
+    { value: 'after_article', label: t('admin.wm_slot_after_article') }
+  ];
+  internalBannerSlots.forEach(s => {
+    if (!seenBanPos.has(s.value)) {
+      seenBanPos.add(s.value);
+      bannerPositions.push(s);
+    }
+  });
+%>
+
+<div class="page-head">
+  <h1><%= t('admin.ban_heading') %></h1>
+</div>
+
+<div class="card">
+  <h3><%= t('admin.ban_new') %></h3>
+  <form id="bannerForm" class="form-grid">
+    <label><%= t('admin.ban_name') %>
+      <input type="text" name="name" required>
+    </label>
+    <label><%= t('admin.ban_pos') %>
+      <select name="position" required>
+        <% bannerPositions.forEach(p => { %>
+          <option value="<%= p.value %>" <%= p.value === 'right' ? 'selected' : '' %>><%= p.label %></option>
+        <% }) %>
+      </select>
+    </label>
+    <label><%= t('admin.ban_type') %>
+      <select name="banner_type" id="bannerTypeSelect">
+        <option value="image"><%= t('admin.ban_type_img') %></option>
+        <option value="html"><%= t('admin.ban_type_html') %></option>
+      </select>
+    </label>
+    <label><%= t('admin.ban_order') %>
+      <input type="number" name="ordering" value="0">
+    </label>
+    <label><%= t('admin.ban_max_w') %>
+      <input type="number" name="max_width" value="0" min="0">
+    </label>
+    <label><%= t('admin.ban_max_h') %>
+      <input type="number" name="max_height" value="0" min="0">
+    </label>
+
+    <div id="imageFields" class="full-col form-grid">
+      <label><%= t('admin.ban_file') %>
+        <input type="file" id="bannerFileInput" accept="image/*">
+      </label>
+      <label><%= t('admin.ban_img_url') %>
+        <input type="text" name="image_url" id="bannerImageUrlInput" placeholder="/images/uploads/...">
+      </label>
+      <label class="full-col"><%= t('admin.ban_link') %>
+        <input type="text" name="click_url" placeholder="https://example.com">
+      </label>
+    </div>
+
+    <div id="htmlFields" class="full-col ta-hidden">
+      <label><%= t('admin.ban_html') %>
+        <textarea name="custom_html" rows="4"></textarea>
+      </label>
+    </div>
+
+    <div class="full-col">
+      <button type="submit" class="ta-btn ta-btn-primary"><%= t('admin.ban_add_btn') %></button>
+      <span id="bannerStatus" class="status-msg"></span>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <h3><%= t('admin.ban_list', { count: banners.length }) %></h3>
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th><%= t('admin.ban_col_preview') %></th>
+          <th><%= t('admin.ban_col_pos') %></th>
+          <th><%= t('admin.ban_col_size') %></th>
+          <th><%= t('admin.col_status') %></th>
+          <th><%= t('admin.col_actions') %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% banners.forEach(b => {
+          const isEnabled = Number(b.state) === 1;
+        %>
+          <tr data-banner="<%= JSON.stringify(b) %>">
+            <td><%= b.id %></td>
+            <td>
+              <strong><%= b.name %></strong>
+              <% if (b.banner_type === 'image' && b.image_url) { %>
+                <div><img src="<%= b.image_url %>" alt="" class="ta-banner-thumb"></div>
+              <% } %>
+            </td>
+            <td><code><%= b.position === 'top' ? 'center_top' : b.position %></code></td>
+            <td><%= b.max_width || 'auto' %> × <%= b.max_height || 'auto' %> px</td>
+            <td>
+              <span class="ta-badge <%= isEnabled ? 'ta-badge-success' : 'ta-badge-neutral' %>">
+                <%= isEnabled ? t('admin.ban_on') : t('admin.ban_off') %>
+              </span>
+            </td>
+            <td>
+              <div class="table-actions">
+                <button type="button" class="ta-btn ta-btn-secondary ta-btn-sm" data-edit-banner>
+                  <%= t('admin.btn_edit') %>
+                </button>
+                <button type="button" class="ta-btn <%= isEnabled ? 'ta-btn-warning' : 'ta-btn-success' %> ta-btn-sm"
+                        data-toggle-banner="<%= b.id %>"
+                        data-next-state="<%= isEnabled ? 0 : 1 %>">
+                  <%= isEnabled ? t('admin.ban_turn_off') : t('admin.ban_turn_on') %>
+                </button>
+                <button type="button" class="ta-btn ta-btn-danger ta-btn-sm" data-delete-banner="<%= b.id %>">
+                  <%= t('admin.ban_delete') %>
+                </button>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+        <% if (banners.length === 0) { %>
+          <tr><td colspan="6" class="ta-muted"><%= t('admin.ban_empty') %></td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('./_edit-modal', { bannerPositions }) %>
+
+<script src="/admin/js/modules/banners.js"></script>

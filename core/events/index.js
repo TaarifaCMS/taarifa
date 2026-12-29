@@ -67,6 +67,7 @@ function createCoreContext({ db, env, brand }) {
     events,
     registry: new ExtensionRegistry(),
     services: new ServiceContainer(),
+    apiControllers: new ServiceContainer(),
     categories: null,
     media: null,
     settings: null,

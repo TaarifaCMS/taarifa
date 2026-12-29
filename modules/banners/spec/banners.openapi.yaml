@@ -1,0 +1,177 @@
+paths:
+  /banners:
+    x-eov-operation-handler: banners.api.controller
+    get:
+      summary: List all banners
+      operationId: listBanners
+      x-eov-operation-handler: banners.api.controller
+      x-roles: [admin]
+      tags: [Banners]
+      responses:
+        '200':
+          description: List of banners
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BannerDto'
+    post:
+      summary: Create banner
+      operationId: createBanner
+      x-eov-operation-handler: banners.api.controller
+      x-roles: [admin]
+      tags: [Banners]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBannerRequest'
+      responses:
+        '201':
+          description: Created banner
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BannerDto'
+
+  /banners/{id}:
+    x-eov-operation-handler: banners.api.controller
+    put:
+      summary: Update banner
+      operationId: updateBanner
+      x-eov-operation-handler: banners.api.controller
+      x-roles: [admin]
+      tags: [Banners]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBannerRequest'
+      responses:
+        '200':
+          description: Updated banner
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BannerDto'
+    patch:
+      summary: Toggle banner state
+      operationId: toggleBannerState
+      x-eov-operation-handler: banners.api.controller
+      x-roles: [admin]
+      tags: [Banners]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [state]
+              properties:
+                state:
+                  type: integer
+                  enum: [0, 1]
+      responses:
+        '200':
+          description: State updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BannerDto'
+    delete:
+      summary: Delete banner
+      operationId: deleteBanner
+      x-eov-operation-handler: banners.api.controller
+      x-roles: [admin]
+      tags: [Banners]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Banner deleted
+
+components:
+  schemas:
+    BannerDto:
+      type: object
+      required: [id, name, position, banner_type, image_url, click_url, custom_html, max_width, max_height, state, ordering]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        position:
+          type: string
+          pattern: '^[a-z0-9_-]{1,32}$'
+        banner_type:
+          type: string
+          enum:
+            - image
+            - html
+        image_url:
+          type: string
+        click_url:
+          type: string
+        custom_html:
+          type: string
+        max_width:
+          type: integer
+        max_height:
+          type: integer
+        state:
+          type: integer
+        ordering:
+          type: integer
+
+    CreateBannerRequest:
+      type: object
+      required: [name, position]
+      properties:
+        name:
+          type: string
+        position:
+          type: string
+          pattern: '^[a-z0-9_-]{1,32}$'
+        banner_type:
+          type: string
+          enum:
+            - image
+            - html
+          default: image
+        image_url:
+          type: string
+        click_url:
+          type: string
+        custom_html:
+          type: string
+        max_width:
+          type: integer
+          default: 0
+        max_height:
+          type: integer
+          default: 0
+        state:
+          type: integer
+          default: 1
+        ordering:
+          type: integer
+          default: 0
