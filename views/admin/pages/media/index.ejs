@@ -1,0 +1,69 @@
+<%
+  const counts = {
+    all: files.length,
+    images: files.filter(f => f.category === 'images').length,
+    vectors: files.filter(f => f.category === 'vectors').length,
+    videos: files.filter(f => f.category === 'videos').length,
+    audio: files.filter(f => f.category === 'audio').length,
+    docs: files.filter(f => f.category === 'docs').length
+  };
+%>
+
+<div class="page-head">
+  <h1><%= t('admin.media_heading', { count: counts.all }) %></h1>
+  <div class="page-head-actions">
+    <label class="ta-btn ta-btn-primary ta-pointer">
+      <span><%= t('admin.media_upload_btn') %></span>
+      <input type="file" id="mediaMultiInput" accept="image/*,.svg,.eps,.ai,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip,.rar,.7z" multiple class="ta-hidden">
+    </label>
+  </div>
+</div>
+
+<div class="ta-tabs ta-mb-16">
+  <button type="button" class="ta-tab active" data-media-cat="all">
+    <%= t('admin.media_tab_all', { count: counts.all }) %>
+  </button>
+  <button type="button" class="ta-tab" data-media-cat="images">
+    🖼 <%= t('admin.media_tab_images', { count: counts.images }) %>
+  </button>
+  <button type="button" class="ta-tab" data-media-cat="vectors">
+    ✒️ <%= t('admin.media_tab_vectors', { count: counts.vectors }) %>
+  </button>
+  <button type="button" class="ta-tab" data-media-cat="videos">
+    🎬 <%= t('admin.media_tab_videos', { count: counts.videos }) %>
+  </button>
+  <button type="button" class="ta-tab" data-media-cat="audio">
+    🎵 <%= t('admin.media_tab_audio', { count: counts.audio }) %>
+  </button>
+  <button type="button" class="ta-tab" data-media-cat="docs">
+    📄 <%= t('admin.media_tab_docs', { count: counts.docs }) %>
+  </button>
+</div>
+
+<div id="dropZone" class="card media-dropzone">
+  <div class="ta-fw-700">
+    <%= t('admin.media_drop_title') %>
+  </div>
+  <div class="ta-muted ta-mt-4">
+    <strong><%= t('admin.media_hint_images') %>:</strong> JPG, PNG, WebP, GIF •
+    <strong><%= t('admin.media_hint_vectors') %>:</strong> SVG, EPS, AI •
+    <strong><%= t('admin.media_hint_videos') %>:</strong> MP4, WebM, MOV •
+    <strong><%= t('admin.media_hint_audio') %>:</strong> MP3, WAV, OGG, M4A •
+    <strong><%= t('admin.media_hint_docs') %>:</strong> PDF, DOC/DOCX, XLS/XLSX, ZIP
+  </div>
+  <div id="uploadProgress" class="ta-mt-8 ta-fw-600"></div>
+</div>
+
+<% if (files.length === 0) { %>
+  <div class="card ta-muted ta-empty-state">
+    <%= t('admin.media_empty') %>
+  </div>
+<% } else { %>
+  <div id="mediaGrid" class="media-grid">
+    <% files.forEach(f => { %>
+      <%- include('./_media-card', { f }) %>
+    <% }) %>
+  </div>
+<% } %>
+
+<script src="/admin/js/modules/media.js"></script>

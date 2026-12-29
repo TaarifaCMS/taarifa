@@ -1,0 +1,70 @@
+<%
+  function formatFileSize(bytes) {
+    const n = Number(bytes) || 0;
+    if (n < 1024) return `${n} ${t('common.unit_b')}`;
+    if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} ${t('common.unit_kb')}`;
+    return `${(n / (1024 * 1024)).toFixed(2)} ${t('common.unit_mb')}`;
+  }
+%>
+<div class="card media-item-card"
+     data-category="<%= f.category %>"
+     id="media-card-<%= f.storageGroup %>-<%= f.filename %>">
+  <div>
+    <% if (f.category === 'images') { %>
+      <a href="<%= f.url %>" target="_blank" class="media-preview-box">
+        <img src="<%= f.url %>" alt="<%= f.filename %>">
+      </a>
+    <% } else if (f.category === 'vectors') { %>
+      <a href="<%= f.url %>" target="_blank" class="media-preview-box checker-bg" style="padding: 12px;">
+        <% if (f.ext === 'SVG') { %>
+          <img src="<%= f.url %>" alt="<%= f.filename %>">
+        <% } else { %>
+          <span style="font-size: 24px; font-weight: 800; color: var(--ta-text-muted);"><%= f.ext %></span>
+        <% } %>
+      </a>
+    <% } else if (f.category === 'videos') { %>
+      <div class="media-preview-box media-preview-video">
+        <video src="<%= f.url %>" controls preload="metadata"></video>
+      </div>
+    <% } else if (f.category === 'audio') { %>
+      <div class="media-preview-box media-preview-audio">
+        <div style="font-size: 28px;">🎵</div>
+        <audio src="<%= f.url %>" controls preload="metadata" style="width: 100%; height: 36px;"></audio>
+      </div>
+    <% } else { %>
+      <a href="<%= f.url %>" target="_blank" class="media-preview-box" style="flex-direction: column; gap: 6px; text-decoration: none;">
+        <div style="font-size: 32px;">📄</div>
+        <span class="ta-badge ta-badge-info"><%= f.ext %></span>
+      </a>
+    <% } %>
+
+    <div class="ta-flex-between ta-mt-8">
+      <span class="file-ext"><%= f.ext %></span>
+      <span class="ta-muted">
+        <%= formatFileSize(f.size) %> • <%= formatDate(f.updatedAt) %>
+      </span>
+    </div>
+
+    <div class="ta-mt-6 ta-fw-600" style="font-size: 12px; word-break: break-all;" title="<%= f.filename %>">
+      <%= f.filename %>
+    </div>
+  </div>
+
+  <div class="table-actions ta-mt-12" style="padding-top: 8px; border-top: 1px solid var(--ta-border);">
+    <button type="button" class="ta-btn ta-btn-secondary ta-btn-sm ta-flex-1" data-copy-url="<%= f.url %>">
+      URL
+    </button>
+    <% if (f.category === 'videos' || f.category === 'audio') { %>
+      <button type="button" class="ta-btn ta-btn-info ta-btn-sm ta-flex-1"
+              data-copy-embed="<%= f.category %>"
+              data-embed-url="<%= f.url %>">
+        <%= t('admin.media_html_tag') %>
+      </button>
+    <% } %>
+    <button type="button" class="ta-btn ta-btn-danger ta-btn-sm"
+            data-delete-media="<%= f.filename %>"
+            data-storage-group="<%= f.storageGroup %>">
+      <%= t('common.delete') %>
+    </button>
+  </div>
+</div>

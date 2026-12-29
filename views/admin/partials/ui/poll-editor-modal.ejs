@@ -1,0 +1,113 @@
+<%
+  const slotsList = (typeof layoutSlots !== 'undefined' && Array.isArray(layoutSlots)) ? layoutSlots : [];
+  const defaultLocCode = (typeof siteConfig !== 'undefined' && siteConfig && siteConfig.default_language)
+    ? siteConfig.default_language
+    : ((availableLocales && availableLocales[0]) ? availableLocales[0].code : 'ru');
+%>
+<div class="ta-modal-backdrop" id="pollEditorModal" aria-hidden="true">
+  <div class="ta-modal ta-modal-xl">
+    <div class="ta-modal-header">
+      <h3 id="pollModalTitle"><%= t('admin.polls_modal_new') %></h3>
+      <button type="button" class="ta-modal-close" data-modal-close="pollEditorModal">×</button>
+    </div>
+    <div id="pollForm">
+      <div class="ta-modal-body form-grid">
+        <input type="hidden" name="id" id="pollIdInput">
+        <input type="hidden" name="scope" id="pollScopeInput" value="general">
+        <input type="hidden" name="article_id" id="pollArticleIdInput" value="">
+
+        <label><%= t('admin.polls_field_lang') %>
+          <select name="language" id="pollLangSelect">
+            <% (availableLocales || []).forEach(loc => { %>
+              <option value="<%= loc.code %>" <%= String(loc.code).toLowerCase() === String(defaultLocCode).toLowerCase() ? 'selected' : '' %>>
+                <%= loc.name %> (<%= loc.code %>)
+              </option>
+            <% }) %>
+          </select>
+        </label>
+
+        <label><%= t('admin.polls_field_position') %>
+          <select name="position" id="pollPositionSelect">
+            <option value="none"><%= t('admin.polls_pos_none') %></option>
+            <% slotsList.forEach(s => { %>
+              <option value="<%= s.value || s.key || s.code || s.slot || s.id %>"><%= s.label || s.title || s.name || s.value %></option>
+            <% }) %>
+          </select>
+        </label>
+
+        <label class="full-col"><%= t('admin.polls_field_title') %>
+          <input type="text" name="title" id="pollTitleInput" required placeholder="<%= t('admin.polls_field_title_ph') %>">
+        </label>
+
+        <label class="full-col"><%= t('admin.polls_field_desc') %>
+          <textarea name="description" id="pollDescInput" rows="2"></textarea>
+        </label>
+
+        <label><%= t('admin.polls_field_access') %>
+          <select name="access_mode" id="pollAccessSelect">
+            <option value="all"><%= t('admin.polls_access_all') %></option>
+            <option value="auth_only"><%= t('admin.polls_access_auth') %></option>
+          </select>
+        </label>
+
+        <label><%= t('admin.polls_field_results') %>
+          <select name="results_visibility" id="pollResultsSelect">
+            <option value="after_vote"><%= t('admin.polls_results_after_vote') %></option>
+            <option value="always"><%= t('admin.polls_results_always') %></option>
+            <option value="after_close"><%= t('admin.polls_results_after_close') %></option>
+          </select>
+        </label>
+
+        <label><%= t('admin.polls_field_multiple') %>
+          <select name="allow_multiple" id="pollMultipleSelect">
+            <option value="0"><%= t('admin.polls_multiple_single') %></option>
+            <option value="1"><%= t('admin.polls_multiple_multi') %></option>
+          </select>
+        </label>
+
+        <label><%= t('admin.polls_field_revote') %>
+          <select name="allow_revote" id="pollRevoteSelect">
+            <option value="0"><%= t('admin.polls_revote_no') %></option>
+            <option value="1"><%= t('admin.polls_revote_yes') %></option>
+          </select>
+        </label>
+
+        <label><%= t('admin.polls_field_closes_at') %>
+          <input type="datetime-local" name="closes_at" id="pollClosesAtInput">
+        </label>
+
+        <label><%= t('admin.polls_field_state') %>
+          <select name="state" id="pollStateSelect">
+            <option value="1"><%= t('admin.polls_state_published') %></option>
+            <option value="0"><%= t('admin.polls_state_draft') %></option>
+          </select>
+        </label>
+
+        <div class="full-col">
+          <div class="ta-flex-between ta-mb-8">
+            <strong><%= t('admin.polls_options_heading') %></strong>
+            <button type="button" class="ta-btn ta-btn-secondary ta-btn-sm" id="addPollOptionBtn"><%= t('admin.polls_btn_add_option') %></button>
+          </div>
+          <div id="pollOptionsList" class="ta-flex-col-8"></div>
+        </div>
+
+        <label><%= t('admin.polls_field_meta_title') %>
+          <input type="text" name="meta_title" id="pollMetaTitleInput">
+        </label>
+
+        <label><%= t('admin.polls_field_meta_desc') %>
+          <input type="text" name="meta_description" id="pollMetaDescInput">
+        </label>
+
+        <label class="full-col"><%= t('admin.polls_field_meta_keywords') %>
+          <input type="text" name="meta_keywords" id="pollMetaKeywordsInput">
+        </label>
+      </div>
+      <div class="ta-modal-footer">
+        <button type="button" class="ta-btn ta-btn-secondary" data-modal-close="pollEditorModal"><%= t('admin.polls_btn_cancel') %></button>
+        <button type="button" id="pollGenerateSeoBtn" class="ta-btn ta-btn-secondary">✨ <%= t('admin.ai_seo_generate_btn') %></button>
+        <button type="button" id="savePollBtn" class="ta-btn ta-btn-primary"><%= t('admin.polls_btn_save') %></button>
+      </div>
+    </div>
+  </div>
+</div>

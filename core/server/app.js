@@ -12,6 +12,7 @@ const { initLanguages } = require('../languages');
 const { initCategories } = require('../categories');
 const { initMedia } = require('../media');
 const { requireAdminWeb, verifySameOrigin } = require('../auth/auth.middleware');
+const authRoutes = require('../auth/auth.routes');
 const { loadAndMountModules } = require('../module-loader');
 const siteConfigMiddleware = require('./siteConfig.middleware');
 const langPrefixMiddleware = require('./langPrefix.middleware');
@@ -19,6 +20,7 @@ const localeMiddleware = require('./locale.middleware');
 const redirectMiddleware = require('./redirect.middleware');
 const errorMiddleware = require('./error.middleware');
 const { createShellMiddleware } = require('../theme-engine/shell');
+const { renderAdminPage } = require('../theme-engine/viewRenderer');
 const { detectLanguage } = require('../i18n/detectLang');
 const { createTranslator } = require('../i18n/translate');
 
@@ -42,7 +44,8 @@ async function createApp(options = {}) {
   app.set('views', [
     path.join(process.cwd(), 'themes'),
     path.join(process.cwd(), 'admin'),
-    path.join(process.cwd(), 'modules')
+    path.join(process.cwd(), 'modules'),
+    path.join(process.cwd(), 'views')
   ]);
 
   app.use(express.json());
@@ -106,8 +109,15 @@ async function createApp(options = {}) {
   const adminRouter = express.Router();
   const publicRouter = express.Router();
 
+  adminRouter.use(authRoutes.adminPublicRouter);
   adminRouter.use(requireAdminWeb);
+
+  adminRouter.get('/', (req, res) => {
+    res.redirect('/admin/categories');
+  });
+
   publicRouter.use(createShellMiddleware(context));
+  publicRouter.use(authRoutes.publicRouter);
 
   loadAndMountModules({
     app,
@@ -118,7 +128,7 @@ async function createApp(options = {}) {
   });
 
   publicRouter.get('/', (req, res) => {
-    res.status(200).send(`<h1>${brand.fullName}</h1><p>Core engine is running.</p>`);
+    res.status(200).send(`<h1>${brand.fullName}</h1><p>Core engine is running. <a href="/admin/login">Admin Panel →</a></p>`);
   });
 
   rootRouter.use('/admin', adminRouter);

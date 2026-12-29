@@ -1,0 +1,145 @@
+<%
+  const uniqueRubrics = [...new Set(
+    (articles || []).map(a => String(a.rubric || '').trim()).filter(Boolean)
+  )].sort((a, b) => a.localeCompare(b));
+%>
+<div class="page-head">
+  <h1><%= t('admin.dashboard') %></h1>
+  <div class="page-head-actions">
+    <a href="/admin/articles/new" class="ta-btn ta-btn-primary"><%= t('admin.create_article') %></a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="ta-flex-between ta-mb-12" style="flex-wrap:wrap; gap:10px;">
+    <h3 class="ta-m-0" id="articlesListHeading" data-tpl="<%= t('admin.articles_list', { count: '__COUNT__' }) %>">
+      <%= t('admin.articles_list', { count: articles.length }) %>
+    </h3>
+  </div>
+
+  <div class="ta-articles-toolbar">
+    <div class="ta-articles-search-wrap">
+      <input type="search"
+             id="articlesLiveSearchInput"
+             class="ta-articles-search-input"
+             autocomplete="off"
+             placeholder="<%= t('admin.articles_search_ph') %>">
+      <div id="articlesSearchDropdown" class="ta-articles-dropdown ta-hidden"></div>
+    </div>
+
+    <select id="articlesRubricFilter" class="ta-articles-select">
+      <option value=""><%= t('admin.articles_filter_all_rubrics') %></option>
+      <% uniqueRubrics.forEach(rub => { %>
+        <option value="<%= rub %>"><%= rub %></option>
+      <% }) %>
+    </select>
+
+    <select id="articlesStatusFilter" class="ta-articles-select">
+      <option value=""><%= t('admin.articles_filter_all_statuses') %></option>
+      <option value="1"><%= t('admin.status_published') %></option>
+      <option value="0"><%= t('admin.status_pending') %></option>
+    </select>
+
+    <label class="ta-articles-check">
+      <input type="checkbox" id="articlesFeaturedFilter">
+      <span><%= t('admin.articles_filter_featured_only') %></span>
+    </label>
+
+    <button type="button" id="articlesResetFiltersBtn" class="ta-btn ta-btn-secondary ta-btn-sm ta-hidden">
+      <%= t('admin.articles_filter_reset') %>
+    </button>
+  </div>
+
+  <div class="table-scroll">
+    <table class="data-table" id="articlesDataTable" data-sortable-table>
+      <thead>
+        <tr>
+          <th data-sort-type="number">ID</th>
+          <th data-sort-type="text"><%= t('admin.col_title') %></th>
+          <th data-sort-type="text"><%= t('admin.col_rubric') %></th>
+          <th data-sort-type="number"><%= t('admin.col_status') %></th>
+          <th data-sort-type="number"><%= t('admin.col_hits') %></th>
+          <th data-sort-type="date"><%= t('admin.col_date') %></th>
+          <th><%= t('admin.col_actions') %></th>
+        </tr>
+      </thead>
+      <tbody id="articlesTableBody">
+        <% articles.forEach(a => {
+          const isPublished = Number(a.state) === 1;
+          const isFeatured = Number(a.featured) === 1;
+          const trList = Array.isArray(a.translations) ? a.translations : [];
+          const searchTitles = [a.title, ...trList.map(tr => tr.title)].filter(Boolean).join(' | ');
+        %>
+          <tr data-article-row
+              data-id="<%= a.id %>"
+              data-title="<%= a.title %>"
+              data-search-titles="<%= searchTitles %>"
+              data-rubric="<%= a.rubric || '' %>"
+              data-state="<%= isPublished ? '1' : '0' %>"
+              data-featured="<%= isFeatured ? '1' : '0' %>">
+            <td data-sort-val="<%= a.id %>"><%= a.id %></td>
+            <td data-sort-val="<%= a.title %>">
+              <a href="/article/<%= a.id %>-<%= a.slug || a.alias %>" target="_blank"><%= a.title %></a>
+              <% if (isFeatured) { %>
+                <span class="ta-badge ta-badge-info ta-ml-6" title="<%= t('editor.field_featured') %>">★ <%= t('admin.articles_featured_badge') %></span>
+              <% } %>
+              <% if (trList.length > 0) { %>
+                <div class="ta-lang-badges ta-mt-6">
+                  <% trList.forEach(tr => {
+                    const trCode = tr.lang_sef || tr.language;
+                    const badgeCls = tr.status === 'published'
+                      ? 'ta-badge-success'
+                      : (tr.status === 'machine' ? 'ta-badge-warning' : 'ta-badge-neutral');
+                  %>
+                    <a href="/admin/articles/<%= a.id %>/edit?edit_lang=<%= encodeURIComponent(trCode) %>"
+                       class="ta-badge <%= badgeCls %> ta-badge-xs"
+                       style="text-decoration:none;"
+                       title="<%= tr.title %> (<%= tr.status %>)">
+                      <%= trCode %> · <%= tr.status === 'machine' ? 'AI' : '✓' %> · 👁 <%= tr.hits || 0 %>
+                    </a>
+                  <% }) %>
+                </div>
+              <% } %>
+            </td>
+            <td><%= a.rubric || '—' %></td>
+            <td data-sort-val="<%= isPublished ? 1 : 0 %>">
+              <span class="ta-badge <%= isPublished ? 'ta-badge-success' : 'ta-badge-warning' %>">
+                <%= isPublished ? t('admin.status_published') : t('admin.status_pending') %>
+              </span>
+            </td>
+            <td data-sort-val="<%= Number(a.hits) || 0 %>"><strong><%= a.hits %></strong></td>
+            <td class="ta-nowrap" data-sort-val="<%= new Date(a.created).toISOString() %>"><%= formatDate(a.created) %></td>
+            <td>
+              <div class="table-actions">
+                <% if (!isPublished) { %>
+                  <button type="button" class="ta-btn ta-btn-accent ta-btn-sm"
+                          data-article-state="<%= a.id %>" data-next-state="1">
+                    <%= t('admin.btn_publish') %>
+                  </button>
+                <% } else { %>
+                  <button type="button" class="ta-btn ta-btn-secondary ta-btn-sm"
+                          data-article-state="<%= a.id %>" data-next-state="0">
+                    <%= t('admin.btn_unpublish') %>
+                  </button>
+                <% } %>
+                <a href="/admin/articles/<%= a.id %>/edit" class="ta-btn ta-btn-secondary ta-btn-sm">
+                  <%= t('admin.btn_edit') %>
+                </a>
+                <button type="button" class="ta-btn ta-btn-danger ta-btn-sm"
+                        data-delete-article="<%= a.id %>"
+                        data-article-title="<%= a.title %>">
+                  <%= t('admin.btn_delete') %>
+                </button>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+        <tr id="articlesEmptyRow" class="<%= articles.length > 0 ? 'ta-hidden' : '' %>">
+          <td colspan="7" class="ta-muted"><%= t('admin.articles_empty') %></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script src="/admin/js/modules/articles-list.js"></script>

@@ -1,0 +1,59 @@
+<%- include('../../partials/ui/modal-open', {
+  id: 'editBannerModal',
+  title: t('admin.ban_edit_title'),
+  size: 'md',
+  formId: 'editBannerForm'
+}) %>
+  <input type="hidden" id="ebId">
+  <input type="hidden" id="ebState">
+
+  <label class="ta-field"><%= t('admin.ban_name') %>
+    <input type="text" id="ebName" class="ta-input" required>
+  </label>
+
+  <label class="ta-field"><%= t('admin.ban_pos') %>
+    <select id="ebPos" class="ta-select">
+      <% (bannerPositions || []).forEach(p => { %>
+        <option value="<%= p.value %>"><%= p.label %></option>
+      <% }) %>
+    </select>
+  </label>
+
+  <div class="form-grid">
+    <label><%= t('admin.ban_type') %>
+      <select id="ebType">
+        <option value="image"><%= t('admin.ban_type_img') %></option>
+        <option value="html"><%= t('admin.ban_type_html') %></option>
+      </select>
+    </label>
+    <label><%= t('admin.ban_order') %>
+      <input type="number" id="ebOrder">
+    </label>
+    <label><%= t('admin.ban_max_w') %>
+      <input type="number" id="ebMaxW" min="0">
+    </label>
+    <label><%= t('admin.ban_max_h') %>
+      <input type="number" id="ebMaxH" min="0">
+    </label>
+  </div>
+
+  <label class="ta-field"><%= t('admin.ban_replace_file') %>
+    <input type="file" id="ebFile" class="ta-input" accept="image/*">
+  </label>
+
+  <label class="ta-field"><%= t('admin.ban_img_url') %>
+    <input type="text" id="ebImgUrl" class="ta-input">
+  </label>
+
+  <label class="ta-field"><%= t('admin.ban_link') %>
+    <input type="text" id="ebClickUrl" class="ta-input">
+  </label>
+
+  <label class="ta-field"><%= t('admin.ban_html') %>
+    <textarea id="ebHtml" class="ta-textarea" rows="3"></textarea>
+  </label>
+<%- include('../../partials/ui/modal-close', {
+  id: 'editBannerModal',
+  submitLabel: t('admin.save'),
+  cancelLabel: t('editor.cancel')
+}) %>

@@ -1,0 +1,93 @@
+<div class="page-head">
+  <h1><%= t('admin.languages_manager') %></h1>
+  <div class="page-head-actions">
+    <a href="/admin/ai-translator" class="ta-btn ta-btn-secondary">✨ <%= t('admin.ai_translator') %></a>
+    <a href="/admin/configurator" class="ta-btn ta-btn-secondary"><%= t('admin.widgets_manager') %></a>
+  </div>
+</div>
+
+<form id="languagesForm" class="card">
+  <h3><%= t('admin.lang_widget_section') %></h3>
+  <div class="form-grid ta-mb-16">
+    <label><%= t('admin.wm_mod_lang_title') %>
+      <select name="language_switcher_enabled" id="langSwitcherEnabled">
+        <option value="1" <%= settings.language_switcher_enabled !== '0' ? 'selected' : '' %>><%= t('common.enabled') %></option>
+        <option value="0" <%= settings.language_switcher_enabled === '0' ? 'selected' : '' %>><%= t('common.disabled') %></option>
+      </select>
+    </label>
+
+    <label><%= t('admin.wm_col_position') %>
+      <select name="language_switcher_position" id="langSwitcherPosition">
+        <% (layoutSlots || []).forEach(slot => { %>
+          <option value="<%= slot.value %>" <%= settings.language_switcher_position === slot.value ? 'selected' : '' %>>
+            <%= slot.label %>
+          </option>
+        <% }) %>
+      </select>
+    </label>
+  </div>
+
+  <h3><%= t('admin.lang_supported_section') %></h3>
+  <p class="ta-muted ta-mb-12"><%= t('admin.lang_supported_desc') %></p>
+
+  <div class="table-scroll ta-mb-16">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th><%= t('admin.lang_col_enabled') %></th>
+          <th><%= t('admin.lang_col_default') %></th>
+          <th><%= t('admin.lang_col_name') %></th>
+          <th><%= t('admin.lang_col_code') %></th>
+          <th><%= t('admin.lang_col_content') %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% languages.forEach(lang => { %>
+          <tr>
+            <td>
+              <input type="checkbox"
+                     class="lang-enabled-cb"
+                     value="<%= lang.code %>"
+                     <%= lang.enabled ? 'checked' : '' %>
+                     <%= lang.isDefault ? 'disabled' : '' %>>
+            </td>
+            <td>
+              <input type="radio"
+                     name="default_language"
+                     class="lang-default-radio"
+                     value="<%= lang.code %>"
+                     <%= lang.isDefault ? 'checked' : '' %>>
+            </td>
+            <td><strong><%= lang.name %></strong></td>
+            <td><code><%= lang.code %></code> / <code><%= lang.joomlaCode %></code></td>
+            <td>
+              <span class="ta-muted">
+                <%= t('admin.lang_content_counts', {
+                  articles: lang.articlesCount,
+                  categories: lang.categoriesCount,
+                  menus: lang.menusCount
+                }) %>
+              </span>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="ta-muted ta-mb-16" style="font-size:13px;">
+    <%= t('admin.lang_universal_note', {
+      articles: universalCounts.articles,
+      categories: universalCounts.categories,
+      menus: universalCounts.menus
+    }) %>
+  </div>
+
+  <div class="table-actions">
+    <button type="submit" class="ta-btn ta-btn-primary"><%= t('admin.save') %></button>
+    <span id="languagesStatus" class="status-msg"></span>
+  </div>
+</form>
+
+<script id="languagesPageConfig" type="application/json"><%- JSON.stringify(settings) %></script>
+<script src="/admin/js/modules/languages.js"></script>

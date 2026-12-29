@@ -1,0 +1,15 @@
+<%
+  const modalSize = typeof size !== 'undefined' ? size : 'md';
+  const hasForm = typeof formId !== 'undefined' && formId;
+%>
+<div id="<%= id %>" class="ta-modal-backdrop" aria-hidden="true">
+  <% if (hasForm) { %>
+    <form id="<%= formId %>" class="ta-modal ta-modal-<%= modalSize %>" role="dialog" aria-modal="true" method="POST" action="javascript:void(0);">
+  <% } else { %>
+    <div class="ta-modal ta-modal-<%= modalSize %>" role="dialog" aria-modal="true">
+  <% } %>
+    <div class="ta-modal-header">
+      <h3><%= title %></h3>
+      <button type="button" class="ta-modal-close" data-modal-close="<%= id %>" aria-label="<%= t('common.close') %>">&times;</button>
+    </div>
+    <div class="ta-modal-body">

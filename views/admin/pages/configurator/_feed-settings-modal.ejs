@@ -1,0 +1,83 @@
+<%- include('../../partials/ui/modal-open', {
+  id: 'homeFeedSettingsModal',
+  title: t('admin.wm_hf_modal_title'),
+  size: 'md',
+  formId: 'homeFeedSettingsForm'
+}) %>
+  <div class="form-grid">
+    <label class="ta-field"><%= t('admin.wm_hf_layout') %>
+      <select name="home_feed_layout" id="hfLayout" class="ta-select">
+        <option value="grid"><%= t('admin.wm_hf_layout_grid') %></option>
+        <option value="list"><%= t('admin.wm_hf_layout_list') %></option>
+      </select>
+    </label>
+
+    <label class="ta-field"><%= t('admin.wm_hf_grid_cols') %>
+      <select name="home_feed_grid_cols" id="hfGridCols" class="ta-select">
+        <option value="2"><%= t('admin.wm_hf_cols_2') %></option>
+        <option value="3"><%= t('admin.wm_hf_cols_3') %></option>
+        <option value="4"><%= t('admin.wm_hf_cols_4') %></option>
+      </select>
+    </label>
+
+    <label class="ta-field"><%= t('settings.items_per_page') %>
+      <input type="number" name="home_feed_limit" id="hfLimit" class="ta-input" min="1" max="100" value="10">
+    </label>
+
+    <label class="ta-field"><%= t('admin.wm_hf_default_sort') %>
+      <select name="home_feed_default_sort" id="hfDefaultSort" class="ta-select">
+        <option value="date_desc"><%= t('admin.wm_hf_sort_date') %></option>
+        <option value="hits_desc"><%= t('admin.wm_hf_sort_hits') %></option>
+        <option value="comments_desc"><%= t('admin.wm_hf_sort_comments') %></option>
+        <option value="author_asc"><%= t('admin.wm_hf_sort_author') %></option>
+      </select>
+    </label>
+
+    <div class="full-col">
+      <div class="ta-fw-600 ta-mb-12"><%= t('admin.wm_hf_filters_heading') %></div>
+      <div class="form-grid">
+        <label class="ta-checkbox-label">
+          <input type="checkbox" name="hf_filter" value="category">
+          <span><%= t('admin.wm_hf_filter_cat') %></span>
+        </label>
+        <label class="ta-checkbox-label">
+          <input type="checkbox" name="hf_filter" value="author">
+          <span><%= t('admin.wm_hf_filter_author') %></span>
+        </label>
+        <label class="ta-checkbox-label">
+          <input type="checkbox" name="hf_filter" value="date">
+          <span><%= t('admin.wm_hf_filter_date') %></span>
+        </label>
+        <label class="ta-checkbox-label">
+          <input type="checkbox" name="hf_filter" value="issue">
+          <span><%= t('admin.wm_hf_filter_issue') %></span>
+        </label>
+        <label class="ta-checkbox-label">
+          <input type="checkbox" name="hf_filter" value="only_new">
+          <span><%= t('admin.wm_hf_filter_new') %></span>
+        </label>
+      </div>
+    </div>
+  </div>
+<%- include('../../partials/ui/modal-close', {
+  id: 'homeFeedSettingsModal',
+  submitLabel: t('admin.wm_save_settings')
+}) %>
+
+<%- include('../../partials/ui/modal-open', {
+  id: 'issuesFeedSettingsModal',
+  title: t('admin.wm_if_modal_title'),
+  size: 'sm',
+  formId: 'issuesFeedSettingsForm'
+}) %>
+  <label class="ta-checkbox-label">
+    <input type="checkbox" name="issue_unassigned_enabled" id="ifUnassignedEnabled" value="1">
+    <span><%= t('admin.wm_if_unassigned_label') %></span>
+  </label>
+  <p class="ta-muted ta-mt-8">
+    <%= t('admin.wm_if_unassigned_hint') %>
+  </p>
+<%- include('../../partials/ui/modal-close', {
+  id: 'issuesFeedSettingsModal',
+  submitLabel: t('admin.wm_save_settings')
+}) %>
