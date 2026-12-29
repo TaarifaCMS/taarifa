@@ -1,0 +1,19 @@
+{
+  "name": "issues",
+  "version": "0.1.0",
+  "enabled": true,
+  "order": 15,
+  "routePrefixes": ["/issues"],
+  "requires": [],
+  "adminMenu": [
+    {
+      "section": "content",
+      "tab": "issues",
+      "href": "/admin/issues",
+      "labelKey": "admin.issues",
+      "icon": "🗞️",
+      "roles": ["admin", "moderator"],
+      "order": 30
+    }
+  ]
+}

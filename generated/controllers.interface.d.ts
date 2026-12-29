@@ -63,6 +63,27 @@ export interface CommentsControllerInterface {
 
 }
 
+export interface IssuesControllerInterface {
+  listIssues(req: Request<any, IssueDto[], any>, res: Response<IssueDto[]>, next: NextFunction): Promise<any>;
+
+  createIssue(req: Request<any, IssueDto, CreateIssueRequest>, res: Response<IssueDto>, next: NextFunction): Promise<any>;
+
+  updateIssue(req: Request<any, any, CreateIssueRequest>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  deleteIssue(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  setCurrentIssue(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  toggleIssueModule(req: Request<any, any, {
+  enabled: boolean;
+}>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  setIssueState(req: Request<any, any, {
+  state: '0' | '1';
+}>, res: Response<any>, next: NextFunction): Promise<any>;
+
+}
+
 export interface MenusControllerInterface {
   listMenuTypes(req: Request<any, MenuTypeDto[], any>, res: Response<MenuTypeDto[]>, next: NextFunction): Promise<any>;
 

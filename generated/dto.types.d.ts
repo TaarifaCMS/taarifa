@@ -103,6 +103,25 @@ export interface CreateCommentRequest {
   body: string;
 }
 
+export interface IssueDto {
+  id: number;
+  number: string;
+  title: string;
+  published_date: string;
+  period_type?: 'daily' | 'weekly' | 'monthly' | 'yearly' | 'special';
+  is_current: boolean;
+  state: number;
+  articles_count?: number;
+}
+
+export interface CreateIssueRequest {
+  number: string;
+  title?: string;
+  published_date?: string;
+  period_type?: 'daily' | 'weekly' | 'monthly' | 'yearly' | 'special';
+  is_current?: boolean;
+}
+
 export interface MenuTypeDto {
   id: number;
   menutype: string;

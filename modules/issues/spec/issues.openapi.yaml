@@ -1,0 +1,188 @@
+paths:
+  /issues:
+    x-eov-operation-handler: issues.api.controller
+    get:
+      summary: List all newspaper issues
+      operationId: listIssues
+      x-eov-operation-handler: issues.api.controller
+      x-roles: [admin, moderator, author]
+      tags: [Issues]
+      responses:
+        '200':
+          description: Issues list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/IssueDto'
+    post:
+      summary: Create a new issue
+      operationId: createIssue
+      x-eov-operation-handler: issues.api.controller
+      x-roles: [admin, moderator]
+      tags: [Issues]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateIssueRequest'
+      responses:
+        '201':
+          description: Created issue
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssueDto'
+
+  /issues/{id}:
+    x-eov-operation-handler: issues.api.controller
+    put:
+      summary: Update issue
+      operationId: updateIssue
+      x-eov-operation-handler: issues.api.controller
+      x-roles: [admin, moderator]
+      tags: [Issues]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateIssueRequest'
+      responses:
+        '200':
+          description: Issue updated
+    delete:
+      summary: Delete issue
+      operationId: deleteIssue
+      x-eov-operation-handler: issues.api.controller
+      x-roles: [admin, moderator]
+      tags: [Issues]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Issue deleted
+
+  /issues/{id}/current:
+    x-eov-operation-handler: issues.api.controller
+    post:
+      summary: Set issue as current
+      operationId: setCurrentIssue
+      x-eov-operation-handler: issues.api.controller
+      x-roles: [admin, moderator]
+      tags: [Issues]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Current issue updated
+
+  /issues/toggle-module:
+    x-eov-operation-handler: issues.api.controller
+    post:
+      summary: Enable or disable issues module on homepage
+      operationId: toggleIssueModule
+      x-eov-operation-handler: issues.api.controller
+      x-roles: [admin, moderator]
+      tags: [Issues]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [enabled]
+              properties:
+                enabled:
+                  type: boolean
+      responses:
+        '200':
+          description: Module state updated
+
+  /issues/{id}/state:
+    x-eov-operation-handler: issues.api.controller
+    patch:
+      summary: Publish or unpublish issue
+      operationId: setIssueState
+      x-eov-operation-handler: issues.api.controller
+      x-roles: [admin, moderator]
+      tags: [Issues]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [state]
+              properties:
+                state:
+                  type: integer
+                  enum: [0, 1]
+      responses:
+        '200':
+          description: Issue state updated
+
+components:
+  schemas:
+    IssueDto:
+      type: object
+      required: [id, number, title, published_date, is_current, state]
+      properties:
+        id:
+          type: integer
+        number:
+          type: string
+        title:
+          type: string
+        published_date:
+          type: string
+        period_type:
+          type: string
+          enum: [daily, weekly, monthly, yearly, special]
+          default: weekly
+        is_current:
+          type: boolean
+        state:
+          type: integer
+        articles_count:
+          type: integer
+
+    CreateIssueRequest:
+      type: object
+      required: [number]
+      properties:
+        number:
+          type: string
+        title:
+          type: string
+        published_date:
+          type: string
+        period_type:
+          type: string
+          enum: [daily, weekly, monthly, yearly, special]
+          default: weekly
+        is_current:
+          type: boolean
+          default: true
