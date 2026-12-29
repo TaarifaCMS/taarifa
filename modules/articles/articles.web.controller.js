@@ -35,7 +35,7 @@ async function renderContentTags(html, req, res) {
       try {
         const resolved = await handler.resolve(tagId, { req, res, lang, context: ctx });
         if (tagName === 'poll' && resolved) {
-          const tplPath = resolveThemeView(res.locals.activeTheme, 'partials/widgets/poll-card.ejs');
+          const tplPath = resolveThemeView(res.locals.activeTheme, 'partials/position-modules/poll-card.ejs');
           const rendered = await ejs.renderFile(tplPath, { ...res.locals, poll: resolved, standalone: false });
           result = result.replace(new RegExp(`\\[\\[poll:${tagId}\\]\\]`, 'gi'), rendered);
         } else if (typeof resolved === 'string') {

@@ -19,6 +19,7 @@
     <main class="admin-container">
       <%- body %>
     </main>
+    <% if (typeof adminFooterHtml !== 'undefined' && Array.isArray(adminFooterHtml)) { adminFooterHtml.forEach(chunk => { %><%- chunk %><% }); } %>
   </div>
 
   <script type="application/json" id="taI18n"><%- typeof clientI18nJson !== 'undefined' ? clientI18nJson : '{}' %></script>

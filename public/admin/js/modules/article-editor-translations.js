@@ -54,7 +54,7 @@
     const langEl = document.getElementById('articleLangSelect');
     const langVal = langEl ? langEl.value : 'ru';
     if (window.TaarifaPollEditor) {
-      window.TaarifaPollEditor.openForArticle(config.articleId || null, langVal);
+      window.TaarifaPollEditor.openForArticle(getConfig().articleId || null, langVal);
     }
   });
 
@@ -94,7 +94,7 @@
     }
     try {
       const config = getConfig();
-      const wasNew = !config.articleId;
+      const wasNew = !getConfig().articleId;
       const saved = await saveArticleRecord();
       const langVal = document.getElementById('articleLangSelect')?.value || 'ru';
       if (window.TaarifaToast) window.TaarifaToast.success(t('admin.saved'));
@@ -156,7 +156,7 @@
     btn.disabled = true;
     try {
       const saved = await saveArticleRecord();
-      const artId = (saved && saved.id) ? saved.id : config.articleId;
+      const artId = (saved && saved.id) ? saved.id : getConfig().articleId;
       window.location.href = `/admin/articles/${artId}/edit?edit_lang=${encodeURIComponent(targetLang)}&copy=${copyFlag}`;
     } catch (err) {
       btn.disabled = false;

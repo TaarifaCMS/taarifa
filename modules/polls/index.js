@@ -1,3 +1,5 @@
+const path = require('path');
+const ejs = require('ejs');
 const { registerPollAiHandlers } = require('./polls.ai');
 const express = require('express');
 const pollsService = require('./polls.service');
@@ -77,6 +79,41 @@ publicRouter.get('/poll/:id-:alias', webCtrl.pollPublicPage);
 publicRouter.get('/poll/:id', webCtrl.pollPublicPage);
 
 function init(app, context) {
+  app.use('/admin', async (req, res, next) => {
+    try {
+      const url = String(req.originalUrl || req.path || '');
+      if (url.startsWith('/admin/articles')) {
+        const modalTpl = path.join(__dirname, 'views/admin/_poll-editor-modal.ejs');
+        const html = await ejs.renderFile(modalTpl, {
+          siteConfig: {},
+          availableLocales: [],
+          ...res.locals,
+          layoutSlots: []
+        });
+        if (!Array.isArray(res.locals.adminFooterHtml)) res.locals.adminFooterHtml = [];
+        res.locals.adminFooterHtml.push(html);
+      }
+    } catch (e) {
+      console.warn('[polls] modal render failed:', e.message);
+    }
+    next();
+  });
+  if (context.registry) {
+    context.registry.add('shellData', 'polls-admin-modal', async ({ req, res }) => {
+      const url = String(req.originalUrl || req.path || '');
+      if (!url.startsWith('/admin') || url.startsWith('/admin/polls')) return;
+      const modalTpl = path.join(__dirname, 'views/admin/_poll-editor-modal.ejs');
+      const html = await ejs.renderFile(modalTpl, {
+        siteConfig: {},
+        availableLocales: [],
+        ...res.locals,
+        layoutSlots: []
+      });
+      if (!Array.isArray(res.locals.adminFooterHtml)) res.locals.adminFooterHtml = [];
+      res.locals.adminFooterHtml.push(html);
+    });
+  }
+
   registerPollAiHandlers(context);
   context.apiControllers.register('polls.api.controller', PollsApiController);
 

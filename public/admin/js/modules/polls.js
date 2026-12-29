@@ -7,10 +7,10 @@
     try { pollsCache = JSON.parse(dataEl.textContent || '[]'); } catch (_) {}
   }
 
-  const optionsListEl = document.getElementById('pollOptionsList');
+  const getOptionsListEl = () => document.getElementById('pollOptionsList');
 
   function renderOptionRow(value = '', optId = '') {
-    if (!optionsListEl) return;
+    if (!getOptionsListEl()) return;
     const row = document.createElement('div');
     row.style.display = 'flex';
     row.style.gap = '8px';
@@ -30,7 +30,7 @@
     delBtn.className = 'ta-btn ta-btn-danger ta-btn-sm';
     delBtn.textContent = '×';
     delBtn.addEventListener('click', () => {
-      if (optionsListEl.children.length > 2) {
+      if (getOptionsListEl().children.length > 2) {
         row.remove();
       } else if (window.TaarifaToast) {
         window.TaarifaToast.error(t('admin.polls_err_min_options'));
@@ -38,7 +38,7 @@
     });
 
     row.append(input, delBtn);
-    optionsListEl.appendChild(row);
+    getOptionsListEl().appendChild(row);
   }
 
   function toDatetimeLocal(iso) {
@@ -103,7 +103,7 @@
     document.getElementById('pollMetaDescInput').value = tr ? (tr.meta_description || '') : (poll ? (poll.meta_description || '') : '');
     const mkEl = document.getElementById('pollMetaKeywordsInput'); if (mkEl) mkEl.value = tr ? (tr.meta_keywords || '') : (poll ? (poll.meta_keywords || '') : '');
 
-    optionsListEl.innerHTML = '';
+    getOptionsListEl().innerHTML = '';
     if (poll && Array.isArray(poll.options) && poll.options.length > 0) {
       poll.options.forEach(o => renderOptionRow(o.label, o.id));
     } else {
@@ -120,8 +120,8 @@
     }
   };
 
-  document.getElementById('openCreatePollBtn')?.addEventListener('click', () => openPollModal(null, { scope: 'general' }));
-  document.getElementById('addPollOptionBtn')?.addEventListener('click', () => renderOptionRow(''));
+  document.addEventListener('click', (e) => { if (e.target.closest('#openCreatePollBtn')) openPollModal(null, { scope: 'general' }); });
+  document.addEventListener('click', (e) => { if (e.target.closest('#addPollOptionBtn')) renderOptionRow(''); });
 
   document.getElementById('pollLangSelect')?.addEventListener('change', async (e) => {
     const pollId = document.getElementById('pollIdInput').value;
@@ -170,14 +170,15 @@
     }
   });
 
-  document.getElementById('savePollBtn')?.addEventListener('click', async (e) => {
+  document.addEventListener('click', async (e) => {
+    if (!e.target.closest('#savePollBtn')) return;
     e.preventDefault();
     const pollId = document.getElementById('pollIdInput').value;
     const scope = document.getElementById('pollScopeInput').value || 'general';
     const artIdRaw = document.getElementById('pollArticleIdInput').value;
     const closesRaw = document.getElementById('pollClosesAtInput').value;
 
-    const options = Array.from(optionsListEl.querySelectorAll('.poll-option-input'))
+    const options = Array.from(getOptionsListEl().querySelectorAll('.poll-option-input'))
       .map(inp => {
         const label = inp.value.trim();
         if (!label) return null;

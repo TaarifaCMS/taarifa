@@ -337,7 +337,25 @@
   modernEnabled
 }) %></script>
 <script src="/admin/js/core/taarifa-editor.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '1' %>-8"></script>
-<% try { %><%- include('../../../polls/views/admin/_poll-editor-modal') %><% } catch (e) {} %>
+
+<%- include('../../../../admin/partials/ui/modal-open', {
+  id: 'insertPollModal',
+  title: t('admin.editor_insert_poll_title'),
+  size: 'md'
+}) %>
+  <p class="ta-text-muted ta-mb-12"><%= t('admin.editor_insert_poll_hint') %></p>
+    <label class="ta-field"><%= t('admin.editor_insert_poll_label') %>
+      <select id="articlePollSelect" class="ta-input">
+        <option value=""><%= t('admin.editor_insert_poll_loading') %></option>
+      </select>
+  </label>
+  <div class="ta-modal-footer" style="padding-left:0;padding-right:0;padding-bottom:0;margin-top:16px;">
+    <button type="button" class="ta-btn ta-btn-secondary" data-modal-close="insertPollModal"><%= t('editor.cancel') %></button>
+    <button type="button" class="ta-btn ta-btn-secondary" id="openArticleCreatePollBtn"><%= t('admin.editor_insert_poll_create_btn') %></button>
+    <button type="button" class="ta-btn ta-btn-primary" id="confirmInsertPollBtn">📊 <%= t('admin.editor_insert_poll_confirm_btn') %></button>
+  </div>
+<%- include('../../../../admin/partials/ui/modal-close', { id: 'insertPollModal', hideFooter: true }) %>
+
 <script src="/admin/js/modules/polls.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '1' %>"></script>
 <script src="/admin/js/modules/article-editor.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '1' %>"></script>
 <script src="/admin/js/modules/article-editor-translations.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '1' %>"></script>
