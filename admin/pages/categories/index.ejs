@@ -35,7 +35,7 @@
         <% }) %>
       </select>
     </label>
-    <label><%= t('admin.menus_language') %>
+    <label><%= t('admin.cat_language') %>
       <select name="language" id="createCatLang">
         <% uniqueCatLocales.forEach(loc => { %>
           <option value="<%= loc.code %>" <%= loc.code.toLowerCase() === defaultLangCode ? 'selected' : '' %>>
@@ -47,7 +47,7 @@
     <label><%= t('admin.cat_icon_hint') %>
       <input type="text" name="icon" placeholder="📰 / /media/vectors/...">
     </label>
-    <label><%= t('admin.menus_ordering') %>
+    <label><%= t('admin.cat_ordering') %>
       <input type="number" name="ordering" value="0">
     </label>
     <label><%= t('common.status') %>
@@ -96,9 +96,9 @@
           <th data-sort-type="number">ID</th>
           <th data-sort-type="text"><%= t('admin.col_title') %></th>
           <th data-sort-type="text"><%= t('admin.cat_col_alias') %></th>
-          <th><%= t('admin.menus_language') %></th>
+          <th><%= t('admin.cat_language') %></th>
           <th data-sort-type="number"><%= t('common.order') %></th>
-          <th data-sort-type="number"><%= t('admin.issues_col_articles') %></th>
+          <th data-sort-type="number"><%= t('admin.cat_items_count') %></th>
           <th data-sort-type="number"><%= t('admin.col_status') %></th>
           <th><%= t('admin.col_actions') %></th>
         </tr>

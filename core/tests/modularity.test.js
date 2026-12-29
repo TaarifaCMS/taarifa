@@ -43,14 +43,17 @@ describe('Architecture & Modularity Guard', () => {
     const violations = [];
 
     for (const mod of modules) {
-      const modFiles = collectJsFiles(path.join(MODULES_DIR, mod.name));
+      const modRoot = path.join(MODULES_DIR, mod.name);
+      const modFiles = collectJsFiles(modRoot);
       for (const file of modFiles) {
         const content = fs.readFileSync(file, 'utf8');
         const rel = path.relative(ROOT, file).replace(/\\/g, '/');
-        const matches = content.match(/require\s*\(\s*['"]\.\.\/\.\.\/([^/'"]+)/g) || [];
-        for (const m of matches) {
-          if (!m.includes('../../core')) {
-            violations.push(`${rel} -> ${m}`);
+        const reqRegex = /require\s*\(\s*['"](\.[^'"]+)['"]\s*\)/g;
+        let match;
+        while ((match = reqRegex.exec(content)) !== null) {
+          const target = path.resolve(path.dirname(file), match[1]);
+          if (target.startsWith(MODULES_DIR + path.sep) && !target.startsWith(modRoot + path.sep)) {
+            violations.push(`${rel} -> ${match[1]}`);
           }
         }
       }

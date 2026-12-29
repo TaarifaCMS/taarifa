@@ -1,0 +1,97 @@
+paths:
+  /stats:
+    x-eov-operation-handler: stats.api.controller
+    get:
+      summary: Get site analytics overview for period
+      operationId: getStatsOverview
+      x-eov-operation-handler: stats.api.controller
+      x-roles: [admin]
+      tags: [Stats]
+      parameters:
+        - name: period
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [day, week, month, year, all]
+            default: month
+      responses:
+        '200':
+          description: Analytics overview and charts data
+
+  /stats/export:
+    x-eov-operation-handler: stats.api.controller
+    get:
+      summary: Export analytics report in CSV, Excel or PDF
+      operationId: exportStatsReport
+      x-eov-operation-handler: stats.api.controller
+      x-roles: [admin]
+      tags: [Stats]
+      parameters:
+        - name: period
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [day, week, month, year, all]
+            default: month
+        - name: format
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [csv, xlsx, pdf]
+            default: csv
+      responses:
+        '200':
+          description: Exported report file
+
+  /stats/duration:
+    x-eov-operation-handler: stats.api.controller
+    post:
+      summary: Track time spent on page
+      operationId: trackPageDuration
+      x-eov-operation-handler: stats.api.controller
+      x-public: true
+      tags: [Stats]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [view_id, duration_sec]
+              properties:
+                view_id:
+                  type: integer
+                duration_sec:
+                  type: integer
+                page_title:
+                  type: string
+      responses:
+        '200':
+          description: Duration recorded
+
+  /stats/share:
+    x-eov-operation-handler: stats.api.controller
+    post:
+      summary: Track article share event
+      operationId: trackShareEvent
+      x-eov-operation-handler: stats.api.controller
+      x-public: true
+      tags: [Stats]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [article_id]
+              properties:
+                article_id:
+                  type: integer
+                network:
+                  type: string
+      responses:
+        '200':
+          description: Share recorded

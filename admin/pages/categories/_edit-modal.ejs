@@ -24,7 +24,7 @@
       <table class="data-table">
         <thead>
           <tr>
-            <th style="width:80px;"><%= t('admin.menus_language') %></th>
+            <th style="width:80px;"><%= t('admin.cat_language') %></th>
             <th><%= t('admin.col_title') %></th>
             <th style="width:130px;"><%= t('admin.col_status') %></th>
             <th style="width:310px;"><%= t('admin.col_actions') %></th>
@@ -52,7 +52,7 @@
         <% }) %>
       </select>
     </label>
-    <label><%= t('admin.menus_language') %>
+    <label><%= t('admin.cat_language') %>
       <select id="ecLanguage">
         <% uniqueEcLocales.forEach(loc => { %>
           <option value="<%= loc.code %>" <%= loc.code.toLowerCase() === defaultLangCode ? 'selected' : '' %>>

@@ -1,0 +1,21 @@
+{
+  "name": "stats",
+  "version": "0.1.0",
+  "enabled": true,
+  "order": 40,
+  "routePrefixes": [],
+  "requires": [],
+  "adminMenu": [
+    {
+      "section": "audience",
+      "tab": "stats",
+      "href": "/admin/stats",
+      "labelKey": "admin.stats_heading",
+      "icon": "📈",
+      "roles": [
+        "admin"
+      ],
+      "order": 10
+    }
+  ]
+}

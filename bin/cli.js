@@ -1,30 +1,11 @@
 #!/usr/bin/env node
-const path = require('path');
 const bcrypt = require('bcryptjs');
-const { runner } = require('node-pg-migrate');
-const env = require('../core/server/env');
 const db = require('../core/database/pool');
+const { migrateUp, migrateDown } = require('../core/database/migrator');
 const { seedBase } = require('../core/database/seeds/base.seed');
 
 const command = process.argv[2];
 const args = process.argv.slice(3);
-
-async function runMigrations(direction = 'up', count = Infinity) {
-  await runner({
-    databaseUrl: {
-      host: env.db.host,
-      port: env.db.port,
-      user: env.db.user,
-      password: env.db.password,
-      database: env.db.database
-    },
-    dir: path.join(__dirname, '../core/database/migrations'),
-    direction,
-    migrationsTable: `${env.db.prefix}migrations_core`,
-    count,
-    log: (msg) => console.log(`[Migration] ${msg}`)
-  });
-}
 
 async function resetDatabase() {
   if (process.env.NODE_ENV === 'production') {
@@ -49,19 +30,19 @@ async function resetDatabase() {
 async function run() {
   try {
     if (command === 'db:up') {
-      console.log(`[Taarifa CLI] Applying core migrations (prefix: "${db.prefix}")...`);
-      await runMigrations('up', Infinity);
+      console.log(`[Taarifa CLI] Applying core and module migrations (prefix: "${db.prefix}")...`);
+      await migrateUp();
       await seedBase();
-      console.log('[Taarifa CLI] Core database schema and base seeds applied.');
+      console.log('[Taarifa CLI] Database schema and base seeds applied.');
     } else if (command === 'db:down') {
       const steps = args.includes('--all') ? Infinity : 1;
       console.log(`[Taarifa CLI] Rolling back migrations (${steps === Infinity ? 'all' : 'last'}, prefix: "${db.prefix}")...`);
-      await runMigrations('down', steps);
+      await migrateDown(steps);
       console.log('[Taarifa CLI] Rollback complete.');
     } else if (command === 'db:reset') {
       await resetDatabase();
-      console.log(`[Taarifa CLI] Applying clean core migrations (prefix: "${db.prefix}")...`);
-      await runMigrations('up', Infinity);
+      console.log(`[Taarifa CLI] Applying clean migrations (prefix: "${db.prefix}")...`);
+      await migrateUp();
       await seedBase();
       console.log('[Taarifa CLI] Database reset complete.');
     } else if (command === 'admin:create') {

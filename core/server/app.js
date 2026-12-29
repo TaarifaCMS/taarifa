@@ -49,7 +49,7 @@ async function createApp(options = {}) {
   app.set('view engine', 'ejs');
   app.set('views', [
     path.join(process.cwd(), 'themes'),
-    path.join(process.cwd(), 'admin'),
+    process.cwd(),
     path.join(process.cwd(), 'modules'),
     path.join(process.cwd(), 'views')
   ]);
