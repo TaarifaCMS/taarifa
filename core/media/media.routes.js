@@ -40,30 +40,33 @@ const uploadMediaMiddleware = createDiskUpload({
   limits: { fileSize: 200 * 1024 * 1024 }
 });
 
+const ctrl = wrapController({
+  async mediaPage(req, res) {
+    const files = await req.app.locals.context.media.listFiles();
+    renderAdminPage(req, res, 'pages/media/index', {
+      activeTab: 'media',
+      files
+    });
+  },
+  uploadImage(req, res) {
+    if (!req.file) throw new BadRequestError({ code: 'media_file_required' });
+    res.json({ url: `/images/uploads/${req.file.filename}` });
+  },
+  uploadMedia(req, res) {
+    if (!req.file) throw new BadRequestError({ code: 'media_file_required' });
+    const ext = path.extname(req.file.originalname).toLowerCase();
+    const cat = detectCategoryByExt(ext) || 'images';
+    res.json({
+      url: `/media/${cat}/${req.file.filename}`,
+      category: cat,
+      filename: req.file.filename
+    });
+  }
+});
+
 const adminRouter = express.Router();
-
-adminRouter.get('/media', wrapController(async (req, res) => {
-  const files = await req.app.locals.context.media.listFiles();
-  renderAdminPage(req, res, 'pages/media/index', {
-    activeTab: 'media',
-    files
-  });
-}));
-
-adminRouter.post('/upload-image', uploadImageMiddleware.single('image'), wrapController((req, res) => {
-  if (!req.file) throw new BadRequestError({ code: 'media_file_required' });
-  res.json({ url: `/images/uploads/${req.file.filename}` });
-}));
-
-adminRouter.post('/upload-media', uploadMediaMiddleware.single('file'), wrapController((req, res) => {
-  if (!req.file) throw new BadRequestError({ code: 'media_file_required' });
-  const ext = path.extname(req.file.originalname).toLowerCase();
-  const cat = detectCategoryByExt(ext) || 'images';
-  res.json({
-    url: `/media/${cat}/${req.file.filename}`,
-    category: cat,
-    filename: req.file.filename
-  });
-}));
+adminRouter.get('/media', ctrl.mediaPage);
+adminRouter.post('/upload-image', uploadImageMiddleware.single('image'), ctrl.uploadImage);
+adminRouter.post('/upload-media', uploadMediaMiddleware.single('file'), ctrl.uploadMedia);
 
 module.exports = { adminRouter };

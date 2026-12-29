@@ -4,14 +4,17 @@ const usersService = require('./users.service');
 const { renderAdminPage } = require('../theme-engine/viewRenderer');
 const { wrapController } = require('../server/asyncHandler');
 
-const adminRouter = express.Router();
+const ctrl = wrapController({
+  async usersPage(req, res) {
+    const users = await usersService.listUsers(req.session?.adminUser, 200);
+    renderAdminPage(req, res, 'pages/users/index', {
+      activeTab: 'users',
+      users
+    });
+  }
+});
 
-adminRouter.get('/users', requireRole('admin', 'moderator'), wrapController(async (req, res) => {
-  const users = await usersService.listUsers(req.session?.adminUser, 200);
-  renderAdminPage(req, res, 'pages/users/index', {
-    activeTab: 'users',
-    users
-  });
-}));
+const adminRouter = express.Router();
+adminRouter.get('/users', requireRole('admin', 'moderator'), ctrl.usersPage);
 
 module.exports = { adminRouter };

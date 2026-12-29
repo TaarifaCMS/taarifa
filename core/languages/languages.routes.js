@@ -14,15 +14,18 @@ const DEFAULT_LAYOUT_SLOTS = [
   { value: 'footer', label: 'Footer' }
 ];
 
-const adminRouter = express.Router();
+const ctrl = wrapController({
+  async languagesPage(req, res) {
+    const overview = await getLanguagesOverview();
+    renderAdminPage(req, res, 'pages/languages/index', {
+      activeTab: 'languages',
+      ...overview,
+      layoutSlots: DEFAULT_LAYOUT_SLOTS
+    });
+  }
+});
 
-adminRouter.get('/languages', requireRole('admin'), wrapController(async (req, res) => {
-  const overview = await getLanguagesOverview();
-  renderAdminPage(req, res, 'pages/languages/index', {
-    activeTab: 'languages',
-    ...overview,
-    layoutSlots: DEFAULT_LAYOUT_SLOTS
-  });
-}));
+const adminRouter = express.Router();
+adminRouter.get('/languages', requireRole('admin'), ctrl.languagesPage);
 
 module.exports = { adminRouter };

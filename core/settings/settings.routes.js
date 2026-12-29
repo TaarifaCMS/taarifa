@@ -4,14 +4,17 @@ const settingsService = require('./index');
 const { renderAdminPage } = require('../theme-engine/viewRenderer');
 const { wrapController } = require('../server/asyncHandler');
 
-const adminRouter = express.Router();
+const ctrl = wrapController({
+  async settingsPage(req, res) {
+    const settings = await settingsService.getSettings();
+    renderAdminPage(req, res, 'pages/settings/index', {
+      activeTab: 'settings',
+      settings
+    });
+  }
+});
 
-adminRouter.get('/settings', requireRole('admin'), wrapController(async (req, res) => {
-  const settings = await settingsService.getSettings();
-  renderAdminPage(req, res, 'pages/settings/index', {
-    activeTab: 'settings',
-    settings
-  });
-}));
+const adminRouter = express.Router();
+adminRouter.get('/settings', requireRole('admin'), ctrl.settingsPage);
 
 module.exports = { adminRouter };
