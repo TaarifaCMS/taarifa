@@ -1,0 +1,347 @@
+paths:
+  /menus/types:
+    x-eov-operation-handler: menus.api.controller
+    get:
+      summary: List all menu types
+      operationId: listMenuTypes
+      x-eov-operation-handler: menus.api.controller
+      x-roles: [admin, moderator, author]
+      tags: [Menus]
+      responses:
+        '200':
+          description: Menu types list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MenuTypeDto'
+    post:
+      summary: Create new menu type
+      operationId: createMenuType
+      x-eov-operation-handler: menus.api.controller
+      x-roles: [admin]
+      tags: [Menus]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateMenuTypeRequest'
+      responses:
+        '201':
+          description: Created menu type
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MenuTypeDto'
+
+  /menus/types/{id}:
+    x-eov-operation-handler: menus.api.controller
+    put:
+      summary: Update menu type
+      operationId: updateMenuType
+      x-eov-operation-handler: menus.api.controller
+      x-roles: [admin]
+      tags: [Menus]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateMenuTypeRequest'
+      responses:
+        '200':
+          description: Updated menu type
+    delete:
+      summary: Delete menu type and its items
+      operationId: deleteMenuType
+      x-eov-operation-handler: menus.api.controller
+      x-roles: [admin]
+      tags: [Menus]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Deleted
+
+  /menus/items:
+    x-eov-operation-handler: menus.api.controller
+    get:
+      summary: List menu items
+      operationId: listMenuItems
+      x-eov-operation-handler: menus.api.controller
+      x-roles: [admin, moderator, author]
+      tags: [Menus]
+      parameters:
+        - name: menutype
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Menu items list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MenuItemDto'
+    post:
+      summary: Create menu item
+      operationId: createMenuItem
+      x-eov-operation-handler: menus.api.controller
+      x-roles: [admin]
+      tags: [Menus]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateMenuItemRequest'
+      responses:
+        '201':
+          description: Created menu item
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MenuItemDto'
+
+  /menus/items/{id}:
+    x-eov-operation-handler: menus.api.controller
+    put:
+      summary: Update menu item
+      operationId: updateMenuItem
+      x-eov-operation-handler: menus.api.controller
+      x-roles: [admin]
+      tags: [Menus]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateMenuItemRequest'
+      responses:
+        '200':
+          description: Updated
+    patch:
+      summary: Patch menu item state or ordering
+      operationId: patchMenuItem
+      x-eov-operation-handler: menus.api.controller
+      x-roles: [admin]
+      tags: [Menus]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateMenuItemRequest'
+      responses:
+        '200':
+          description: Patched
+    delete:
+      summary: Delete menu item
+      operationId: deleteMenuItem
+      x-eov-operation-handler: menus.api.controller
+      x-roles: [admin]
+      tags: [Menus]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Deleted
+
+components:
+  schemas:
+    MenuTypeDto:
+      type: object
+      required: [id, menutype, title]
+      properties:
+        id:
+          type: integer
+        menutype:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        position:
+          type: string
+        ordering:
+          type: integer
+        items_count:
+          type: integer
+        show_home:
+          type: integer
+        show_articles:
+          type: integer
+        show_subcategories:
+          type: integer
+
+    CreateMenuTypeRequest:
+      type: object
+      required: [menutype, title]
+      properties:
+        menutype:
+          type: string
+          minLength: 1
+        title:
+          type: string
+          minLength: 1
+        description:
+          type: string
+        position:
+          type: string
+        ordering:
+          type: integer
+        show_home:
+          type: integer
+        show_articles:
+          type: integer
+        show_subcategories:
+          type: integer
+
+    UpdateMenuTypeRequest:
+      type: object
+      required: [title]
+      properties:
+        menutype:
+          type: string
+        title:
+          type: string
+          minLength: 1
+        description:
+          type: string
+        position:
+          type: string
+        ordering:
+          type: integer
+        show_home:
+          type: integer
+        show_articles:
+          type: integer
+        show_subcategories:
+          type: integer
+
+    MenuItemDto:
+      type: object
+      required: [id, menutype, title, type, parent_id, ordering, published]
+      properties:
+        id:
+          type: integer
+        menutype:
+          type: string
+        title:
+          type: string
+        alias:
+          type: string
+        link:
+          type: string
+        type:
+          type: string
+        target_id:
+          type: integer
+          nullable: true
+        parent_id:
+          type: integer
+        level:
+          type: integer
+        depth:
+          type: integer
+        ordering:
+          type: integer
+        published:
+          type: integer
+        browser_nav:
+          type: integer
+        icon:
+          type: string
+        language:
+          type: string
+
+    CreateMenuItemRequest:
+      type: object
+      required: [menutype, title, type]
+      properties:
+        menutype:
+          type: string
+        title:
+          type: string
+          minLength: 1
+        alias:
+          type: string
+        link:
+          type: string
+        type:
+          type: string
+        target_id:
+          type: integer
+          nullable: true
+        parent_id:
+          type: integer
+        ordering:
+          type: integer
+        published:
+          type: integer
+        browser_nav:
+          type: integer
+        icon:
+          type: string
+        language:
+          type: string
+
+    UpdateMenuItemRequest:
+      type: object
+      properties:
+        menutype:
+          type: string
+        title:
+          type: string
+        alias:
+          type: string
+        link:
+          type: string
+        type:
+          type: string
+        target_id:
+          type: integer
+          nullable: true
+        parent_id:
+          type: integer
+        ordering:
+          type: integer
+        published:
+          type: integer
+        browser_nav:
+          type: integer
+        icon:
+          type: string
+        language:
+          type: string

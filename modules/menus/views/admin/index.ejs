@@ -1,0 +1,205 @@
+<%
+  const cfgObj = (typeof siteConfig !== 'undefined' && siteConfig) ? siteConfig : {};
+  const defaultLangCode = String(cfgObj.default_language || 'ru').toLowerCase();
+  const isAiEnabled = String(cfgObj.ai_translator_enabled || '0') === '1';
+  const activeMenuObj = menuTypes.find(mt => mt.menutype === selectedMenuType) || menuTypes[0] || {
+    id: 0,
+    menutype: 'mainmenu',
+    title: t('admin.menus_default_title'),
+    description: '',
+    position: 'header_nav',
+    ordering: 0
+  };
+  const posLabels = {
+    none: t('admin.menus_pos_none'),
+    header_nav: `${t('admin.menus_pos_header_nav')} • ${t('admin.menus_orient_horiz')}`,
+    left: `${t('admin.menus_pos_left')} • ${t('admin.menus_orient_vert')}`,
+    right: `${t('admin.menus_pos_right')} • ${t('admin.menus_orient_vert')}`,
+    center_top: `${t('admin.menus_pos_center_top')} • ${t('admin.menus_orient_horiz')}`,
+    center_bottom: `${t('admin.menus_pos_center_bottom')} • ${t('admin.menus_orient_horiz')}`,
+    footer: `${t('admin.menus_pos_footer')} • ${t('admin.menus_orient_horiz')}`
+  };
+  if (typeof layoutSlots !== 'undefined' && Array.isArray(layoutSlots)) {
+    layoutSlots.forEach(s => {
+      if (!posLabels[s.value]) {
+        const orient = (s.value === 'left' || s.value === 'right') ? t('admin.menus_orient_vert') : t('admin.menus_orient_horiz');
+        posLabels[s.value] = `${s.label} • ${orient}`;
+      }
+    });
+  }
+  const typeLabels = {
+    home: t('admin.menus_type_home'),
+    category: t('admin.menus_type_category'),
+    article: t('admin.menus_type_article'),
+    info_page: t('admin.menus_type_info_page'),
+    issues: t('admin.menus_type_issues'),
+    archive: t('admin.menus_type_archive'),
+    url: t('admin.menus_type_url'),
+    separator: t('admin.menus_type_separator')
+  };
+%>
+
+<%- include('../../../../admin/partials/ui/ai-translate-widget', { entityType: 'menu_item', hideNotice: true }) %>
+
+<div class="page-head">
+  <h1><%= t('admin.menus_manager') %></h1>
+  <div class="page-head-actions">
+    <select id="menuTypeSelector" class="ta-select ta-w-auto ta-fw-600">
+      <% menuTypes.forEach(mt => { %>
+        <option value="<%= mt.menutype %>" <%= mt.menutype === selectedMenuType ? 'selected' : '' %>>
+          <%= mt.title %> (<%= mt.menutype %>) — <%= mt.items_count || 0 %>
+        </option>
+      <% }) %>
+    </select>
+
+    <button type="button" class="ta-btn ta-btn-primary" id="openNewItemModalBtn">
+      <%= t('admin.menus_btn_add_item') %>
+    </button>
+    <button type="button" class="ta-btn ta-btn-accent" id="importCategoriesToMenuBtn">
+      <%= t('admin.menus_btn_import_cats') %>
+    </button>
+    <button type="button" class="ta-btn ta-btn-secondary" id="openNewMenuTypeModalBtn">
+      <%= t('admin.menus_btn_create_menu') %>
+    </button>
+  </div>
+
+  
+</div>
+
+<div class="card">
+  <div class="card-header-row">
+    <div>
+      <h3>
+        <%= t('admin.menus_card_title', { title: activeMenuObj.title }) %> <code><%= activeMenuObj.menutype %></code>
+        <span class="ta-badge <%= activeMenuObj.position && activeMenuObj.position !== 'none' ? 'ta-badge-info' : 'ta-badge-neutral' %> ta-ml-6">
+          <%= posLabels[activeMenuObj.position] || activeMenuObj.position || t('common.hidden') %>
+        </span>
+      </h3>
+      <% if (activeMenuObj.description) { %>
+        <div class="ta-muted ta-mt-4"><%= activeMenuObj.description %></div>
+      <% } %>
+    </div>
+    <div class="table-actions">
+      <button type="button" class="ta-btn ta-btn-secondary ta-btn-sm"
+              data-edit-menu-type="<%= JSON.stringify(activeMenuObj) %>">
+        <%= t('admin.menus_btn_settings') %>
+      </button>
+      <% if (activeMenuObj.menutype !== 'mainmenu' && activeMenuObj.id) { %>
+        <button type="button" class="ta-btn ta-btn-danger ta-btn-sm"
+                data-delete-menu-type="<%= activeMenuObj.id %>"
+                data-menu-title="<%= activeMenuObj.title %>">
+          <%= t('admin.menus_btn_delete_menu') %>
+        </button>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th class="ta-w-56">ID</th>
+          <th><%= t('admin.menus_col_title') %></th>
+          <th><%= t('admin.menus_col_type') %></th>
+          <th><%= t('admin.menus_col_link') %></th>
+          <th><%= t('admin.menus_language') %></th>
+          <th class="ta-w-80"><%= t('common.order') %></th>
+          <th><%= t('common.status') %></th>
+          <th><%= t('common.actions') %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% menuItems.forEach(item => {
+          const isPublished = Number(item.published) === 1;
+          const indentPx = (item.depth || 0) * 20;
+          const trList = Array.isArray(item.translations) ? item.translations : [];
+        %>
+          <tr data-menu-item="<%= JSON.stringify(item) %>">
+            <td><%= item.id %></td>
+            <td>
+              <span class="menu-tree-cell" data-indent="<%= indentPx %>">
+                <% if ((item.depth || 0) > 0) { %>↳ <% } %>
+                <% if (item.icon && !item.icon.startsWith('/') && !item.icon.startsWith('http')) { %><%= item.icon %> <% } %>
+                <strong><%= item.title %></strong>
+                <% if (Number(item.browser_nav) === 1) { %>
+                  <span class="ta-muted" title="<%= t('admin.menus_nav_blank') %>">↗</span>
+                <% } %>
+              </span>
+              <div class="ta-muted" style="padding-left: <%= indentPx %>px;"><code><%= item.slug || item.alias %></code></div>
+            </td>
+            <td>
+              <span class="ta-badge ta-badge-info"><%= typeLabels[item.type] || item.type %></span>
+            </td>
+            <td>
+              <% if (item.type === 'separator') { %>
+                <span class="ta-muted"><%= t('admin.menus_separator_cell') %></span>
+              <% } else { %>
+                <a href="<%= item.link %>" target="_blank"><code><%= item.link %></code></a>
+              <% } %>
+            </td>
+            <td>
+              <% if (trList.length > 0) { %>
+                <div style="display:flex; flex-wrap:wrap; gap:4px;">
+                  <% trList.forEach(tr => { %>
+                    <span class="ta-badge ta-badge-success" style="font-size:11px;" title="<%= tr.title %> -> <%= tr.link %>">
+                      <%= tr.lang_sef || tr.language %>
+                    </span>
+                  <% }) %>
+                </div>
+              <% } else { %>
+                <code><%= item.lang_sef || item.language || defaultLangCode %></code>
+              <% } %>
+            </td>
+            <td><%= item.ordering || 0 %></td>
+            <td>
+              <span class="ta-badge <%= isPublished ? 'ta-badge-success' : 'ta-badge-neutral' %>">
+                <%= isPublished ? t('common.published') : t('common.hidden') %>
+              </span>
+            </td>
+            <td>
+              <div class="table-actions">
+                <button type="button" class="ta-btn ta-btn-secondary ta-btn-sm" data-edit-menu-item>
+                  <%= t('common.edit') %>
+                </button>
+                <% if (isAiEnabled) { %>
+                  <button type="button" class="ta-btn ta-btn-primary ta-btn-sm" data-ai-translate-menu-item="<%= item.id %>">
+                    ✨ AI
+                  </button>
+                <% } %>
+                <button type="button" class="ta-btn <%= isPublished ? 'ta-btn-warning' : 'ta-btn-success' %> ta-btn-sm"
+                        data-toggle-menu-item="<%= item.id %>"
+                        data-next-pub="<%= isPublished ? 0 : 1 %>">
+                  <%= isPublished ? t('admin.menus_btn_hide') : t('common.enable') %>
+                </button>
+                <button type="button" class="ta-btn ta-btn-danger ta-btn-sm" data-delete-menu-item="<%= item.id %>">
+                  <%= t('common.delete') %>
+                </button>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+
+        <% if (menuItems.length === 0) { %>
+          <tr>
+            <td colspan="8" class="ta-muted ta-empty-state">
+              <%= t('admin.menus_empty') %>
+            </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('./_type-modal', { layoutSlots }) %>
+<%- include('./_item-modal', { selectedMenuType, menuTypes, menuItems, categories, articles, infoPages }) %>
+<%- include('./_import-modal') %>
+
+
+
+<script id="menusPageConfig" type="application/json"><%- JSON.stringify({
+  selectedMenuType,
+  categories
+}).replace(/<\/script>/gi, '<\\/script>') %></script>
+<script src="/admin/js/modules/menus-import.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '1' %>"></script>
+<script src="/admin/js/modules/menus.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '1' %>"></script>

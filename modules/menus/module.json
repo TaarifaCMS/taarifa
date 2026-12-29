@@ -1,0 +1,21 @@
+{
+  "name": "menus",
+  "version": "0.1.0",
+  "enabled": true,
+  "order": 20,
+  "routePrefixes": [],
+  "requires": [],
+  "adminMenu": [
+    {
+      "section": "content",
+      "tab": "menus",
+      "href": "/admin/menus",
+      "labelKey": "admin.menus_manager",
+      "icon": "🧭",
+      "roles": [
+        "admin"
+      ],
+      "order": 40
+    }
+  ]
+}

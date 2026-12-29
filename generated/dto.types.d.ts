@@ -39,6 +39,89 @@ export interface CreateBannerRequest {
   ordering?: number;
 }
 
+export interface MenuTypeDto {
+  id: number;
+  menutype: string;
+  title: string;
+  description?: string;
+  position?: string;
+  ordering?: number;
+  items_count?: number;
+  show_home?: number;
+  show_articles?: number;
+  show_subcategories?: number;
+}
+
+export interface CreateMenuTypeRequest {
+  menutype: string;
+  title: string;
+  description?: string;
+  position?: string;
+  ordering?: number;
+  show_home?: number;
+  show_articles?: number;
+  show_subcategories?: number;
+}
+
+export interface UpdateMenuTypeRequest {
+  menutype?: string;
+  title: string;
+  description?: string;
+  position?: string;
+  ordering?: number;
+  show_home?: number;
+  show_articles?: number;
+  show_subcategories?: number;
+}
+
+export interface MenuItemDto {
+  id: number;
+  menutype: string;
+  title: string;
+  alias?: string;
+  link?: string;
+  type: string;
+  target_id?: number;
+  parent_id: number;
+  level?: number;
+  depth?: number;
+  ordering: number;
+  published: number;
+  browser_nav?: number;
+  icon?: string;
+  language?: string;
+}
+
+export interface CreateMenuItemRequest {
+  menutype: string;
+  title: string;
+  alias?: string;
+  link?: string;
+  type: string;
+  target_id?: number;
+  parent_id?: number;
+  ordering?: number;
+  published?: number;
+  browser_nav?: number;
+  icon?: string;
+  language?: string;
+}
+
+export interface UpdateMenuItemRequest {
+  menutype?: string;
+  title?: string;
+  alias?: string;
+  link?: string;
+  type?: string;
+  target_id?: number;
+  parent_id?: number;
+  ordering?: number;
+  published?: number;
+  browser_nav?: number;
+  icon?: string;
+  language?: string;
+}
+
 export interface PollOptionInput any
 
 export interface CreatePollRequest {

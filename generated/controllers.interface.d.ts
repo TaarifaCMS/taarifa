@@ -23,6 +23,27 @@ export interface BannersControllerInterface {
 
 }
 
+export interface MenusControllerInterface {
+  listMenuTypes(req: Request<any, MenuTypeDto[], any>, res: Response<MenuTypeDto[]>, next: NextFunction): Promise<any>;
+
+  createMenuType(req: Request<any, MenuTypeDto, CreateMenuTypeRequest>, res: Response<MenuTypeDto>, next: NextFunction): Promise<any>;
+
+  updateMenuType(req: Request<any, any, UpdateMenuTypeRequest>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  deleteMenuType(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  listMenuItems(req: Request<any, MenuItemDto[], any>, res: Response<MenuItemDto[]>, next: NextFunction): Promise<any>;
+
+  createMenuItem(req: Request<any, MenuItemDto, CreateMenuItemRequest>, res: Response<MenuItemDto>, next: NextFunction): Promise<any>;
+
+  updateMenuItem(req: Request<any, any, UpdateMenuItemRequest>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  patchMenuItem(req: Request<any, any, UpdateMenuItemRequest>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  deleteMenuItem(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
+
+}
+
 export interface PollsControllerInterface {
   listPollsAdmin(req: Request<any, Record<string, any>[], any>, res: Response<Record<string, any>[]>, next: NextFunction): Promise<any>;
 
