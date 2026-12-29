@@ -3,7 +3,7 @@
   const isRightSidebar = slot === 'right';
   const rawNodes = Array.isArray(widget.items) ? widget.items : [];
   const menuNodes = widget.show_home
-    ? [{ title: t('public.home'), link: '/', type: 'home', icon: '🏠', children: [], recent_articles: [] }, ...rawNodes]
+    ? [{ title: t('public.home'), link: (typeof localeUrl === 'function' ? localeUrl('/') : '/'), type: 'home', icon: '🏠', children: [], recent_articles: [] }, ...rawNodes]
     : rawNodes;
   const articlesLimit = widget.items_limit ? Number(widget.items_limit) : 5;
   const allowMenuArticles = widget.show_articles === undefined ? true : Boolean(widget.show_articles);

@@ -362,4 +362,122 @@
     }
   });
 
+
+  function renderImportCategoriesChecklist() {
+    const box = document.getElementById("importCategoriesChecklist");
+    if (!box) return;
+    if (!allCategories.length) {
+      box.innerHTML = "<div class=\"ta-text-muted ta-text-sm\">" + t("admin.menus_import_empty") + "</div>";
+      return;
+    }
+    box.innerHTML = allCategories.map((c) => {
+      const depth = Number(c.depth) || 0;
+      const indent = depth > 0 ? "— ".repeat(depth) : "";
+      return "<label class=\"ta-checkbox-label\" style=\"padding-left:" + (depth * 14) + "px\">"
+        + "<input type=\"checkbox\" name=\"import_cat_ids\" value=\"" + Number(c.id) + "\" checked>"
+        + "<span>" + indent + String(c.title || "").replace(/</g, "&lt;") + "</span>"
+        + "</label>";
+    }).join("");
+  }
+
+  document.getElementById("importCategoriesMode")?.addEventListener("change", (e) => {
+    const box = document.getElementById("importCategoriesChecklistBox");
+    if (!box) return;
+    if (e.target.value === "selected") {
+      box.classList.remove("ta-hidden");
+      renderImportCategoriesChecklist();
+    } else {
+      box.classList.add("ta-hidden");
+    }
+  });
+
+  document.getElementById("importCatsSelectAllBtn")?.addEventListener("click", () => {
+    document.querySelectorAll("input[name=\"import_cat_ids\"]").forEach((cb) => { cb.checked = true; });
+  });
+
+  document.getElementById("importCatsClearAllBtn")?.addEventListener("click", () => {
+    document.querySelectorAll("input[name=\"import_cat_ids\"]").forEach((cb) => { cb.checked = false; });
+  });
+
+  document.addEventListener("click", async (e) => {
+    if (!e.target.closest("#importCategoriesToMenuBtn")) return;
+    if (!allCategories.length && window.TaarifaApi) {
+      try {
+        const res = await window.TaarifaApi.get("/api/v1/categories");
+        allCategories = Array.isArray(res) ? res : (res.items || []);
+      } catch (_) {}
+    }
+    const modeSel = document.getElementById("importCategoriesMode");
+    const box = document.getElementById("importCategoriesChecklistBox");
+    if (modeSel) modeSel.value = "all";
+    if (box) box.classList.add("ta-hidden");
+    renderImportCategoriesChecklist();
+    if (window.TaarifaModal) window.TaarifaModal.open("importCategoriesModal");
+  });
+
+  document.getElementById("importCategoriesForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const submitBtn = e.target.querySelector("button[type=\"submit\"]");
+    if (submitBtn) submitBtn.disabled = true;
+    try {
+      const mode = document.getElementById("importCategoriesMode")?.value || "all";
+      let chosenCats = allCategories;
+      if (mode === "selected") {
+        const checkedIds = new Set(
+          Array.from(document.querySelectorAll("input[name=\"import_cat_ids\"]:checked")).map((cb) => Number(cb.value))
+        );
+        chosenCats = allCategories.filter((c) => checkedIds.has(Number(c.id)));
+      }
+      if (!chosenCats.length) {
+        if (window.TaarifaToast) window.TaarifaToast.error(t("admin.menus_import_empty"));
+        return;
+      }
+
+      const existingRows = Array.from(document.querySelectorAll("tr[data-menu-item]")).map((tr) => {
+        try { return JSON.parse(tr.dataset.menuItem || "{}"); } catch { return {}; }
+      });
+      const existingCatToMenuId = new Map();
+      for (const item of existingRows) {
+        if (item.type === "category" && item.target_id) {
+          existingCatToMenuId.set(Number(item.target_id), Number(item.id));
+        }
+      }
+
+      const sorted = [...chosenCats].sort((a, b) => (Number(a.depth) || 0) - (Number(b.depth) || 0) || (Number(a.ordering) || 0) - (Number(b.ordering) || 0));
+      let createdCount = 0;
+
+      for (const cat of sorted) {
+        const catId = Number(cat.id);
+        if (existingCatToMenuId.has(catId)) continue;
+        const parentMenuId = cat.parent_id ? (existingCatToMenuId.get(Number(cat.parent_id)) || 0) : 0;
+        const created = await window.TaarifaApi.post("/api/v1/menus/items", {
+          menutype: selectedMenuType,
+          type: "category",
+          title: cat.title,
+          alias: cat.alias || cat.slug || "",
+          target_id: catId,
+          link: "",
+          parent_id: parentMenuId,
+          icon: cat.icon || "",
+          ordering: Number(cat.ordering) || 0,
+          browser_nav: 0,
+          published: Number(cat.published ?? 1),
+          language: cat.lang_sef || cat.language || "ru"
+        });
+        if (created && created.id) {
+          existingCatToMenuId.set(catId, Number(created.id));
+          createdCount += 1;
+        }
+      }
+
+      if (window.TaarifaToast) {
+        window.TaarifaToast.success(t("admin.menus_import_done", { count: createdCount }));
+      }
+      window.location.href = "/admin/menus?menutype=" + encodeURIComponent(selectedMenuType);
+    } catch (err) {
+      if (window.TaarifaToast) window.TaarifaToast.error(err.message || t("admin.menus_err_save_item"));
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  });
 })();

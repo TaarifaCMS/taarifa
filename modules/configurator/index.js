@@ -139,18 +139,18 @@ function init(app, context) {
   if (context.registry) {
     context.registry.add('adminTopbarModules', 'configurator', renderTopbarPresetSwitcher);
 
-    context.registry.add('shellData', 'configurator', async ({ res, lang }) => {
+    context.registry.add('shellData', 'configurator', async ({ res, lang, modulesByPos }) => {
       try {
         const { grouped, limits } = await configuratorService.listActiveGrouped(lang);
-        res.locals.positionModules = grouped;
-        res.locals.widgets = grouped;
+        const target = modulesByPos || res.locals.positionModules || {};
+        for (const [pos, list] of Object.entries(grouped || {})) {
+          if (!Array.isArray(target[pos])) target[pos] = [];
+          target[pos].push(...list);
+        }
+        res.locals.positionModules = target;
         res.locals.widgetLimits = limits;
       } catch {
-        const empty = { header_nav: [], left: [], right: [], center_top: [], center_bottom: [] };
-        const defLimits = { most_read: 5, recently_read: 4, most_discussed: 3 };
-        res.locals.positionModules = empty;
-        res.locals.widgets = empty;
-        res.locals.widgetLimits = defLimits;
+        res.locals.widgetLimits = { most_read: 5, recently_read: 4, most_discussed: 3 };
       }
     });
   }

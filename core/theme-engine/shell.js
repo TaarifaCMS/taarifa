@@ -15,11 +15,11 @@ async function composeShellLocals(req, res, context) {
   const activeThemeName = resolveActiveTheme(res.locals.activeTheme || cfg.active_theme);
   const themeConfig = themesService.getThemeConfig(activeThemeName);
 
-  const widgetsByPos = {};
+  const modulesByPos = {};
   const isLogoEnabled = String(cfg.logo_enabled ?? '1') !== '0';
   const logoPosition = cfg.logo_position || 'header_top';
   if (isLogoEnabled && ['left', 'right', 'center_top', 'center_bottom'].includes(logoPosition)) {
-    widgetsByPos[logoPosition] = [{
+    modulesByPos[logoPosition] = [{
       code: 'site_logo',
       title: cfg.sitename || brand.name,
       position: logoPosition,
@@ -44,9 +44,10 @@ async function composeShellLocals(req, res, context) {
   res.locals.mostDiscussed = [];
   res.locals.years = [];
   res.locals.recentlyRead = Array.isArray(req.session?.recentlyRead) ? req.session.recentlyRead.slice(0, Number(cfg.widget_recently_read_limit) || 4) : [];
-  res.locals.widgets = widgetsByPos;
+  res.locals.positionModules = modulesByPos;
   res.locals.banners = { top: [], left: [], right: [], before_article: [], after_article: [], footer: [] };
   res.locals.pollsByPosition = {};
+  res.locals.menusByPosition = {};
   res.locals.adminUser = req.session?.adminUser || null;
   res.locals.user = req.session?.user || null;
   res.locals.isIssueModuleEnabled = false;
@@ -58,7 +59,7 @@ async function composeShellLocals(req, res, context) {
     for (const [name, contributor] of contributors.entries()) {
       try {
         if (typeof contributor === 'function') {
-          await contributor({ req, res, lang, cfg, activeThemeName, themeConfig, widgetsByPos, categories, context });
+          await contributor({ req, res, lang, cfg, activeThemeName, themeConfig, modulesByPos, categories, context });
         }
       } catch (err) {
         console.warn(`[Shell] Contributor "${name}" failed:`, err.message);
@@ -66,8 +67,8 @@ async function composeShellLocals(req, res, context) {
     }
   }
 
-  for (const pos of Object.keys(widgetsByPos)) {
-    widgetsByPos[pos].sort((a, b) => (Number(a.ordering) || 0) - (Number(b.ordering) || 0));
+  for (const pos of Object.keys(modulesByPos)) {
+    modulesByPos[pos].sort((a, b) => (Number(a.ordering) || 0) - (Number(b.ordering) || 0));
   }
 }
 

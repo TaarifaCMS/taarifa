@@ -59,15 +59,38 @@ function init(app, context) {
     listPublishedMenuTree: menusService.listPublishedMenuTree
   });
 
-  context.registry.add('shellData', 'menus', async ({ res, lang, categories }) => {
+  context.registry.add('shellData', 'menus', async ({ res, lang, categories, modulesByPos }) => {
     try {
       const positioned = await menusService.listPositionedMenus(categories, lang);
       res.locals.positionedMenus = positioned;
       const mainMenuObj = positioned.find((m) => m.menutype === 'mainmenu');
       res.locals.mainMenu = mainMenuObj ? mainMenuObj.items : [];
-    } catch {
+
+      const byPos = {};
+      for (const m of positioned) {
+        if (!m.position || m.position === 'none') continue;
+        if (!Array.isArray(byPos[m.position])) byPos[m.position] = [];
+        byPos[m.position].push(m);
+
+        if (modulesByPos) {
+          if (!Array.isArray(modulesByPos[m.position])) modulesByPos[m.position] = [];
+          modulesByPos[m.position].push({
+            code: 'custom_menu',
+            title: m.title,
+            menutype: m.menutype,
+            show_home: m.show_home,
+            items: m.items || [],
+            position: m.position,
+            ordering: Number(m.ordering) || 0
+          });
+        }
+      }
+      res.locals.menusByPosition = byPos;
+    } catch (err) {
+      console.error('[menus shellData]', err);
       res.locals.positionedMenus = [];
       res.locals.mainMenu = [];
+      res.locals.menusByPosition = {};
     }
   });
 }
