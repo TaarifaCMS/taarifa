@@ -1,5 +1,5 @@
 paths:
-  /ai/settings:
+  /ai-translator/settings:
     x-eov-operation-handler: ai-translator.api.controller
     get:
       summary: Get AI provider and translator settings
@@ -26,7 +26,7 @@ paths:
         '200':
           description: Updated settings
 
-  /ai/test:
+  /ai-translator/test:
     x-eov-operation-handler: ai-translator.api.controller
     post:
       summary: Test LLM connection
@@ -44,7 +44,7 @@ paths:
         '200':
           description: OK
 
-  /ai/models:
+  /ai-translator/models:
     x-eov-operation-handler: ai-translator.api.controller
     post:
       summary: Fetch available models from provider
@@ -62,7 +62,7 @@ paths:
         '200':
           description: Models list
 
-  /ai/jobs:
+  /ai-translator/jobs:
     x-eov-operation-handler: ai-translator.api.controller
     get:
       summary: List AI background queue jobs
@@ -96,7 +96,7 @@ paths:
         '200':
           description: Cleared
 
-  /ai/jobs/{id}/cancel:
+  /ai-translator/jobs/{id}/cancel:
     x-eov-operation-handler: ai-translator.api.controller
     post:
       summary: Cancel pending job
@@ -114,7 +114,7 @@ paths:
         '200':
           description: Cancelled
 
-  /ai/jobs/{id}/retry:
+  /ai-translator/jobs/{id}/retry:
     x-eov-operation-handler: ai-translator.api.controller
     post:
       summary: Retry failed job
@@ -132,7 +132,7 @@ paths:
         '200':
           description: Retried
 
-  /ai/untranslated:
+  /ai-translator/untranslated:
     x-eov-operation-handler: ai-translator.api.controller
     get:
       summary: Get untranslated content grouped by type
@@ -144,7 +144,7 @@ paths:
         '200':
           description: Grouped items
 
-  /ai/translate/article/{id}:
+  /ai-translator/articles/{id}:
     x-eov-operation-handler: ai-translator.api.controller
     post:
       summary: Translate article via AI
@@ -178,7 +178,7 @@ paths:
         '200':
           description: Queued or translated
 
-  /ai/translate/article/{id}/publish/{lang}:
+  /ai-translator/articles/{id}/translations/{lang}/publish:
     x-eov-operation-handler: ai-translator.api.controller
     post:
       summary: Publish machine translation
@@ -201,7 +201,7 @@ paths:
         '200':
           description: Published
 
-  /ai/translate/category/{id}:
+  /ai-translator/categories/{id}:
     x-eov-operation-handler: ai-translator.api.controller
     post:
       summary: Translate category via AI
@@ -235,7 +235,7 @@ paths:
         '200':
           description: Queued or translated
 
-  /ai/translate/menu-item/{id}:
+  /ai-translator/menu-items/{id}:
     x-eov-operation-handler: ai-translator.api.controller
     post:
       summary: Translate menu item via AI
@@ -269,7 +269,7 @@ paths:
         '200':
           description: Queued or translated
 
-  /ai/translate/poll/{id}:
+  /ai-translator/polls/{id}:
     x-eov-operation-handler: ai-translator.api.controller
     post:
       summary: Translate poll via AI

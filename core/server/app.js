@@ -19,6 +19,7 @@ const languagesRoutes = require('../languages/languages.routes');
 const categoriesRoutes = require('../categories/categories.routes');
 const mediaRoutes = require('../media/media.routes');
 const themesRoutes = require('../theme-engine/themes.routes');
+const ThemesApiController = require('../theme-engine/themes.api.controller');
 const { loadAndMountModules } = require('../module-loader');
 const { setupSwaggerAndValidator } = require('../spec/docs-loader');
 const siteConfigMiddleware = require('./siteConfig.middleware');
@@ -133,6 +134,7 @@ async function createApp(options = {}) {
   adminRouter.use(settingsRoutes.adminRouter);
   adminRouter.use(languagesRoutes.adminRouter);
   adminRouter.use(usersRoutes.adminRouter);
+  themesRoutes.registerApi(context);
   adminRouter.use(themesRoutes.adminRouter);
 
   publicRouter.use(createShellMiddleware(context));

@@ -8,6 +8,27 @@ export interface MediaControllerInterface {
 
 }
 
+export interface ThemesControllerInterface {
+  activateTheme(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  getThemeFile(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  saveThemeFile(req: Request<any, any, {
+  filePath: string;
+  content: string;
+}>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  cloneTheme(req: Request<any, any, {
+  sourceTheme: string;
+  targetTheme: string;
+}>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  exportThemeZip(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  importThemeZip(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
+
+}
+
 export interface AI SEOControllerInterface {
   getAiSeoAudit(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
 

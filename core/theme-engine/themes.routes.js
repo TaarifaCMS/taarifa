@@ -1,3 +1,4 @@
+const ThemesApiController = require('./themes.api.controller');
 const express = require('express');
 const { requireRole } = require('../auth/auth.middleware');
 const themesService = require('./themes.service');
@@ -28,4 +29,5 @@ const ctrl = wrapController({
 const adminRouter = express.Router();
 adminRouter.get('/themes', requireRole('admin'), ctrl.themesPage);
 
-module.exports = { adminRouter };
+function registerApi(context) { context?.apiControllers?.register('themes.api.controller', ThemesApiController); }
+module.exports = { adminRouter, registerApi };

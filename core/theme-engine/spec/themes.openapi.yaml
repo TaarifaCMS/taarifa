@@ -1,0 +1,128 @@
+paths:
+  /themes/{theme}/activate:
+    x-eov-operation-handler: themes.api.controller
+    post:
+      summary: Activate theme
+      operationId: activateTheme
+      x-eov-operation-handler: themes.api.controller
+      x-roles: [admin]
+      tags: [Themes]
+      parameters:
+        - name: theme
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Activated
+
+  /themes/{theme}/file:
+    x-eov-operation-handler: themes.api.controller
+    get:
+      summary: Read theme file
+      operationId: getThemeFile
+      x-eov-operation-handler: themes.api.controller
+      x-roles: [admin]
+      tags: [Themes]
+      parameters:
+        - name: theme
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: filePath
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: File content
+    put:
+      summary: Save theme file
+      operationId: saveThemeFile
+      x-eov-operation-handler: themes.api.controller
+      x-roles: [admin]
+      tags: [Themes]
+      parameters:
+        - name: theme
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [filePath, content]
+              properties:
+                filePath:
+                  type: string
+                content:
+                  type: string
+      responses:
+        '200':
+          description: Saved
+
+  /themes/clone:
+    x-eov-operation-handler: themes.api.controller
+    post:
+      summary: Clone existing theme
+      operationId: cloneTheme
+      x-eov-operation-handler: themes.api.controller
+      x-roles: [admin]
+      tags: [Themes]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [sourceTheme, targetTheme]
+              properties:
+                sourceTheme:
+                  type: string
+                targetTheme:
+                  type: string
+      responses:
+        '200':
+          description: Cloned
+
+  /themes/{theme}/export:
+    x-eov-operation-handler: themes.api.controller
+    get:
+      summary: Export theme as ZIP
+      operationId: exportThemeZip
+      x-eov-operation-handler: themes.api.controller
+      x-roles: [admin]
+      tags: [Themes]
+      parameters:
+        - name: theme
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ZIP file
+
+  /themes/import:
+    x-eov-operation-handler: themes.api.controller
+    post:
+      summary: Import theme from ZIP
+      operationId: importThemeZip
+      x-eov-operation-handler: themes.api.controller
+      x-roles: [admin]
+      tags: [Themes]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Imported

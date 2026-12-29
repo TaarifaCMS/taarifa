@@ -238,7 +238,7 @@ async function activateTheme(theme) {
   if (!fs.existsSync(themeDir)) {
     throw new NotFoundError({ code: 'theme_not_found' });
   }
-  await settingsService.set('active_theme', theme);
+  await settingsService.updateSettings({ active_theme: theme });
 }
 
 async function cloneTheme(sourceTheme, targetTheme) {
