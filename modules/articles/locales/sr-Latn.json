@@ -1,0 +1,9 @@
+{
+  "admin": {
+    "articles_list": "Članci ({count})",
+    "articles_err_state": "Greška pri promeni statusa članka",
+    "articles_featured_badge": "Na početnoj",
+    "articles_empty": "Još uvek nema članaka"
+  },
+  "public": {}
+}

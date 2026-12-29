@@ -1,0 +1,9 @@
+{
+  "admin": {
+    "articles_list": "Articles ({count})",
+    "articles_err_state": "Error updating article status",
+    "articles_featured_badge": "Featured",
+    "articles_empty": "No articles yet"
+  },
+  "public": {}
+}

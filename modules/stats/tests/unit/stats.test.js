@@ -1,6 +1,11 @@
+const path = require('node:path');
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
+const { registerModuleLocalesDir, loadLocales } = require('../../../../core/i18n/loader');
 const { formatExportReport } = require('../../stats.export.service');
+
+registerModuleLocalesDir(path.resolve(__dirname, '../../locales'));
+loadLocales(true);
 
 describe('Stats Module Unit Tests', () => {
   it('exports analytics overview to CSV with UTF-8 BOM', () => {
@@ -28,5 +33,6 @@ describe('Stats Module Unit Tests', () => {
     assert.match(report.contentType, /text\/csv/);
     assert.ok(report.body.startsWith('\uFEFF'));
     assert.match(report.body, /120/);
+    assert.ok(!report.body.includes('admin.stats_'));
   });
 });

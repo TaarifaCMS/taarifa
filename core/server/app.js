@@ -125,10 +125,6 @@ async function createApp(options = {}) {
   adminRouter.use(usersRoutes.adminRouter);
   adminRouter.use(themesRoutes.adminRouter);
 
-  adminRouter.get('/', (req, res) => {
-    res.redirect('/admin/categories');
-  });
-
   publicRouter.use(createShellMiddleware(context));
   publicRouter.use(authRoutes.publicRouter);
 
@@ -138,6 +134,10 @@ async function createApp(options = {}) {
     publicRouter,
     context,
     modulesDir: options.modulesDir
+  });
+
+  adminRouter.get('/', (req, res) => {
+    res.redirect('/admin/categories');
   });
 
   publicRouter.get('/', (req, res) => {

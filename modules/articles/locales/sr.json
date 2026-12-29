@@ -1,0 +1,9 @@
+{
+  "admin": {
+    "articles_list": "Чланци ({count})",
+    "articles_err_state": "Грешка при промени статуса чланка",
+    "articles_featured_badge": "На почетној",
+    "articles_empty": "Још увек нема чланака"
+  },
+  "public": {}
+}

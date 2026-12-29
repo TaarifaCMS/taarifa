@@ -1,0 +1,33 @@
+<div class="page-head">
+  <h1><%= t('admin.info_heading') %></h1>
+</div>
+
+<div class="card">
+  <h3><%= t('admin.info_sub') %></h3>
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th><%= t('admin.info_col_section') %></th>
+          <th><%= t('admin.info_col_url') %></th>
+          <th><%= t('admin.info_col_updated') %></th>
+          <th><%= t('common.actions') %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% pages.forEach(p => { %>
+          <tr>
+            <td><strong><%= p.title %></strong></td>
+            <td><a href="/info/<%= p.alias %>" target="_blank"><code>/info/<%= p.alias %></code></a></td>
+            <td class="ta-nowrap"><%= formatDate(p.created) %></td>
+            <td>
+              <a href="/admin/articles/<%= p.id %>/edit" class="ta-btn ta-btn-primary ta-btn-sm">
+                <%= t('admin.info_edit_btn') %>
+              </a>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>

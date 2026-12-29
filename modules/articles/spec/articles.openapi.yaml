@@ -1,0 +1,299 @@
+paths:
+  /articles:
+    x-eov-operation-handler: articles.api.controller
+    get:
+      summary: List articles with category filter and search
+      operationId: listArticles
+      x-eov-operation-handler: articles.api.controller
+      x-public: true
+      tags: [Articles]
+      parameters:
+        - name: catid
+          in: query
+          schema:
+            type: integer
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 15
+      responses:
+        '200':
+          description: Articles list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArticleListResponse'
+    post:
+      summary: Create new article
+      operationId: createArticle
+      x-eov-operation-handler: articles.api.controller
+      x-roles: [admin, moderator, author]
+      tags: [Articles]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateArticleRequest'
+      responses:
+        '201':
+          description: Article created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArticleDto'
+
+  /articles/{id}:
+    x-eov-operation-handler: articles.api.controller
+    get:
+      summary: Get article by ID
+      operationId: getArticleById
+      x-eov-operation-handler: articles.api.controller
+      x-public: true
+      tags: [Articles]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Article data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArticleDto'
+        '404':
+          description: Article not found
+    put:
+      summary: Update existing article
+      operationId: updateArticle
+      x-eov-operation-handler: articles.api.controller
+      x-roles: [admin, moderator, author]
+      tags: [Articles]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateArticleRequest'
+      responses:
+        '200':
+          description: Article updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArticleDto'
+    delete:
+      summary: Delete article
+      operationId: deleteArticle
+      x-eov-operation-handler: articles.api.controller
+      x-roles: [admin, moderator]
+      tags: [Articles]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Article deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  deleted:
+                    type: boolean
+
+  /articles/{id}/state:
+    x-eov-operation-handler: articles.api.controller
+    patch:
+      summary: Update article publish state
+      operationId: setArticleState
+      x-eov-operation-handler: articles.api.controller
+      x-roles: [admin, moderator, author]
+      tags: [Articles]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [state]
+              properties:
+                state:
+                  type: integer
+                  enum: [0, 1]
+      responses:
+        '200':
+          description: State updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArticleDto'
+
+  /articles/{id}/translations/{lang}:
+    x-eov-operation-handler: articles.api.controller
+    delete:
+      summary: Delete article translation
+      operationId: deleteArticleTranslation
+      x-eov-operation-handler: articles.api.controller
+      x-roles: [admin, moderator, author]
+      tags: [Articles]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: lang
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Translation deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  deleted:
+                    type: boolean
+
+components:
+  schemas:
+    ArticleDto:
+      type: object
+      required: [id, title, alias, introtext, state, catid, created, hits]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        alias:
+          type: string
+        introtext:
+          type: string
+        fulltext:
+          type: string
+        state:
+          type: integer
+        catid:
+          type: integer
+        rubric:
+          type: string
+        created:
+          type: string
+          format: date-time
+        created_by_alias:
+          type: string
+        hits:
+          type: integer
+        images:
+          type: string
+        language:
+          type: string
+        featured:
+          type: integer
+          enum: [0, 1]
+        issue_id:
+          type: integer
+          nullable: true
+        allow_comments:
+          type: integer
+          enum: [0, 1]
+        meta_title:
+          type: string
+          maxLength: 255
+        meta_description:
+          type: string
+          maxLength: 500
+        meta_keywords:
+          type: string
+          maxLength: 500
+
+    CreateArticleRequest:
+      type: object
+      required: [title, introtext, catid]
+      properties:
+        title:
+          type: string
+        alias:
+          type: string
+        introtext:
+          type: string
+        fulltext:
+          type: string
+        catid:
+          type: integer
+        state:
+          type: integer
+          default: 0
+        created_by_alias:
+          type: string
+        images:
+          type: string
+        language:
+          type: string
+          maxLength: 16
+        featured:
+          type: integer
+          enum: [0, 1]
+          default: 0
+        issue_id:
+          type: integer
+          nullable: true
+        allow_comments:
+          type: integer
+          enum: [0, 1]
+        meta_title:
+          type: string
+          maxLength: 255
+        meta_description:
+          type: string
+          maxLength: 500
+        meta_keywords:
+          type: string
+          maxLength: 500
+
+    ArticleListResponse:
+      type: object
+      required: [items, total, page, limit]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ArticleDto'
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer

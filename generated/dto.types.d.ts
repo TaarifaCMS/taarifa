@@ -12,6 +12,53 @@ export interface MediaFileDto {
   updatedAt: string;
 }
 
+export interface ArticleDto {
+  id: number;
+  title: string;
+  alias: string;
+  introtext: string;
+  fulltext?: string;
+  state: number;
+  catid: number;
+  rubric?: string;
+  created: string;
+  created_by_alias?: string;
+  hits: number;
+  images?: string;
+  language?: string;
+  featured?: '0' | '1';
+  issue_id?: number;
+  allow_comments?: '0' | '1';
+  meta_title?: string;
+  meta_description?: string;
+  meta_keywords?: string;
+}
+
+export interface CreateArticleRequest {
+  title: string;
+  alias?: string;
+  introtext: string;
+  fulltext?: string;
+  catid: number;
+  state?: number;
+  created_by_alias?: string;
+  images?: string;
+  language?: string;
+  featured?: '0' | '1';
+  issue_id?: number;
+  allow_comments?: '0' | '1';
+  meta_title?: string;
+  meta_description?: string;
+  meta_keywords?: string;
+}
+
+export interface ArticleListResponse {
+  items: ArticleDto[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
 export interface BannerDto {
   id: number;
   name: string;

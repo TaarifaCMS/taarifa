@@ -8,6 +8,33 @@ export interface MediaControllerInterface {
 
 }
 
+export interface ArticlesControllerInterface {
+  listArticles(req: Request<any, ArticleListResponse, any>, res: Response<ArticleListResponse>, next: NextFunction): Promise<any>;
+
+  createArticle(req: Request<any, ArticleDto, CreateArticleRequest>, res: Response<ArticleDto>, next: NextFunction): Promise<any>;
+
+  getArticleById(req: Request<any, ArticleDto, any>, res: Response<ArticleDto>, next: NextFunction): Promise<any>;
+
+  updateArticle(req: Request<any, ArticleDto, CreateArticleRequest>, res: Response<ArticleDto>, next: NextFunction): Promise<any>;
+
+  deleteArticle(req: Request<any, {
+  deleted?: boolean;
+}, any>, res: Response<{
+  deleted?: boolean;
+}>, next: NextFunction): Promise<any>;
+
+  setArticleState(req: Request<any, ArticleDto, {
+  state: '0' | '1';
+}>, res: Response<ArticleDto>, next: NextFunction): Promise<any>;
+
+  deleteArticleTranslation(req: Request<any, {
+  deleted?: boolean;
+}, any>, res: Response<{
+  deleted?: boolean;
+}>, next: NextFunction): Promise<any>;
+
+}
+
 export interface BannersControllerInterface {
   listBanners(req: Request<any, BannerDto[], any>, res: Response<BannerDto[]>, next: NextFunction): Promise<any>;
 

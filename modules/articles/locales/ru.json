@@ -1,0 +1,9 @@
+{
+  "admin": {
+    "articles_list": "Материалы газеты ({count})",
+    "articles_err_state": "Ошибка изменения статуса материала",
+    "articles_featured_badge": "На главной",
+    "articles_empty": "Материалов пока нет"
+  },
+  "public": {}
+}

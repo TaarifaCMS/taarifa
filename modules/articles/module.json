@@ -1,0 +1,37 @@
+{
+  "name": "articles",
+  "version": "0.1.0",
+  "enabled": true,
+  "order": 10,
+  "routePrefixes": ["/article", "/category", "/archive", "/search", "/info"],
+  "requires": [],
+  "adminMenu": [
+    {
+      "section": "content",
+      "tab": "dashboard",
+      "href": "/admin",
+      "labelKey": "admin.dashboard",
+      "icon": "📰",
+      "roles": ["admin", "moderator", "author"],
+      "order": 10
+    },
+    {
+      "section": "content",
+      "tab": "editor",
+      "href": "/admin/articles/new",
+      "labelKey": "admin.art_new",
+      "icon": "✍️",
+      "roles": ["admin", "moderator", "author"],
+      "order": 20
+    },
+    {
+      "section": "content",
+      "tab": "info-pages",
+      "href": "/admin/info-pages",
+      "labelKey": "admin.info_pages",
+      "icon": "📄",
+      "roles": ["admin", "moderator"],
+      "order": 50
+    }
+  ]
+}

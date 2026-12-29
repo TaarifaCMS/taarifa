@@ -1,0 +1,35 @@
+const articlesService = require('./articles.service');
+const { wrapController } = require('../../core/server/asyncHandler');
+
+const ArticlesApiController = wrapController({
+  async listArticles(req, res) {
+    res.json(await articlesService.listArticles(req.query));
+  },
+
+  async createArticle(req, res) {
+    const created = await articlesService.createArticle(req.body, req.app?.locals?.context);
+    res.status(201).json(created);
+  },
+
+  async getArticleById(req, res) {
+    res.json(await articlesService.getArticleById(req.params.id));
+  },
+
+  async updateArticle(req, res) {
+    res.json(await articlesService.updateArticle(req.params.id, req.body, req.app?.locals?.context));
+  },
+
+  async setArticleState(req, res) {
+    res.json(await articlesService.setArticleState(req.params.id, req.body.state, req.app?.locals?.context));
+  },
+
+  async deleteArticle(req, res) {
+    res.json(await articlesService.deleteArticle(req.params.id, req.app?.locals?.context));
+  },
+
+  async deleteArticleTranslation(req, res) {
+    res.json(await articlesService.deleteArticleTranslation(req.params.id, req.params.lang));
+  }
+});
+
+module.exports = ArticlesApiController;
