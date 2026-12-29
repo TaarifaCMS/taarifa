@@ -4,6 +4,7 @@ const path = require('path');
 const ROOT_DIR = path.resolve(__dirname, '../..');
 const CORE_LOCALES_DIR = path.join(ROOT_DIR, 'core', 'locales');
 const MODULES_DIR = path.join(ROOT_DIR, 'modules');
+const KNOWN_ROOT_NAMESPACES = new Set(['meta', 'common', 'public', 'admin', 'editor', 'taarifa_editor', 'errors', 'settings']);
 
 let cache = null;
 let extraLocaleDirs = [];
@@ -32,15 +33,11 @@ function deepMerge(target, source, options = {}) {
       if (seenKeys && seenKeys.has(fullKey)) {
         const existing = seenKeys.get(fullKey);
         const msg = `[i18n] Duplicate key "${fullKey}" in ${sourceName} (already defined in ${existing.sourceName})`;
-        if (strict) {
-          throw new Error(msg);
-        }
-        if (process.env.NODE_ENV !== 'production') {
+        if (strict) throw new Error(msg);
+        if (process.env.NODE_ENV !== 'production' && process.env.NODE_ENV !== 'test') {
           console.warn(msg);
         }
-        if (existing.isCore && !isCore) {
-          continue; // Ядро главнее модуля
-        }
+        if (existing.isCore && !isCore) continue;
       }
       if (seenKeys) {
         seenKeys.set(fullKey, { sourceName, isCore });
@@ -51,9 +48,43 @@ function deepMerge(target, source, options = {}) {
   return target;
 }
 
-function loadJsonIfExists(filePath) {
-  if (!fs.existsSync(filePath)) return null;
-  return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+function collectJsonFiles(dir, out = []) {
+  const entries = fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
+  for (const entry of entries) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      collectJsonFiles(full, out);
+    } else if (entry.isFile() && entry.name.endsWith('.json')) {
+      out.push(full);
+    }
+  }
+  return out;
+}
+
+function loadEntryIntoDict(targetDict, entryPath, options) {
+  const stat = fs.statSync(entryPath);
+  if (stat.isFile() && entryPath.endsWith('.json')) {
+    const data = JSON.parse(fs.readFileSync(entryPath, 'utf8'));
+    deepMerge(targetDict, data, { ...options, sourceName: path.relative(ROOT_DIR, entryPath).replace(/\\/g, '/') });
+    return;
+  }
+  if (stat.isDirectory()) {
+    const files = collectJsonFiles(entryPath);
+    for (const fullPath of files) {
+      const ns = path.basename(fullPath, '.json');
+      const data = JSON.parse(fs.readFileSync(fullPath, 'utf8'));
+      const topKeys = Object.keys(data || {});
+      const sourceName = path.relative(ROOT_DIR, fullPath).replace(/\\/g, '/');
+
+      if (ns === 'meta') {
+        deepMerge(targetDict, { meta: data }, { ...options, sourceName });
+      } else if (topKeys.length > 0 && topKeys.every((k) => KNOWN_ROOT_NAMESPACES.has(k))) {
+        deepMerge(targetDict, data, { ...options, sourceName });
+      } else {
+        deepMerge(targetDict, { [ns]: data }, { ...options, sourceName });
+      }
+    }
+  }
 }
 
 function loadLocales(forceReload = false, options = {}) {
@@ -64,25 +95,23 @@ function loadLocales(forceReload = false, options = {}) {
   const seenByLang = new Map();
 
   if (fs.existsSync(CORE_LOCALES_DIR)) {
-    const coreFiles = fs.readdirSync(CORE_LOCALES_DIR).filter((f) => f.endsWith('.json')).sort();
-    for (const file of coreFiles) {
-      const code = path.basename(file, '.json');
-      const fullPath = path.join(CORE_LOCALES_DIR, file);
-      const data = loadJsonIfExists(fullPath);
-      if (!data) continue;
+    for (const entry of fs.readdirSync(CORE_LOCALES_DIR).sort()) {
+      const fullPath = path.join(CORE_LOCALES_DIR, entry);
+      const stat = fs.statSync(fullPath);
+      if (stat.isFile() && !entry.endsWith('.json')) continue;
 
+      const code = stat.isFile() ? path.basename(entry, '.json') : entry;
       dictionaries[code] = {};
       const seenKeys = new Map();
       seenByLang.set(code, seenKeys);
 
-      deepMerge(dictionaries[code], data, {
+      loadEntryIntoDict(dictionaries[code], fullPath, {
         seenKeys,
-        sourceName: `core/locales/${file}`,
         isCore: true,
         strict: Boolean(options.strict)
       });
 
-      const meta = data.meta || {};
+      const meta = dictionaries[code].meta || {};
       availableLocales.push({
         code: meta.code || code,
         joomlaCode: meta.joomlaCode || 'en-GB',
@@ -95,19 +124,16 @@ function loadLocales(forceReload = false, options = {}) {
 
   for (const modLocaleDir of extraLocaleDirs) {
     if (!fs.existsSync(modLocaleDir)) continue;
-    const modFiles = fs.readdirSync(modLocaleDir).filter((f) => f.endsWith('.json')).sort();
-    for (const file of modFiles) {
-      const code = path.basename(file, '.json');
-      if (!dictionaries[code]) continue; // Модуль добавляет переводы только к языкам ядра
+    for (const entry of fs.readdirSync(modLocaleDir).sort()) {
+      const fullPath = path.join(modLocaleDir, entry);
+      const stat = fs.statSync(fullPath);
+      if (stat.isFile() && !entry.endsWith('.json')) continue;
 
-      const fullPath = path.join(modLocaleDir, file);
-      const data = loadJsonIfExists(fullPath);
-      if (!data) continue;
+      const code = stat.isFile() ? path.basename(entry, '.json') : entry;
+      if (!dictionaries[code]) continue;
 
-      const relSource = path.relative(ROOT_DIR, fullPath).replace(/\\/g, '/');
-      deepMerge(dictionaries[code], data, {
+      loadEntryIntoDict(dictionaries[code], fullPath, {
         seenKeys: seenByLang.get(code),
-        sourceName: relSource,
         isCore: false,
         strict: Boolean(options.strict)
       });

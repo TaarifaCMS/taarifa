@@ -1,0 +1,37 @@
+<div class="card">
+  <div class="card-header-row">
+    <h3><%= t('admin.stats_chart_timeline') %></h3>
+    <div class="table-actions ta-muted">
+      <span><i class="ta-legend-dot ta-legend-primary"></i> <%= t('admin.stats_legend_views') %></span>
+      <span><i class="ta-legend-dot ta-legend-accent"></i> <%= t('admin.stats_legend_unique') %></span>
+      <span><i class="ta-legend-dot ta-legend-warning"></i> <%= t('admin.stats_legend_guests') %></span>
+    </div>
+  </div>
+  <div id="timelineSvgBox" class="table-scroll"></div>
+</div>
+
+<div class="charts-donut-grid">
+  <div class="card ta-m-0">
+    <h3><%= t('admin.stats_chart_reg') %></h3>
+    <div id="regDonut" class="ta-donut-slot"></div>
+    <div id="regLegend"></div>
+  </div>
+
+  <div class="card ta-m-0">
+    <h3><%= t('admin.stats_chart_devices') %></h3>
+    <div id="deviceDonut" class="ta-donut-slot"></div>
+    <div id="deviceLegend"></div>
+  </div>
+
+  <div class="card ta-m-0">
+    <h3><%= t('admin.stats_chart_os') %></h3>
+    <div id="osDonut" class="ta-donut-slot"></div>
+    <div id="osLegend"></div>
+  </div>
+
+  <div class="card ta-m-0">
+    <h3><%= t('admin.stats_chart_browsers') %></h3>
+    <div id="browserDonut" class="ta-donut-slot"></div>
+    <div id="browserLegend"></div>
+  </div>
+</div>

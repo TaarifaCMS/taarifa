@@ -1,0 +1,128 @@
+<%
+  const periodLabels = {
+    daily: t('admin.issues_period_daily'),
+    weekly: t('admin.issues_period_weekly'),
+    monthly: t('admin.issues_period_monthly'),
+    yearly: t('admin.issues_period_yearly'),
+    special: t('admin.issues_period_special')
+  };
+%>
+
+<div class="page-head">
+  <h1><%= t('admin.issues_page_title') %></h1>
+  <div class="page-head-actions ta-pill-panel">
+    <span class="ta-muted"><%= t('admin.issues_module_status') %></span>
+    <strong><%= moduleEnabled ? t('common.enabled') : t('common.disabled') %></strong>
+    <button type="button" class="ta-btn <%= moduleEnabled ? 'ta-btn-secondary' : 'ta-btn-primary' %> ta-btn-sm"
+            data-toggle-issue-module="<%= !moduleEnabled %>">
+      <%= moduleEnabled ? t('admin.issues_module_disable') : t('admin.issues_module_enable') %>
+    </button>
+    <a href="/admin/configurator" class="ta-btn ta-btn-secondary ta-btn-sm">⚙ <%= t('admin.issues_widget_settings') %></a>
+  </div>
+</div>
+
+<div class="card">
+  <h3><%= t('admin.issues_create_title') %></h3>
+  <form id="createIssueForm" class="form-grid">
+    <label><%= t('admin.issues_field_number') %>
+      <input type="text" name="number" placeholder="<%= t('admin.issues_number_ph') %>" required>
+    </label>
+    <label><%= t('admin.issues_field_period') %>
+      <select name="period_type" required>
+        <option value="daily"><%= t('admin.issues_period_daily') %></option>
+        <option value="weekly" selected><%= t('admin.issues_period_weekly') %></option>
+        <option value="monthly"><%= t('admin.issues_period_monthly') %></option>
+        <option value="yearly"><%= t('admin.issues_period_yearly') %></option>
+        <option value="special"><%= t('admin.issues_period_special') %></option>
+      </select>
+    </label>
+    <label><%= t('admin.issues_field_date') %>
+      <input type="date" name="published_date" value="<%= new Date().toISOString().slice(0, 10) %>" required>
+    </label>
+    <label><%= t('admin.issues_field_subtitle') %>
+      <input type="text" name="title" placeholder="<%= t('admin.issues_subtitle_ph') %>">
+    </label>
+    <label class="ta-checkbox-label full-col">
+      <input type="checkbox" name="is_current" value="1" checked>
+      <span><%= t('admin.issues_make_current') %></span>
+    </label>
+    <div class="full-col">
+      <button type="submit" class="ta-btn ta-btn-primary"><%= t('admin.issues_create_btn') %></button>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <h3><%= t('admin.issues_list_title', { count: issues.length }) %></h3>
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th><%= t('admin.issues_col_number') %></th>
+          <th><%= t('admin.issues_col_type') %></th>
+          <th><%= t('common.description') %></th>
+          <th><%= t('admin.issues_col_date') %></th>
+          <th><%= t('admin.issues_col_articles') %></th>
+          <th><%= t('common.status') %></th>
+          <th><%= t('common.actions') %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% issues.forEach(iss => {
+          const isoDate = new Date(iss.published_date).toISOString().slice(0, 10);
+          const isPublished = Number(iss.state) === 1;
+          const pType = iss.period_type || 'weekly';
+        %>
+          <tr data-issue="<%= JSON.stringify({ id: iss.id, number: iss.number, title: iss.title || '', published_date: isoDate, period_type: pType }) %>">
+            <td><strong><%= t('admin.issues_num_prefix', { number: iss.number }) %></strong></td>
+            <td><span class="ta-badge ta-badge-neutral"><%= periodLabels[pType] || pType %></span></td>
+            <td><%= iss.title || '—' %></td>
+            <td class="ta-nowrap"><%= formatDate(iss.published_date) %></td>
+            <td><%= iss.articles_count %></td>
+            <td>
+              <% if (!isPublished) { %>
+                <span class="ta-badge ta-badge-warning"><%= t('admin.issues_status_unpublished') %></span>
+              <% } else if (iss.is_current) { %>
+                <span class="ta-badge ta-badge-success"><%= t('admin.issues_status_current') %></span>
+              <% } else { %>
+                <span class="ta-badge ta-badge-info"><%= t('admin.issues_status_archive') %></span>
+              <% } %>
+            </td>
+            <td>
+              <div class="table-actions">
+                <% if (isPublished) { %>
+                  <button type="button" class="ta-btn ta-btn-warning ta-btn-sm" data-issue-state="<%= iss.id %>" data-next-state="0">
+                    <%= t('common.unpublish') %>
+                  </button>
+                  <% if (!iss.is_current) { %>
+                    <button type="button" class="ta-btn ta-btn-primary ta-btn-sm" data-issue-current="<%= iss.id %>">
+                      <%= t('admin.issues_set_current') %>
+                    </button>
+                  <% } %>
+                <% } else { %>
+                  <button type="button" class="ta-btn ta-btn-accent ta-btn-sm" data-issue-state="<%= iss.id %>" data-next-state="1">
+                    <%= t('common.publish') %>
+                  </button>
+                <% } %>
+
+                <button type="button" class="ta-btn ta-btn-secondary ta-btn-sm" data-edit-issue>
+                  <%= t('common.edit') %>
+                </button>
+                <button type="button" class="ta-btn ta-btn-danger ta-btn-sm" data-delete-issue="<%= iss.id %>">
+                  <%= t('common.delete') %>
+                </button>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+        <% if (issues.length === 0) { %>
+          <tr><td colspan="7" class="ta-muted ta-empty-state"><%= t('admin.issues_empty') %></td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('./_edit-modal') %>
+
+<script src="/admin/js/modules/issues.js"></script>

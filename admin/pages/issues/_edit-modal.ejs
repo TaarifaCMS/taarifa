@@ -1,0 +1,33 @@
+<%- include('../../partials/ui/modal-open', {
+  id: 'editIssueModal',
+  title: t('admin.issues_edit_title'),
+  size: 'sm',
+  formId: 'editIssueForm'
+}) %>
+  <input type="hidden" id="editIssueId">
+
+  <label class="ta-field"><%= t('admin.issues_field_number') %>
+    <input type="text" id="editIssueNumber" class="ta-input" required>
+  </label>
+
+  <label class="ta-field"><%= t('admin.issues_field_period') %>
+    <select id="editIssuePeriodType" class="ta-select" required>
+      <option value="daily"><%= t('admin.issues_period_daily') %></option>
+      <option value="weekly"><%= t('admin.issues_period_weekly') %></option>
+      <option value="monthly"><%= t('admin.issues_period_monthly') %></option>
+      <option value="yearly"><%= t('admin.issues_period_yearly') %></option>
+      <option value="special"><%= t('admin.issues_period_special') %></option>
+    </select>
+  </label>
+
+  <label class="ta-field"><%= t('admin.issues_field_subtitle') %>
+    <input type="text" id="editIssueTitle" class="ta-input">
+  </label>
+
+  <label class="ta-field"><%= t('admin.issues_field_date') %>
+    <input type="date" id="editIssueDate" class="ta-input" required>
+  </label>
+<%- include('../../partials/ui/modal-close', {
+  id: 'editIssueModal',
+  submitLabel: t('common.save')
+}) %>

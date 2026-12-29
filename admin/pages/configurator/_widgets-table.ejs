@@ -1,0 +1,108 @@
+<%
+  const validWidgetCodes = ['custom_menu', 'categories_tree', 'most_read', 'most_discussed', 'recently_read', 'info', 'search', 'archive'];
+  const countableCodes = ['most_read', 'most_discussed', 'recently_read', 'custom_menu', 'categories_tree'];
+  const widgetDictTitleKeys = {
+    categories_tree: 'public.widget_categories',
+    most_read: 'public.widget_most_read',
+    most_discussed: 'public.widget_most_discussed',
+    recently_read: 'public.widget_recently_read',
+    info: 'public.widget_info',
+    search: 'public.widget_search',
+    archive: 'public.widget_archive'
+  };
+
+  const mergedPositions = [];
+  const seenPos = new Set();
+
+  if (typeof layoutSlots !== 'undefined' && Array.isArray(layoutSlots)) {
+    layoutSlots.forEach(s => {
+      if (s && s.value && !seenPos.has(s.value)) {
+        seenPos.add(s.value);
+        mergedPositions.push({ value: s.value, label: s.label || s.value });
+      }
+    });
+  }
+
+  const internalContentSlots = [
+    { value: 'center_top', label: t('admin.wm_slot_center_top') },
+    { value: 'center_bottom', label: t('admin.wm_slot_center_bottom') }
+  ];
+  internalContentSlots.forEach(s => {
+    if (!seenPos.has(s.value)) {
+      seenPos.add(s.value);
+      mergedPositions.push(s);
+    }
+  });
+%>
+<tr class="wm-group-header wm-group-row" data-group="widget">
+  <td colspan="8">
+    <%= t('admin.wm_group_widgets', { count: widgetList.length }) %>
+  </td>
+</tr>
+
+<% widgetList.forEach(w => {
+  const isEnabled = Number(w.state) === 1;
+  const isCodeOk = validWidgetCodes.includes(w.code);
+  const isPosOk = seenPos.has(w.position);
+  const hasError = !isCodeOk || !isPosOk;
+  const errReason = !isCodeOk
+    ? t('admin.wm_err_unknown_code', { code: w.code })
+    : (!isPosOk ? t('admin.wm_err_unknown_pos', { pos: w.position }) : '');
+
+  const rowPositions = (!isPosOk && w.position)
+    ? [{ value: w.position, label: t('admin.wm_pos_outside_grid', { pos: w.position }) }, ...mergedPositions]
+    : mergedPositions;
+  const dictTitleKey = widgetDictTitleKeys[w.code] || '';
+%>
+  <tr id="widget-row-<%= w.id %>" class="wm-row" data-kind="widget" data-widget-id="<%= w.id %>">
+    <td class="ta-text-center">
+      <% if (hasError) { %>
+        <span class="status-led led-err" title="<%= errReason %>">✕</span>
+      <% } else if (isEnabled) { %>
+        <span class="status-led led-ok" title="<%= t('admin.wm_led_widget_ok') %>">✓</span>
+      <% } else { %>
+        <span class="status-led led-stop" title="<%= t('admin.wm_led_widget_stop') %>">STOP</span>
+      <% } %>
+    </td>
+    <td>
+      <% if (dictTitleKey) { %>
+        <strong><%= t(dictTitleKey) %></strong>
+        <input type="hidden" class="w-title" value="<%= w.title || t(dictTitleKey) %>">
+      <% } else { %>
+        <input type="text" class="table-inline-input w-title" value="<%= w.title %>">
+      <% } %>
+      <div class="ta-muted ta-mt-3"><code><%= w.code %></code></div>
+    </td>
+    <td><span class="ta-badge ta-badge-info"><%= t('admin.wm_badge_widget') %></span></td>
+    <td>
+      <select class="table-inline-select w-pos">
+        <% rowPositions.forEach(p => { %>
+          <option value="<%= p.value %>" <%= w.position === p.value ? 'selected' : '' %>><%= p.label %></option>
+        <% }) %>
+      </select>
+    </td>
+    <td>
+      <input type="number" class="table-inline-input w-order ta-w-72" value="<%= w.ordering %>">
+    </td>
+    <td>
+      <% if (countableCodes.includes(w.code)) { %>
+        <input type="number" class="table-inline-input w-limit ta-w-72" value="<%= w.items_limit %>"
+               min="<%= ['custom_menu', 'categories_tree'].includes(w.code) ? 0 : 1 %>" max="50">
+      <% } else { %>
+        <input type="hidden" class="w-limit" value="0">
+        <span class="ta-muted">—</span>
+      <% } %>
+    </td>
+    <td>
+      <select class="table-inline-select w-state">
+        <option value="1" <%= isEnabled ? 'selected' : '' %>><%= t('common.enabled') %></option>
+        <option value="0" <%= !isEnabled ? 'selected' : '' %>><%= t('common.disabled') %></option>
+      </select>
+    </td>
+    <td>
+      <button type="button" class="ta-btn ta-btn-primary ta-btn-sm" data-save-widget="<%= w.id %>">
+        <%= t('common.save') %>
+      </button>
+    </td>
+  </tr>
+<% }) %>

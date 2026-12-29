@@ -1,0 +1,134 @@
+<div class="stats-tables-grid">
+  <div class="card ta-card-fluid">
+    <h3><%= t('admin.stats_tbl_top_pages') %></h3>
+    <div class="table-scroll">
+      <table class="data-table ta-table-compact">
+        <thead>
+          <tr>
+            <th><%= t('admin.stats_col_page_title') %></th>
+            <th>URL</th>
+            <th class="ta-text-center"><%= t('admin.stats_col_views_short') %></th>
+            <th class="ta-text-center"><%= t('admin.stats_col_unique_short') %></th>
+            <th class="ta-nowrap"><%= t('admin.stats_col_avg_time') %></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% stats.topPages.forEach(p => { %>
+            <tr>
+              <td class="ta-cell-truncate-title">
+                <%= p.title || p.path %>
+              </td>
+              <td class="ta-cell-truncate-path">
+                <a href="<%= p.path %>" target="_blank"><code><%= p.path %></code></a>
+              </td>
+              <td class="ta-text-center"><%= p.views %></td>
+              <td class="ta-text-center"><%= p.unique_visitors %></td>
+              <td class="ta-nowrap"><strong><%= fmtDuration(p.avg_sec) %></strong></td>
+            </tr>
+          <% }) %>
+          <% if (stats.topPages.length === 0) { %>
+            <tr><td colspan="5" class="ta-muted"><%= t('admin.stats_no_period_data') %></td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="ta-flex-col-stack">
+    <div class="card ta-card-fluid">
+      <h3><%= t('admin.stats_tbl_banners') %></h3>
+      <div class="table-scroll">
+        <table class="data-table ta-table-compact">
+          <thead>
+            <tr>
+              <th><%= t('admin.stats_col_banner') %></th>
+              <th><%= t('admin.ban_col_pos') %></th>
+              <th class="ta-text-right"><%= t('admin.stats_col_clicks') %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% stats.bannerClicks.forEach(b => { %>
+              <tr>
+                <td><%= b.name %></td>
+                <td><code><%= b.position %></code></td>
+                <td class="ta-text-right"><strong><%= b.clicks %></strong></td>
+              </tr>
+            <% }) %>
+            <% if (stats.bannerClicks.length === 0) { %>
+              <tr><td colspan="3" class="ta-muted"><%= t('admin.stats_no_banners') %></td></tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card ta-card-fluid">
+      <h3><%= t('admin.stats_tbl_shares') %></h3>
+      <div class="table-scroll">
+        <table class="data-table ta-table-compact">
+          <thead>
+            <tr>
+              <th><%= t('admin.stats_col_network') %></th>
+              <th class="ta-text-right"><%= t('admin.wm_col_limit') %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% stats.shareNetworks.forEach(s => { %>
+              <tr>
+                <td><code><%= s.network %></code></td>
+                <td class="ta-text-right"><strong><%= s.cnt %></strong></td>
+              </tr>
+            <% }) %>
+            <% if (stats.shareNetworks.length === 0) { %>
+              <tr><td colspan="2" class="ta-muted"><%= t('admin.stats_no_shares') %></td></tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div class="card ta-mt-16">
+  <div class="card-header-row">
+    <h3>🤖 <%= t("admin.ai_usage_heading") %></h3>
+    <% const aiU = stats.aiUsage || { requests: 0, prompt_tokens: 0, completion_tokens: 0, total_tokens: 0, by_model: [] }; %>
+    <div style="display:flex; gap:14px; flex-wrap:wrap; font-size:13px;">
+      <span><%= t("admin.ai_usage_col_requests") %>: <strong><%= Number(aiU.requests || 0).toLocaleString() %></strong></span>
+      <span><%= t("admin.ai_usage_col_prompt") %>: <strong><%= Number(aiU.prompt_tokens || 0).toLocaleString() %></strong></span>
+      <span><%= t("admin.ai_usage_col_completion") %>: <strong><%= Number(aiU.completion_tokens || 0).toLocaleString() %></strong></span>
+      <span><%= t("admin.ai_usage_col_total") %>: <strong><%= Number(aiU.total_tokens || 0).toLocaleString() %></strong></span>
+    </div>
+  </div>
+  <div class="table-scroll">
+    <table class="data-table ta-table-compact">
+      <thead>
+        <tr>
+          <th><%= t("admin.ai_usage_col_provider") %></th>
+          <th><%= t("admin.ai_usage_col_model") %></th>
+          <th class="ta-text-right"><%= t("admin.ai_usage_col_requests") %></th>
+          <th class="ta-text-right"><%= t("admin.ai_usage_col_prompt") %></th>
+          <th class="ta-text-right"><%= t("admin.ai_usage_col_completion") %></th>
+          <th class="ta-text-right"><%= t("admin.ai_usage_col_total") %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (!Array.isArray(aiU.by_model) || aiU.by_model.length === 0) { %>
+          <tr><td colspan="6" class="ta-muted"><%= t("admin.ai_usage_empty") %></td></tr>
+        <% } else { %>
+          <% aiU.by_model.forEach(m => { %>
+            <tr>
+              <td><code><%= m.provider %></code></td>
+              <td><strong><%= m.model %></strong></td>
+              <td class="ta-text-right"><%= Number(m.requests || 0).toLocaleString() %></td>
+              <td class="ta-text-right"><%= Number(m.prompt_tokens || 0).toLocaleString() %></td>
+              <td class="ta-text-right"><%= Number(m.completion_tokens || 0).toLocaleString() %></td>
+              <td class="ta-text-right"><strong><%= Number(m.total_tokens || 0).toLocaleString() %></strong></td>
+            </tr>
+          <% }) %>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>

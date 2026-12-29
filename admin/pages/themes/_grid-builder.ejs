@@ -1,0 +1,285 @@
+<div id="gridBuilderPanel" class="card">
+  <div class="card-header-row ta-mb-14">
+    <div>
+      <h3><%= t('admin.themes_grid_heading') %> <code>themes/<%= currentTheme.name %>/theme.json</code></h3>
+      <div class="ta-muted ta-mt-3">
+        <%- t('admin.themes_grid_desc') %>
+      </div>
+    </div>
+    <div class="table-actions">
+      <button type="button" class="ta-btn ta-btn-accent" id="addLayoutRowBtn"><%= t('admin.themes_btn_add_row') %></button>
+      <button type="button" class="ta-btn ta-btn-secondary ta-btn-sm" id="resetLayoutRowsBtn"><%= t('admin.themes_btn_reset_grid') %></button>
+    </div>
+  </div>
+
+  <div class="ta-preview-wrap">
+    <div class="ta-preview-head">
+      <span>👁 <%= t('admin.themes_preview_title') %></span>
+      <span class="ta-muted"><%= t('admin.themes_preview_hint') %></span>
+    </div>
+    <div id="layoutMiniPreview" class="ta-mini-preview"></div>
+  </div>
+
+  <div id="layoutCanvas" class="ta-layout-canvas"></div>
+
+  <hr class="ta-divider">
+
+  <h3 class="ta-mb-12"><%= t('admin.themes_design_heading') %></h3>
+  <form id="gridForm" class="form-grid">
+    <label><%= t('admin.themes_max_width') %>
+      <input type="number" name="containerMaxWidth" id="cfg_containerMaxWidth" value="1320" min="800" max="1920">
+    </label>
+    <label><%= t('admin.themes_col_gap') %>
+      <input type="number" name="columnGap" id="cfg_columnGap" value="24" min="0" max="60">
+    </label>
+    <label><%= t('admin.themes_base_font') %>
+      <input type="number" name="baseFontSize" id="cfg_baseFontSize" value="15" min="11" max="18">
+    </label>
+    <label><%= t('admin.themes_primary_color') %>
+      <input type="color" name="primaryColor" id="cfg_primaryColor" value="#0B132B">
+    </label>
+    <label><%= t('admin.themes_accent_color') %>
+      <input type="color" name="accentColor" id="cfg_accentColor" value="#10B981">
+    </label>
+    <label><%= t('admin.themes_bg_color') %>
+      <input type="color" name="bgColor" id="cfg_bgColor" value="#F8FAFC">
+    </label>
+    <label class="full-col"><%= t('admin.themes_font_family') %>
+      <select name="fontFamily" id="cfg_fontFamily">
+        <option value="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif"><%= t('admin.themes_font_modern') %></option>
+        <option value="'Times New Roman', Georgia, serif"><%= t('admin.themes_font_serif') %></option>
+        <option value="Arial, Helvetica, sans-serif"><%= t('admin.themes_font_classic') %></option>
+      </select>
+    </label>
+    <div class="full-col ta-flex-row">
+      <button type="submit" class="ta-btn ta-btn-primary">💾 <%= t('admin.themes_btn_save_design') %></button>
+      <span id="gridSaveStatus" class="status-msg"></span>
+    </div>
+  </form>
+</div>
+
+<style>
+  /* Живое превью схемы вёрстки */
+  .ta-preview-wrap {
+    background: #0f172a;
+    border-radius: 12px;
+    padding: 12px 14px 14px;
+    margin-bottom: 16px;
+    color: #f8fafc;
+  }
+  .ta-preview-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .ta-preview-head .ta-muted {
+    color: #94a3b8;
+    font-weight: 400;
+  }
+  .ta-mini-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 10px;
+  }
+  .ta-mini-row {
+    display: flex;
+    gap: 6px;
+    width: 100%;
+  }
+  .ta-mini-col {
+    border-radius: 6px;
+    padding: 6px 8px;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: monospace;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+    overflow: hidden;
+    white-space: nowrap;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+    transition: width 0.2s ease, background-color 0.2s ease;
+  }
+  .ta-mini-col.is-core {
+    min-height: 44px;
+    border: 1px dashed rgba(255, 255, 255, 0.65);
+  }
+  .ta-mini-pct {
+    background: rgba(0, 0, 0, 0.28);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 10px;
+  }
+
+  /* Конструктор строк и колонок */
+  .ta-layout-canvas {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    background: #f1f5f9;
+    border: 1px dashed #cbd5e1;
+    border-radius: 12px;
+    padding: 14px;
+  }
+  .ta-lrow-card {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 12px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  }
+  .ta-lrow-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .ta-lrow-title-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .ta-lrow-input-title {
+    font-weight: 700;
+    font-size: 13px;
+    padding: 4px 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    width: 190px;
+  }
+  .ta-lrow-input-id {
+    font-family: monospace;
+    font-size: 12px;
+    padding: 4px 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    width: 130px;
+    background: #f8fafc;
+  }
+  .ta-lrow-zone-select {
+    font-size: 12px;
+    padding: 4px 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #ffffff;
+  }
+  .ta-lrow-presets {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+  }
+  .ta-preset-btn {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 7px;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    background: #f8fafc;
+    color: #334155;
+    cursor: pointer;
+  }
+  .ta-preset-btn:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+  .ta-lrow-cols {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: stretch;
+  }
+  .ta-lcol-box {
+    border-radius: 8px;
+    padding: 10px;
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 150px;
+    box-sizing: border-box;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  }
+  .ta-lcol-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .ta-lcol-badge {
+    background: rgba(0, 0, 0, 0.28);
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .ta-lcol-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .ta-lcol-slot-input {
+    flex: 1 1 110px;
+    min-width: 90px;
+    padding: 4px 7px;
+    border-radius: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    background: rgba(255, 255, 255, 0.94);
+    color: #0f172a;
+    font-family: monospace;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .ta-lcol-pct-input {
+    width: 58px;
+    padding: 4px 6px;
+    border-radius: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    background: rgba(255, 255, 255, 0.94);
+    color: #0f172a;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: right;
+  }
+  .ta-lcol-color-input {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 4px;
+    background: transparent;
+    cursor: pointer;
+  }
+  .ta-lcol-del {
+    background: rgba(0, 0, 0, 0.3);
+    color: #ffffff;
+    border: none;
+    border-radius: 4px;
+    width: 22px;
+    height: 22px;
+    cursor: pointer;
+    font-size: 12px;
+    line-height: 1;
+  }
+  .ta-lcol-del:hover {
+    background: #dc2626;
+  }
+</style>

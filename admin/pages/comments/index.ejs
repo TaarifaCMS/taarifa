@@ -1,0 +1,63 @@
+<div class="page-head">
+  <h1><%= t('admin.comments_heading', { count: comments.length }) %></h1>
+</div>
+
+<div class="card">
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th><%= t('admin.comments_col_author') %></th>
+          <th><%= t('admin.comments_col_body') %></th>
+          <th><%= t('admin.comments_col_article') %></th>
+          <th><%= t('common.date') %></th>
+          <th><%= t('common.status') %></th>
+          <th><%= t('common.actions') %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% comments.forEach(c => {
+          const isApproved = Number(c.state) === 1;
+        %>
+          <tr>
+            <td>
+              <strong><%= c.author_name %></strong>
+              <% if (c.author_email) { %>
+                <div class="ta-muted"><%= c.author_email %></div>
+              <% } %>
+            </td>
+            <td class="ta-cell-clamp"><%= c.body %></td>
+            <td><a href="/article/<%= c.article_id %>-<%= c.article_alias %>" target="_blank"><%= c.article_title %></a></td>
+            <td class="ta-nowrap"><%= formatDateTime(c.created) %></td>
+            <td>
+              <span class="ta-badge <%= isApproved ? 'ta-badge-success' : 'ta-badge-warning' %>">
+                <%= isApproved ? t('common.published') : t('admin.comments_status_pending') %>
+              </span>
+            </td>
+            <td>
+              <div class="table-actions">
+                <% if (!isApproved) { %>
+                  <button type="button" class="ta-btn ta-btn-primary ta-btn-sm" data-comment-state="<%= c.id %>" data-next-state="1">
+                    <%= t('admin.comments_approve') %>
+                  </button>
+                <% } else { %>
+                  <button type="button" class="ta-btn ta-btn-warning ta-btn-sm" data-comment-state="<%= c.id %>" data-next-state="0">
+                    <%= t('admin.comments_hide') %>
+                  </button>
+                <% } %>
+                <button type="button" class="ta-btn ta-btn-danger ta-btn-sm" data-delete-comment="<%= c.id %>">
+                  <%= t('common.delete') %>
+                </button>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+        <% if (comments.length === 0) { %>
+          <tr><td colspan="6" class="ta-muted"><%= t('admin.comments_empty') %></td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script src="/admin/js/modules/comments.js"></script>

@@ -1,0 +1,39 @@
+<%
+  const pNames = {
+    day: t('admin.stats_period_day'),
+    week: t('admin.stats_period_week'),
+    month: t('admin.stats_period_month'),
+    year: t('admin.stats_period_year'),
+    all: t('admin.stats_period_all')
+  };
+%>
+
+<div class="page-head">
+  <h1><%= t('admin.stats_heading') %></h1>
+
+  <div class="page-head-actions">
+    <select id="statsPeriodSelect" class="ta-select ta-w-auto ta-fw-600">
+      <% Object.entries(pNames).forEach(([key, label]) => { %>
+        <option value="<%= key %>" <%= stats.period === key ? 'selected' : '' %>><%= label %></option>
+      <% }) %>
+    </select>
+
+    <div class="ta-dropdown">
+      <button type="button" class="ta-btn ta-btn-primary" data-dropdown-toggle>
+        <%= t('admin.stats_export_btn') %> ▾
+      </button>
+      <div class="ta-dropdown-menu">
+        <a href="/api/v1/stats/export?period=<%= stats.period %>&format=csv">📄 <%= t('admin.stats_export_csv') %></a>
+        <a href="/api/v1/stats/export?period=<%= stats.period %>&format=xlsx">📊 <%= t('admin.stats_export_xlsx') %></a>
+        <a href="/api/v1/stats/export?period=<%= stats.period %>&format=pdf" target="_blank">🖨 <%= t('admin.stats_export_pdf') %></a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('./_kpi', { summary: stats.summary, fmtDuration }) %>
+<%- include('./_charts') %>
+<%- include('./_tables', { stats, fmtDuration }) %>
+
+<script id="statsOverviewData" type="application/json"><%- JSON.stringify(stats) %></script>
+<script src="/admin/js/modules/stats-charts.js"></script>

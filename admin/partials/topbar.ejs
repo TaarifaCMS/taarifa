@@ -1,0 +1,102 @@
+<%
+  const currentStaff = typeof adminUser !== 'undefined' && adminUser ? adminUser : {};
+  const role = currentStaff.role || 'admin';
+  const presetsList = Array.isArray(typeof configPresets !== 'undefined' ? configPresets : null) ? configPresets : [];
+  const activePreset = presetsList.find((p) => p.active) || presetsList.find((p) => p.downloaded) || null;
+%>
+<header class="admin-topbar">
+  <div class="admin-topbar-left">
+    <button type="button" class="admin-burger-btn" id="adminSidebarOpenBtn" aria-label="Открыть меню">☰</button>
+    <a href="/admin" class="admin-mobile-brand">
+      <%- include('./ui/brand-logo', { size: 28, withText: true, dark: false }) %>
+    </a>
+  </div>
+
+  <div class="admin-topbar-right">
+    <% if (role === 'admin' && presetsList.length > 0) { %>
+      <div class="admin-topbar-preset" id="topbarPresetDropdown" style="position:relative;">
+        <button type="button" class="ta-btn ta-btn-secondary ta-btn-sm" id="topbarPresetToggleBtn" aria-expanded="false" style="display:inline-flex; align-items:center; gap:6px;">
+          <span>🧩 <%= t('admin.topbar_config_label') %>:</span>
+          <strong><%= activePreset ? activePreset.title : '—' %></strong>
+          <span style="font-size:11px;">▾</span>
+        </button>
+
+        <div id="topbarPresetMenu" class="ta-hidden" style="position:absolute; right:0; top:calc(100% + 6px); min-width:310px; background:#ffffff; border:1px solid var(--ta-border, #cbd5e1); border-radius:10px; box-shadow:0 12px 28px rgba(15,23,42,0.14); padding:8px; z-index:200;">
+          <% presetsList.forEach((p) => { %>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border-radius:8px; background:<%= p.active ? '#eff6ff' : 'transparent' %>;">
+              <div style="min-width:0;">
+                <div style="font-size:13px; font-weight:700; color:#0f172a; display:flex; align-items:center; gap:6px;">
+                  <% if (p.active) { %><span style="color:#2563eb;">✓</span><% } %>
+                  <span><%= p.title %></span>
+                </div>
+              </div>
+              <% if (p.downloaded) { %>
+                <% if (!p.active) { %>
+                  <button type="button" class="ta-btn ta-btn-secondary ta-btn-sm" data-preset-apply="<%= p.code %>"><%= t('admin.cfg_btn_apply') %></button>
+                <% } %>
+              <% } else { %>
+                <button type="button" class="ta-btn ta-btn-primary ta-btn-sm" data-preset-install="<%= p.code %>">⬇ <%= t('admin.cfg_btn_download_install') %></button>
+              <% } %>
+            </div>
+          <% }) %>
+          <div style="border-top:1px solid var(--ta-border, #e2e8f0); margin-top:6px; padding-top:6px; text-align:right;">
+            <a href="/admin/configurator" style="font-size:12px; font-weight:600; color:#2563eb; text-decoration:none;"><%= t('admin.topbar_open_configurator') %></a>
+          </div>
+        </div>
+      </div>
+
+      <script>
+        (() => {
+          const wrap = document.getElementById('topbarPresetDropdown');
+          const btn = document.getElementById('topbarPresetToggleBtn');
+          const menu = document.getElementById('topbarPresetMenu');
+          if (!wrap || !btn || !menu) return;
+
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isOpen = !menu.classList.contains('ta-hidden');
+            menu.classList.toggle('ta-hidden', isOpen);
+            btn.setAttribute('aria-expanded', String(!isOpen));
+          });
+
+          document.addEventListener('click', (e) => {
+            if (!wrap.contains(e.target)) {
+              menu.classList.add('ta-hidden');
+              btn.setAttribute('aria-expanded', 'false');
+            }
+          });
+
+          menu.addEventListener('click', async (e) => {
+            const applyBtn = e.target.closest('[data-preset-apply]');
+            const installBtn = e.target.closest('[data-preset-install]');
+            const targetBtn = applyBtn || installBtn;
+            if (!targetBtn || !window.TaarifaApi) return;
+
+            targetBtn.disabled = true;
+            try {
+              if (applyBtn) {
+                await window.TaarifaApi.post('/api/v1/configurator/presets/' + encodeURIComponent(applyBtn.dataset.presetApply) + '/apply', {});
+              } else if (installBtn) {
+                await window.TaarifaApi.post('/api/v1/configurator/presets/' + encodeURIComponent(installBtn.dataset.presetInstall) + '/install', {});
+              }
+              location.reload();
+            } catch (err) {
+              targetBtn.disabled = false;
+              if (window.TaarifaToast) window.TaarifaToast.error(err.message || 'Error');
+            }
+          });
+        })();
+      </script>
+    <% } %>
+
+    <div class="admin-topbar-lang">
+      <%- include('./ui/language-switcher') %>
+    </div>
+
+    <div class="admin-topbar-user" title="<%= currentStaff.username || 'admin' %> (<%= role %>)">
+      <span class="admin-topbar-username"><%= currentStaff.username || 'admin' %></span>
+      <span class="admin-topbar-role"><%= role %></span>
+      <a href="/admin/logout" class="admin-topbar-logout" title="<%= t('admin.logout') %>">⏻</a>
+    </div>
+  </div>
+</header>

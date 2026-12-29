@@ -1,0 +1,45 @@
+<%
+  const currentTab = typeof activeTab !== 'undefined' ? activeTab : '';
+  const navSections = (typeof getAdminMenu === 'function') ? getAdminMenu(currentTab) : [];
+  const pendingCount = typeof pendingCommentsCount !== 'undefined' ? Number(pendingCommentsCount) : 0;
+%>
+<div class="admin-sidebar-backdrop" id="adminSidebarBackdrop"></div>
+
+<aside class="admin-sidebar" id="adminSidebar" aria-label="<%= t('admin.sidebar_nav_aria') %>">
+  <div class="admin-sidebar-head">
+    <a href="/admin" class="admin-brand" title="<%= siteConfig.sitename %>">
+      <%- include('./ui/brand-logo', { size: 32, withText: true, dark: true }) %>
+    </a>
+    <button type="button" class="admin-sidebar-collapse" id="adminSidebarCollapseBtn" title="<%= t('admin.sidebar_collapse_title') %>">⇤</button>
+  </div>
+
+  <nav class="admin-sidebar-nav">
+    <% navSections.forEach(section => { %>
+      <div class="admin-nav-section">
+        <div class="admin-nav-section-title"><%= section.labelKey ? t(section.labelKey) : section.label %></div>
+        <% section.items.forEach(item => {
+          const itemLabel = item.labelKey ? t(item.labelKey) : item.label;
+        %>
+          <a href="<%= item.href %>"
+             title="<%= itemLabel %>"
+             <% if (item.target) { %>target="<%= item.target %>" rel="noopener"<% } %>
+             <% if (item.isActive) { %>aria-current="page"<% } %>
+             class="admin-nav-item <%= item.isActive ? 'is-active' : '' %>">
+            <span class="admin-nav-icon" aria-hidden="true"><%= item.icon || '•' %></span>
+            <span class="admin-nav-label"><%= itemLabel %></span>
+            <% if (item.tab === 'comments' && pendingCount > 0) { %>
+              <span class="admin-nav-badge"><%= pendingCount %></span>
+            <% } %>
+          </a>
+        <% }) %>
+      </div>
+    <% }) %>
+  </nav>
+
+  <div class="admin-sidebar-foot">
+    <a href="/" target="_blank" rel="noopener" class="admin-nav-item admin-nav-site" title="<%= t('admin.to_site') %>">
+      <span class="admin-nav-icon" aria-hidden="true">↗</span>
+      <span class="admin-nav-label"><%= t('admin.to_site') %></span>
+    </a>
+  </div>
+</aside>

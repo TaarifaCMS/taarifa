@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="<%= typeof htmlLang !== 'undefined' ? htmlLang : currentLang %>">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= t('admin.page_title', { sitename: siteConfig.sitename }) %></title>
+  <link rel="stylesheet" href="/admin/css/admin.css?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '1' %>">
+  <% if (typeof activeTab !== 'undefined' && (activeTab === 'editor' || activeTab === 'dashboard')) { %>
+    <link rel="stylesheet" href="/admin/css/taarifa-editor.css?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '1' %>-8">
+    <link rel="stylesheet" href="/css/taarifa-content.css?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '1' %>">
+  <% } %>
+  <link rel="stylesheet" href="/admin/css/sidebar.css?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '1' %>">
+</head>
+<body class="admin-shell">
+  <%- include('../partials/sidebar') %>
+
+  <div class="admin-workspace">
+    <%- include('../partials/topbar') %>
+    <main class="admin-container">
+      <%- body %>
+    </main>
+  </div>
+
+  <script type="application/json" id="taI18n"><%- typeof clientI18nJson !== 'undefined' ? clientI18nJson : '{}' %></script>
+  <script src="/admin/js/core/i18n.js"></script>
+  <script src="/admin/js/core/api-client.js"></script>
+  <script src="/admin/js/core/toast.js"></script>
+  <script src="/admin/js/core/modal.js"></script>
+  <script src="/admin/js/core/dropdown.js"></script>
+  <script src="/admin/js/core/sidebar.js"></script>
+  <script src="/admin/js/core/ui-helpers.js"></script>
+  <script src="/admin/js/core/table-sort.js"></script>
+  <script src="/admin/js/core/ai-notifications.js"></script>
+</body>
+</html>

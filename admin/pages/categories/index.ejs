@@ -1,0 +1,201 @@
+<%
+  const cfgObj = (typeof siteConfig !== 'undefined' && siteConfig) ? siteConfig : {};
+  const localesArr = (typeof availableLocales !== 'undefined' && Array.isArray(availableLocales)) ? availableLocales : [];
+  const defaultLangCode = String(cfgObj.default_language || 'ru').toLowerCase();
+  const isAiEnabled = String(cfgObj.ai_translator_enabled || '0') === '1';
+  const seenCatLangs = new Set();
+  const uniqueCatLocales = localesArr.filter(loc => {
+    if (!loc.code || seenCatLangs.has(loc.code)) return false;
+    seenCatLangs.add(loc.code);
+    return true;
+  });
+%>
+<%- include('../../partials/ui/ai-translate-widget', { entityType: 'category', hideNotice: true }) %>
+
+<div class="page-head">
+  <h1><%= t('admin.categories') %></h1>
+</div>
+
+
+
+<div class="card">
+  <h3><%= t('admin.cat_new') %></h3>
+  <form id="createCategoryForm" class="form-grid">
+    <label><%= t('admin.cat_name') %>
+      <input type="text" name="title" id="createCatTitleInput" placeholder="<%= t('admin.cat_name_ph') %>" required>
+    </label>
+    <label><%= t('admin.cat_alias') %>
+      <input type="text" name="alias" placeholder="auto">
+    </label>
+    <label><%= t('admin.cat_parent') %>
+      <select name="parent_id">
+        <option value="0"><%= t('admin.cat_root') %></option>
+        <% categories.forEach(c => { %>
+          <option value="<%= c.id %>"><%= '— '.repeat(c.depth || 0) %><%= c.title %></option>
+        <% }) %>
+      </select>
+    </label>
+    <label><%= t('admin.menus_language') %>
+      <select name="language" id="createCatLang">
+        <% uniqueCatLocales.forEach(loc => { %>
+          <option value="<%= loc.code %>" <%= loc.code.toLowerCase() === defaultLangCode ? 'selected' : '' %>>
+            <%= loc.name %> (<%= loc.code %>)
+          </option>
+        <% }) %>
+      </select>
+    </label>
+    <label><%= t('admin.cat_icon_hint') %>
+      <input type="text" name="icon" placeholder="📰 / /media/vectors/...">
+    </label>
+    <label><%= t('admin.menus_ordering') %>
+      <input type="number" name="ordering" value="0">
+    </label>
+    <label><%= t('common.status') %>
+      <select name="published">
+        <option value="1" selected><%= t('admin.cat_pub') %></option>
+        <option value="0"><%= t('admin.cat_hidden') %></option>
+      </select>
+    </label>
+    <label class="full-col"><%= t('admin.cat_intro') %>
+      <textarea name="intro_text" rows="2"></textarea>
+    </label>
+    <label class="full-col"><%= t('admin.cat_desc') %>
+      <textarea name="description" rows="3"></textarea>
+    </label>
+    <label>SEO Meta Title
+      <input type="text" name="meta_title">
+    </label>
+    <label>SEO Meta Keywords
+      <input type="text" name="metakey">
+    </label>
+    <label class="full-col">SEO Meta Description
+      <textarea name="metadesc" rows="2"></textarea>
+    </label>
+    <div class="full-col table-actions">
+      <button type="button" class="ta-btn ta-btn-primary" id="createCatSaveStayBtn">💾 <%= t('admin.editor_btn_save_stay') %></button>
+      <button type="submit" class="ta-btn ta-btn-secondary" id="createCatSaveCloseBtn">✅ <%= t('admin.editor_btn_save_close') %></button>
+      <button type="button" class="ta-btn ta-btn-secondary" id="createAndManualTranslateCatBtn" disabled>➕ <%= t('admin.editor_btn_manual_translate') %></button>
+      <button type="button" class="ta-btn ta-btn-secondary" id="createAndAiSeoCatBtn" disabled>✨ <%= t('admin.ai_seo_generate_btn') %></button>
+      <% if (isAiEnabled) { %>
+        <button type="button" class="ta-btn ta-btn-secondary" id="createAndAiTranslateCatBtn" disabled>
+          ✨ <%= t('admin.ai_translate_btn') %>
+        </button>
+      <% } %>
+      <button type="button" class="ta-btn ta-btn-secondary" id="createCatResetBtn">✕ <%= t('editor.cancel') %></button>
+      <span id="catCreateStatus" class="status-msg"></span>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <h3><%= t('admin.cat_list', { count: categories.length }) %></h3>
+  <div class="table-scroll">
+    <table class="data-table" id="categoriesDataTable" data-sortable-table data-tree-table>
+      <thead>
+        <tr>
+          <th data-sort-type="number">ID</th>
+          <th data-sort-type="text"><%= t('admin.col_title') %></th>
+          <th data-sort-type="text"><%= t('admin.cat_col_alias') %></th>
+          <th><%= t('admin.menus_language') %></th>
+          <th data-sort-type="number"><%= t('common.order') %></th>
+          <th data-sort-type="number"><%= t('admin.issues_col_articles') %></th>
+          <th data-sort-type="number"><%= t('admin.col_status') %></th>
+          <th><%= t('admin.col_actions') %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% categories.forEach(c => {
+          const isPublished = Number(c.published) === 1;
+          const indentPx = (c.depth || 0) * 18;
+          const trList = Array.isArray(c.translations) ? c.translations : [];
+          const createdCatCodes = new Set(trList.map(tr => String(tr.lang_sef || tr.language || '').toLowerCase()).filter(Boolean));
+          const hasMissingCatTr = uniqueCatLocales.length === 0 || uniqueCatLocales.some(l => !createdCatCodes.has(String(l.code).toLowerCase()));
+        %>
+          <tr data-category="<%= JSON.stringify(c) %>"
+              data-node-id="<%= c.id %>"
+              data-parent-id="<%= c.parent_id || 0 %>">
+            <td data-sort-val="<%= c.id %>"><%= c.id %></td>
+            <td data-sort-val="<%= c.title %>">
+              <span class="cat-tree-cell" data-indent="<%= indentPx %>">
+                <% if ((c.depth || 0) > 0) { %>↳ <% } %>
+                <% if (c.icon && !c.icon.startsWith('/') && !c.icon.startsWith('http')) { %><%= c.icon %> <% } %>
+                <strong><%= c.title %></strong>
+              </span>
+            </td>
+            <td><a href="/category/<%= c.slug || c.alias %>" target="_blank"><code><%= c.slug || c.alias %></code></a></td>
+            <td>
+              <% if (trList.length > 0) { %>
+                <div style="display:flex; flex-wrap:wrap; gap:4px;">
+                  <% trList.forEach(tr => {
+                    const badgeCls = tr.status === 'published' ? 'ta-badge-success' : (tr.status === 'machine' ? 'ta-badge-warning' : 'ta-badge-neutral');
+                  %>
+                    <button type="button" class="ta-badge <%= badgeCls %>" style="font-size:11px; border:none; cursor:pointer;"
+                            data-edit-category-lang="<%= tr.lang_sef || tr.language %>"
+                            title="<%= tr.title %> (<%= tr.status %>)">
+                      <%= tr.lang_sef || tr.language %>
+                    </button>
+                  <% }) %>
+                </div>
+              <% } else { %>
+                <code><%= c.lang_sef || c.language || defaultLangCode %></code>
+              <% } %>
+            </td>
+            <td data-sort-val="<%= Number(c.ordering) || 0 %>"><%= c.ordering || 0 %></td>
+            <td data-sort-val="<%= Number(c.articles_count) || 0 %>"><%= c.articles_count || 0 %></td>
+            <td data-sort-val="<%= isPublished ? 1 : 0 %>">
+              <span class="ta-badge <%= isPublished ? 'ta-badge-success' : 'ta-badge-neutral' %>">
+                <%= isPublished ? t('admin.cat_pub') : t('admin.cat_hidden') %>
+              </span>
+            </td>
+            <td>
+              <div class="table-actions">
+                <button type="button" class="ta-btn ta-btn-secondary ta-btn-sm" data-edit-category>
+                  <%= t('admin.btn_edit') %>
+                </button>
+                <% if (isAiEnabled) { %>
+                  <button type="button" class="ta-btn ta-btn-primary ta-btn-sm"
+                          data-ai-translate-category="<%= c.id %>"
+                          data-lang="<%= c.lang_sef || c.language || defaultLangCode %>"
+                          <%= hasMissingCatTr ? '' : 'disabled' %>>
+                    ✨ AI
+                  </button>
+                <% } %>
+                <button type="button" class="ta-btn ta-btn-danger ta-btn-sm" data-delete-category="<%= c.id %>">
+                  <%= t('admin.ban_delete') %>
+                </button>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('./_edit-modal', { categories }) %>
+
+
+
+
+<%- include('../../partials/ui/modal-open', {
+  id: 'manualCategoryTranslateModal',
+  title: t('admin.editor_manual_tr_modal_title'),
+  size: 'md'
+}) %>
+  <div class="ta-modal-body">
+    <label class="ta-field"><%= t('admin.editor_manual_tr_select_lang') %>
+      <select id="manualCatTrTargetLang" class="ta-input"></select>
+    </label>
+    <label class="ta-checkbox-label ta-mt-12">
+      <input type="checkbox" id="manualCatTrCopySourceCheck" checked>
+      <span><%= t('admin.editor_manual_tr_copy_source') %></span>
+    </label>
+  </div>
+  <div class="ta-modal-footer">
+    <button type="button" class="ta-btn ta-btn-secondary" data-modal-close="manualCategoryTranslateModal"><%= t('editor.cancel') %></button>
+    <button type="button" class="ta-btn ta-btn-primary" id="confirmManualCatTranslateBtn">➕ <%= t('admin.editor_manual_tr_open_btn') %></button>
+  </div>
+<%- include('../../partials/ui/modal-close', { id: 'manualCategoryTranslateModal', hideFooter: true }) %>
+
+<script src="/admin/js/modules/categories.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '1' %>"></script>
+<script src="/admin/js/modules/categories-translations.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '1' %>"></script>

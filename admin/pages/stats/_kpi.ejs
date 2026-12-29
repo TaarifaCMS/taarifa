@@ -1,0 +1,23 @@
+<%
+  const kpiCards = [
+    { label: t('admin.stats_kpi_views'), value: summary.total_views, tone: 'brand' },
+    { label: t('admin.stats_kpi_unique'), value: summary.unique_visitors, tone: 'primary' },
+    { label: t('admin.stats_kpi_guests'), value: summary.guest_visitors, tone: 'muted' },
+    { label: t('admin.stats_kpi_new_users'), value: summary.new_users, tone: 'accent' },
+    { label: t('admin.stats_kpi_articles'), value: summary.published_articles, tone: 'violet' },
+    { label: t('admin.stats_kpi_comments'), value: summary.comments_count, tone: 'warning' },
+    { label: t('admin.stats_kpi_shares'), value: summary.shares_count, tone: 'danger' },
+    { label: t('admin.stats_kpi_avg_time'), value: fmtDuration(summary.avg_duration_sec), tone: 'default', small: true }
+  ];
+%>
+
+<div class="kpi-grid">
+  <% kpiCards.forEach(item => { %>
+    <div class="card kpi-card">
+      <div class="ta-muted"><%= item.label %></div>
+      <div class="kpi-value kpi-tone-<%= item.tone %> <%= item.small ? 'kpi-value-sm' : '' %>">
+        <%= item.value %>
+      </div>
+    </div>
+  <% }) %>
+</div>

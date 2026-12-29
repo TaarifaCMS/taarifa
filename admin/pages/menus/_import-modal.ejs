@@ -1,0 +1,30 @@
+<%- include('../../partials/ui/modal-open', {
+  id: 'importCategoriesModal',
+  title: t('admin.menus_import_title'),
+  size: 'md',
+  formId: 'importCategoriesForm'
+}) %>
+  <div class="form-grid">
+    <label class="full-col"><%= t('admin.menus_import_mode_label') %>
+      <select id="importCategoriesMode">
+        <option value="all" selected><%= t('admin.menus_import_mode_all') %></option>
+        <option value="selected"><%= t('admin.menus_import_mode_selected') %></option>
+      </select>
+    </label>
+
+    <div id="importCategoriesChecklistBox" class="full-col ta-hidden ta-flex-col-8">
+      <div class="ta-flex-between">
+        <strong class="ta-text-sm"><%= t('admin.menus_import_select_list_label') %></strong>
+        <div class="ta-flex-row-6">
+          <button type="button" class="ta-btn ta-btn-secondary ta-btn-sm" id="importCatsSelectAllBtn"><%= t('admin.menus_import_select_all_btn') %></button>
+          <button type="button" class="ta-btn ta-btn-secondary ta-btn-sm" id="importCatsClearAllBtn"><%= t('admin.menus_import_unselect_all_btn') %></button>
+        </div>
+      </div>
+      <div id="importCategoriesChecklist" class="ta-checklist-box"></div>
+    </div>
+  </div>
+<%- include('../../partials/ui/modal-close', {
+  id: 'importCategoriesModal',
+  submitLabel: t('admin.menus_import_submit_btn'),
+  cancelLabel: t('editor.cancel')
+}) %>

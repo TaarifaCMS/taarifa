@@ -1,0 +1,35 @@
+<div class="page-head">
+  <h1><%= t('admin.settings') %></h1>
+</div>
+
+<div class="ta-tabs ta-mb-16">
+  <button type="button" class="ta-tab active" data-settings-tab="site"><%= t('admin.settings_tab_site') %></button>
+  <button type="button" class="ta-tab" data-settings-tab="seo"><%= t('admin.settings_tab_seo') %></button>
+  <button type="button" class="ta-tab" data-settings-tab="oauth"><%= t('admin.settings_tab_oauth') %></button>
+  <button type="button" class="ta-tab" data-settings-tab="footer"><%= t('admin.settings_tab_footer') %></button>
+</div>
+
+<form id="settingsForm" class="card">
+  <div class="settings-pane" data-settings-pane="site">
+    <%- include('./_site-appearance', { settings }) %>
+  </div>
+
+  <div class="settings-pane ta-hidden" data-settings-pane="seo">
+    <%- include('./_seo-widgets', { settings }) %>
+  </div>
+
+  <div class="settings-pane ta-hidden" data-settings-pane="oauth">
+    <%- include('./_auth-oauth', { settings }) %>
+  </div>
+
+  <div class="settings-pane ta-hidden" data-settings-pane="footer">
+    <%- include('./_footer-system', { settings }) %>
+  </div>
+
+  <div class="table-actions ta-section-footer">
+    <button type="submit" class="ta-btn ta-btn-primary"><%= t('admin.save') %></button>
+    <span id="settingsStatus" class="status-msg"></span>
+  </div>
+</form>
+
+<script src="/admin/js/modules/settings.js"></script>
