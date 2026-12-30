@@ -24,7 +24,8 @@ const ArticlesApiController = wrapController({
   },
 
   async deleteArticle(req, res) {
-    res.json(await articlesService.deleteArticle(req.params.id, req.app?.locals?.context));
+    const permanent = req.query?.permanent === '1' || req.query?.permanent === 'true';
+    res.json(await articlesService.deleteArticle(req.params.id, req.app?.locals?.context, { permanent }));
   },
 
   async deleteArticleTranslation(req, res) {

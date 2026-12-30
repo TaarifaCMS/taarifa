@@ -169,7 +169,7 @@ export interface ArticlesControllerInterface {
 }>, next: NextFunction): Promise<any>;
 
   setArticleState(req: Request<any, ArticleDto, {
-  state: '0' | '1';
+  state: '-2' | '0' | '1';
 }>, res: Response<ArticleDto>, next: NextFunction): Promise<any>;
 
   deleteArticleTranslation(req: Request<any, {

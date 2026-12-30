@@ -35,7 +35,7 @@ async function findLatest(limit = 15, lang = 'en') {
      ${publicLanguageJoin(1)}
      LEFT JOIN ${db.t('categories')} c ON a.catid = c.id
      LEFT JOIN ${db.t('category_translations')} ct ON ct.category_id = c.id AND ct.language_id = l_req.lang_id
-     WHERE a.state = 1 AND a.catid > 0
+     WHERE a.state = 1 AND (a.publish_up IS NULL OR a.publish_up <= NOW()) AND (a.publish_down IS NULL OR a.publish_down > NOW()) AND a.catid > 0
      ORDER BY a.created DESC
      LIMIT $2`,
     [lang, limit]
@@ -57,7 +57,7 @@ async function findHomeFeed({
 }) {
   const offset = (page - 1) * limit;
   const conditions = [
-    'a.state = 1',
+    'a.state = 1 AND (a.publish_up IS NULL OR a.publish_up <= NOW()) AND (a.publish_down IS NULL OR a.publish_down > NOW())',
     'a.catid > 0',
     'a.featured = 1'
   ];
@@ -170,7 +170,7 @@ async function findUnassignedInPeriod(startIso, endIso, lang = 'en') {
      LEFT JOIN ${db.t('categories')} c ON a.catid = c.id
      LEFT JOIN ${db.t('category_translations')} ct ON ct.category_id = c.id AND ct.language_id = l_req.lang_id
      LEFT JOIN ${db.t('users')} u ON a.created_by = u.id
-     WHERE a.state = 1
+     WHERE a.state = 1 AND (a.publish_up IS NULL OR a.publish_up <= NOW()) AND (a.publish_down IS NULL OR a.publish_down > NOW())
        AND a.catid > 0
        AND a.issue_id IS NULL
        AND a.created >= $1::timestamptz
@@ -191,7 +191,7 @@ async function findMostRead(limit = 5, lang = 'en') {
             tr.hits AS lang_hits
      FROM ${db.t('articles')} a
      ${publicLanguageJoin(1)}
-     WHERE a.state = 1 AND a.catid > 0
+     WHERE a.state = 1 AND (a.publish_up IS NULL OR a.publish_up <= NOW()) AND (a.publish_down IS NULL OR a.publish_down > NOW()) AND a.catid > 0
      ORDER BY tr.hits DESC, a.hits DESC
      LIMIT $2`,
     [lang, limit]
@@ -203,7 +203,7 @@ async function findArchiveYears() {
   const { rows } = await db.query(
     `SELECT DISTINCT EXTRACT(YEAR FROM created)::INT AS year
      FROM ${db.t('articles')}
-     WHERE state = 1 AND catid > 0
+     WHERE state = 1 AND (publish_up IS NULL OR publish_up <= NOW()) AND (publish_down IS NULL OR publish_down > NOW()) AND catid > 0
      ORDER BY year ASC`
   );
   return rows;
@@ -211,7 +211,7 @@ async function findArchiveYears() {
 
 async function findPaginated({ catid, year, q, lang = 'en', page = 1, limit = 15 }) {
   const offset = (page - 1) * limit;
-  const conditions = ['a.state = 1', 'a.catid > 0'];
+  const conditions = ['a.state = 1 AND (a.publish_up IS NULL OR a.publish_up <= NOW()) AND (a.publish_down IS NULL OR a.publish_down > NOW())', 'a.catid > 0'];
   const params = [lang];
 
   if (catid) {
@@ -242,7 +242,9 @@ async function findPaginated({ catid, year, q, lang = 'en', page = 1, limit = 15
             tr.introtext,
             tr."fulltext",
             a.state,
-            a.catid,
+              a.publish_up,
+              a.publish_down,
+              a.catid,
             a.created,
             a.hits,
             tr.hits AS lang_hits,
@@ -284,6 +286,8 @@ async function findById(id, lang = null, { includeUnpublished = false } = {}) {
               tr.source_hash,
               tr.translated_by,
               a.state,
+              a.publish_up,
+              a.publish_down,
               a.catid,
               a.created,
               a.created_by,
@@ -310,7 +314,7 @@ async function findById(id, lang = null, { includeUnpublished = false } = {}) {
     return rows[0] || null;
   }
 
-  const statusFilter = includeUnpublished ? '' : `AND tr.status = 'published' AND a.state = 1`;
+  const statusFilter = includeUnpublished ? '' : `AND tr.status = 'published' AND a.state = 1 AND (a.publish_up IS NULL OR a.publish_up <= NOW()) AND (a.publish_down IS NULL OR a.publish_down > NOW())`;
   const { rows } = await db.query(
     `SELECT a.id,
             tr.title,
@@ -328,7 +332,9 @@ async function findById(id, lang = null, { includeUnpublished = false } = {}) {
             tr.source_hash,
             tr.translated_by,
             a.state,
-            a.catid,
+              a.publish_up,
+              a.publish_down,
+              a.catid,
             a.created,
             a.created_by,
             a.created_by_alias,
@@ -364,7 +370,7 @@ async function findById(id, lang = null, { includeUnpublished = false } = {}) {
 
 async function findAllForAdmin(limit = 100) {
   const { rows } = await db.query(
-    `SELECT a.id, a.catid, a.state, a.featured, a.created, a.modified, a.created_by_alias, a.issue_id,
+    `SELECT a.id, a.catid, a.state, a.publish_up, a.publish_down, a.featured, a.created, a.modified, a.created_by_alias, a.issue_id,
             COALESCE(tr_orig.title, '') AS title,
             COALESCE(tr_orig.slug, '') AS slug,
             COALESCE(tr_orig.slug, '') AS alias,
@@ -392,7 +398,6 @@ async function findAllForAdmin(limit = 100) {
        ON tr_orig.article_id = a.id AND tr_orig.language_id = a.original_language_id
      LEFT JOIN ${db.t('category_translations')} cat_tr
        ON cat_tr.category_id = a.catid AND cat_tr.language_id = a.original_language_id
-     WHERE a.catid > 0
      ORDER BY a.created DESC
      LIMIT $1`,
     [limit]
@@ -426,7 +431,7 @@ async function findByIssue(issueId, lang = 'en') {
      LEFT JOIN ${db.t('categories')} c ON a.catid = c.id
      LEFT JOIN ${db.t('category_translations')} ct ON ct.category_id = c.id AND ct.language_id = l_req.lang_id
      LEFT JOIN ${db.t('users')} u ON a.created_by = u.id
-     WHERE a.state = 1 AND a.catid > 0 AND a.issue_id = $1
+     WHERE a.state = 1 AND (a.publish_up IS NULL OR a.publish_up <= NOW()) AND (a.publish_down IS NULL OR a.publish_down > NOW()) AND a.catid > 0 AND a.issue_id = $1
      ORDER BY a.ordering ASC, a.created DESC`,
     [issueId, lang]
   );
@@ -448,7 +453,9 @@ async function findByAlias(slugOrAlias, lang = 'en') {
             tr.og_image,
             tr.noindex,
             a.state,
-            a.catid,
+              a.publish_up,
+              a.publish_down,
+              a.catid,
             a.created,
             a.hits,
             tr.hits AS lang_hits,

@@ -62,7 +62,7 @@
         || item.searchTitles.includes(q)
         || item.rubricLower.includes(q);
       const matchRubric = !rub || item.rubric === rub;
-      const matchStatus = !st || item.state === st;
+      const matchStatus = st ? item.state === st : item.state !== '-2';
       const matchFeatured = !onlyFeatured || item.featured;
 
       const show = matchQuery && matchRubric && matchStatus && matchFeatured;
@@ -88,7 +88,7 @@
       .slice(0, 5);
 
     const matchedArticles = catalog
-      .filter((a) => a.id === q || a.searchTitles.includes(q) || a.rubricLower.includes(q))
+      .filter((a) => a.state !== '-2' && (a.id === q || a.searchTitles.includes(q) || a.rubricLower.includes(q)))
       .slice(0, 8);
 
     if (matchedRubrics.length === 0 && matchedArticles.length === 0) {
@@ -193,13 +193,18 @@
     if (delBtn) {
       const id = delBtn.dataset.deleteArticle;
       const title = delBtn.dataset.articleTitle || `#${id}`;
-      const ok = window.confirm(t('admin.articles_confirm_delete', { title }));
+      const isPermanent = delBtn.dataset.permanent === '1';
+      const confirmKey = isPermanent ? 'admin.articles_confirm_delete_permanent' : 'admin.articles_confirm_trash';
+      const ok = window.confirm(t(confirmKey, { title }));
       if (!ok) return;
 
       delBtn.disabled = true;
       try {
-        await window.TaarifaApi.delete('/api/v1/articles/' + id);
-        if (window.TaarifaToast) window.TaarifaToast.success(t('admin.articles_deleted'));
+        const suffix = isPermanent ? '?permanent=1' : '';
+        await window.TaarifaApi.delete('/api/v1/articles/' + id + suffix);
+        if (window.TaarifaToast) {
+          window.TaarifaToast.success(t(isPermanent ? 'admin.articles_deleted' : 'admin.articles_trashed'));
+        }
         window.location.reload();
       } catch (err) {
         delBtn.disabled = false;

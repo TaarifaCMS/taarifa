@@ -1,6 +1,31 @@
 <%
+  const nowMs = Date.now();
+  const enrichedArticles = (articles || []).map(a => {
+    const rawState = Number(a.state);
+    const upMs = a.publish_up ? new Date(a.publish_up).getTime() : null;
+    const downMs = a.publish_down ? new Date(a.publish_down).getTime() : null;
+    let effectiveState = String(rawState);
+    if (rawState === -2) {
+      effectiveState = '-2';
+    } else if (rawState === 1 && upMs && upMs > nowMs) {
+      effectiveState = 'scheduled';
+    } else if (rawState === 1 && downMs && downMs <= nowMs) {
+      effectiveState = 'expired';
+    } else if (rawState === 1) {
+      effectiveState = '1';
+    } else {
+      effectiveState = '0';
+    }
+    const rubricLabel = Number(a.catid) === 0
+      ? t('editor.cat_info_page')
+      : String(a.rubric || '').trim();
+    return { ...a, effectiveState, rubricLabel };
+  });
+
+  const trashedCount = enrichedArticles.filter(a => a.effectiveState === '-2').length;
+  const activeCount = enrichedArticles.length - trashedCount;
   const uniqueRubrics = [...new Set(
-    (articles || []).map(a => String(a.rubric || '').trim()).filter(Boolean)
+    enrichedArticles.map(a => a.rubricLabel).filter(Boolean)
   )].sort((a, b) => a.localeCompare(b));
 %>
 <div class="page-head">
@@ -13,7 +38,7 @@
 <div class="card">
   <div class="ta-flex-between ta-mb-12" style="flex-wrap:wrap; gap:10px;">
     <h3 class="ta-m-0" id="articlesListHeading" data-tpl="<%= t('admin.articles_list', { count: '__COUNT__' }) %>">
-      <%= t('admin.articles_list', { count: articles.length }) %>
+      <%= t('admin.articles_list', { count: activeCount }) %>
     </h3>
   </div>
 
@@ -37,7 +62,10 @@
     <select id="articlesStatusFilter" class="ta-articles-select">
       <option value=""><%= t('admin.articles_filter_all_statuses') %></option>
       <option value="1"><%= t('admin.status_published') %></option>
+      <option value="scheduled">⏰ <%= t('admin.articles_filter_scheduled') %></option>
       <option value="0"><%= t('admin.status_pending') %></option>
+      <option value="expired">⌛ <%= t('admin.articles_filter_expired') %></option>
+      <option value="-2"><%= t('admin.articles_filter_trashed') %> (<%= trashedCount %>)</option>
     </select>
 
     <label class="ta-articles-check">
@@ -57,31 +85,44 @@
           <th data-sort-type="number">ID</th>
           <th data-sort-type="text"><%= t('admin.col_title') %></th>
           <th data-sort-type="text"><%= t('admin.col_rubric') %></th>
-          <th data-sort-type="number"><%= t('admin.col_status') %></th>
+          <th data-sort-type="text"><%= t('admin.col_status') %></th>
           <th data-sort-type="number"><%= t('admin.col_hits') %></th>
           <th data-sort-type="date"><%= t('admin.col_date') %></th>
           <th><%= t('admin.col_actions') %></th>
         </tr>
       </thead>
       <tbody id="articlesTableBody">
-        <% articles.forEach(a => {
-          const isPublished = Number(a.state) === 1;
+        <% enrichedArticles.forEach(a => {
+          const isTrashed = a.effectiveState === '-2';
+          const isPublished = a.effectiveState === '1';
+          const isScheduled = a.effectiveState === 'scheduled';
+          const isExpired = a.effectiveState === 'expired';
           const isFeatured = Number(a.featured) === 1;
           const trList = Array.isArray(a.translations) ? a.translations : [];
           const searchTitles = [a.title, ...trList.map(tr => tr.title)].filter(Boolean).join(' | ');
+          const badgeClass = isTrashed
+            ? 'ta-badge-danger'
+            : (isScheduled ? 'ta-badge-info' : (isExpired ? 'ta-badge-neutral' : (isPublished ? 'ta-badge-success' : 'ta-badge-warning')));
+          const badgeText = isTrashed
+            ? t('admin.status_trashed')
+            : (isScheduled ? t('admin.status_scheduled') : (isExpired ? t('admin.status_expired') : (isPublished ? t('admin.status_published') : t('admin.status_pending'))));
         %>
           <tr data-article-row
+              class="<%= isTrashed ? 'ta-hidden' : '' %>"
               data-id="<%= a.id %>"
               data-title="<%= a.title %>"
               data-search-titles="<%= searchTitles %>"
-              data-rubric="<%= a.rubric || '' %>"
-              data-state="<%= isPublished ? '1' : '0' %>"
+              data-rubric="<%= a.rubricLabel %>"
+              data-state="<%= a.effectiveState %>"
               data-featured="<%= isFeatured ? '1' : '0' %>">
             <td data-sort-val="<%= a.id %>"><%= a.id %></td>
             <td data-sort-val="<%= a.title %>">
               <a href="/article/<%= a.id %>-<%= a.slug || a.alias %>" target="_blank"><%= a.title %></a>
               <% if (isFeatured) { %>
                 <span class="ta-badge ta-badge-info ta-ml-6" title="<%= t('editor.field_featured') %>">★ <%= t('admin.articles_featured_badge') %></span>
+              <% } %>
+              <% if (isScheduled && a.publish_up) { %>
+                <div class="ta-muted" style="font-size:11px; margin-top:3px;">⏰ <%= formatDate(a.publish_up) %></div>
               <% } %>
               <% if (trList.length > 0) { %>
                 <div class="ta-lang-badges ta-mt-6">
@@ -101,40 +142,52 @@
                 </div>
               <% } %>
             </td>
-            <td><%= a.rubric || '—' %></td>
-            <td data-sort-val="<%= isPublished ? 1 : 0 %>">
-              <span class="ta-badge <%= isPublished ? 'ta-badge-success' : 'ta-badge-warning' %>">
-                <%= isPublished ? t('admin.status_published') : t('admin.status_pending') %>
-              </span>
+            <td><%= a.rubricLabel || '—' %></td>
+            <td data-sort-val="<%= a.effectiveState %>">
+              <span class="ta-badge <%= badgeClass %>"><%= badgeText %></span>
             </td>
             <td data-sort-val="<%= Number(a.hits) || 0 %>"><strong><%= a.hits %></strong></td>
             <td class="ta-nowrap" data-sort-val="<%= new Date(a.created).toISOString() %>"><%= formatDate(a.created) %></td>
             <td>
               <div class="table-actions">
-                <% if (!isPublished) { %>
+                <% if (isTrashed) { %>
                   <button type="button" class="ta-btn ta-btn-accent ta-btn-sm"
-                          data-article-state="<%= a.id %>" data-next-state="1">
-                    <%= t('admin.btn_publish') %>
+                          data-article-state="<%= a.id %>" data-next-state="0">
+                    ↩ <%= t('admin.btn_restore') %>
+                  </button>
+                  <button type="button" class="ta-btn ta-btn-danger ta-btn-sm"
+                          data-delete-article="<%= a.id %>"
+                          data-permanent="1"
+                          data-article-title="<%= a.title %>">
+                    <%= t('admin.btn_delete_permanent') %>
                   </button>
                 <% } else { %>
-                  <button type="button" class="ta-btn ta-btn-secondary ta-btn-sm"
-                          data-article-state="<%= a.id %>" data-next-state="0">
-                    <%= t('admin.btn_unpublish') %>
+                  <% if (Number(a.state) !== 1) { %>
+                    <button type="button" class="ta-btn ta-btn-accent ta-btn-sm"
+                            data-article-state="<%= a.id %>" data-next-state="1">
+                      <%= t('admin.btn_publish') %>
+                    </button>
+                  <% } else { %>
+                    <button type="button" class="ta-btn ta-btn-secondary ta-btn-sm"
+                            data-article-state="<%= a.id %>" data-next-state="0">
+                      <%= t('admin.btn_unpublish') %>
+                    </button>
+                  <% } %>
+                  <a href="/admin/articles/<%= a.id %>/edit" class="ta-btn ta-btn-secondary ta-btn-sm">
+                    <%= t('admin.btn_edit') %>
+                  </a>
+                  <button type="button" class="ta-btn ta-btn-danger ta-btn-sm"
+                          data-delete-article="<%= a.id %>"
+                          data-permanent="0"
+                          data-article-title="<%= a.title %>">
+                    🗑️ <%= t('admin.btn_trash') %>
                   </button>
                 <% } %>
-                <a href="/admin/articles/<%= a.id %>/edit" class="ta-btn ta-btn-secondary ta-btn-sm">
-                  <%= t('admin.btn_edit') %>
-                </a>
-                <button type="button" class="ta-btn ta-btn-danger ta-btn-sm"
-                        data-delete-article="<%= a.id %>"
-                        data-article-title="<%= a.title %>">
-                  <%= t('admin.btn_delete') %>
-                </button>
               </div>
             </td>
           </tr>
         <% }) %>
-        <tr id="articlesEmptyRow" class="<%= articles.length > 0 ? 'ta-hidden' : '' %>">
+        <tr id="articlesEmptyRow" class="<%= activeCount > 0 ? 'ta-hidden' : '' %>">
           <td colspan="7" class="ta-muted"><%= t('admin.articles_empty') %></td>
         </tr>
       </tbody>

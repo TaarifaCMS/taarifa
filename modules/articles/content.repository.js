@@ -101,6 +101,8 @@ async function create({
   featured = 0,
   state = 0,
   images = '{}',
+  publish_up = null,
+  publish_down = null,
   language = 'en',
   meta_title = '',
   meta_description = '',
@@ -117,10 +119,10 @@ async function create({
 
     const { rows } = await client.query(
       `INSERT INTO ${db.t('articles')}
-         (catid, issue_id, original_language_id, state, featured, allow_comments, images, created_by, created_by_alias, created, modified)
-       VALUES ($1, $2, $3, $4::smallint, $5::smallint, $6::smallint, $7, $8, $9, NOW(), NOW())
-       RETURNING id, catid, issue_id, original_language_id, state, featured, allow_comments, images, created, hits`,
-      [catid, issue_id || null, origLangId, state, featured ? 1 : 0, allow_comments, images, created_by, created_by_alias]
+         (catid, issue_id, original_language_id, state, publish_up, publish_down, featured, allow_comments, images, created_by, created_by_alias, created, modified)
+       VALUES ($1, $2, $3, $4::smallint, $5::timestamptz, $6::timestamptz, $7::smallint, $8::smallint, $9, $10, $11, NOW(), NOW())
+       RETURNING id, catid, issue_id, original_language_id, state, publish_up, publish_down, featured, allow_comments, images, created, hits`,
+      [catid, issue_id || null, origLangId, state, publish_up || null, publish_down || null, featured ? 1 : 0, allow_comments, images, created_by, created_by_alias]
     );
     const article = rows[0];
 
@@ -188,6 +190,8 @@ async function update(id, {
   featured = 0,
   state = 1,
   images = '{}',
+  publish_up,
+  publish_down,
   language = 'en',
   meta_title = '',
   meta_description = '',
@@ -218,10 +222,23 @@ async function update(id, {
            featured = $5::smallint,
            state = $6::smallint,
            images = $7,
+           publish_up = $8::timestamptz,
+           publish_down = $9::timestamptz,
            modified = NOW()
-       WHERE id = $8
-       RETURNING id, catid, issue_id, original_language_id, state, featured, allow_comments, images, created, hits`,
-      [catid, created_by_alias, issue_id || null, allow_comments, featured ? 1 : 0, state, images, id]
+       WHERE id = $10
+       RETURNING id, catid, issue_id, original_language_id, state, publish_up, publish_down, featured, allow_comments, images, created, hits`,
+      [
+        catid,
+        created_by_alias,
+        issue_id || null,
+        allow_comments,
+        featured ? 1 : 0,
+        state,
+        images,
+        publish_up !== undefined ? (publish_up || null) : existing.publish_up,
+        publish_down !== undefined ? (publish_down || null) : existing.publish_down,
+        id
+      ]
     );
     const parentRow = rows[0];
 

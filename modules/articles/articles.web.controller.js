@@ -311,7 +311,7 @@ module.exports = wrapController({
     const isAdmin = Boolean(req.session && req.session.adminUser);
     const article = await contentRepo.findById(id, lang, { includeUnpublished: isAdmin });
 
-    if (!article || (article.state !== 1 && !isAdmin)) {
+    if (!article || (!articlesService.isArticlePubliclyVisible(article) && !isAdmin)) {
       return res.status(404).send(`<h1>404 — ${res.locals.t('public.not_found')}</h1>`);
     }
 
@@ -438,7 +438,7 @@ module.exports = wrapController({
     const lang = res.locals.currentLang || 'en';
     const defaultLang = res.locals.defaultLang || 'en';
     const page = await contentRepo.findByAlias(req.params.alias, lang);
-    if (!page || page.state !== 1) {
+    if (!page || !articlesService.isArticlePubliclyVisible(page)) {
       return res.status(404).send(`<h1>404 — ${res.locals.t('public.not_found')}</h1>`);
     }
 

@@ -101,14 +101,33 @@ async function updateArticle(id, data, context = null) {
   return updated;
 }
 
-async function deleteArticle(id, context = null) {
+function isArticlePubliclyVisible(article, now = new Date()) {
+  if (!article || Number(article.state) !== 1) return false;
+  const nowMs = now instanceof Date ? now.getTime() : new Date(now).getTime();
+  if (article.publish_up && new Date(article.publish_up).getTime() > nowMs) return false;
+  if (article.publish_down && new Date(article.publish_down).getTime() <= nowMs) return false;
+  return true;
+}
+
+async function deleteArticle(id, context = null, { permanent = false } = {}) {
   const artId = Number(id);
+  const existing = await contentRepo.findById(artId);
+  if (!existing) throw new NotFoundError({ code: 'article_not_found' });
+
+  if (!permanent && Number(existing.state) !== -2) {
+    const trashed = await contentRepo.updateState(artId, -2);
+    if (context?.events) {
+      context.events.emit('article.state_changed', { id: artId, state: -2 });
+    }
+    return { trashed: true, deleted: false, article: trashed };
+  }
+
   const ok = await contentRepo.remove(artId);
   if (!ok) throw new NotFoundError({ code: 'article_not_found' });
   if (context?.events) {
     context.events.emit('article.deleted', { id: artId });
   }
-  return { deleted: true };
+  return { deleted: true, trashed: false };
 }
 
 async function deleteArticleTranslation(id, lang) {
@@ -128,6 +147,7 @@ async function deleteArticleTranslation(id, lang) {
 
 module.exports = {
   sanitizeArticlePayload,
+  isArticlePubliclyVisible,
   deleteArticleTranslation,
   listArticles,
   listForAdmin,

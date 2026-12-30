@@ -463,6 +463,8 @@
       catid: Number(fd.get('catid')),
       language: String(fd.get('language') || 'ru').trim() || 'ru',
       issue_id: fd.get('issue_id') ? Number(fd.get('issue_id')) : null,
+      publish_up: fd.get('publish_up') ? new Date(String(fd.get('publish_up'))).toISOString() : null,
+      publish_down: fd.get('publish_down') ? new Date(String(fd.get('publish_down'))).toISOString() : null,
       featured: fd.get('featured') === '1' ? 1 : 0,
       allow_comments: fd.get('allow_comments') === '1' ? 1 : 0,
       introtext,

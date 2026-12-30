@@ -22,6 +22,8 @@ export interface ArticleDto {
   catid: number;
   rubric?: string;
   created: string;
+  publish_up?: string;
+  publish_down?: string;
   created_by_alias?: string;
   hits: number;
   images?: string;
@@ -40,7 +42,9 @@ export interface CreateArticleRequest {
   introtext: string;
   fulltext?: string;
   catid: number;
-  state?: number;
+  state?: '-2' | '0' | '1';
+  publish_up?: string;
+  publish_down?: string;
   created_by_alias?: string;
   images?: string;
   language?: string;
