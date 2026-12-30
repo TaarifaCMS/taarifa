@@ -1,0 +1,70 @@
+name: Taarifa CMS CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    name: Test & Architecture Guard (Node ${{ matrix.node-version }})
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [20.x, 22.x]
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: taarifa_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres -d taarifa_ci"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      NODE_ENV: test
+      PORT: 3000
+      PG_HOST: 127.0.0.1
+      PG_PORT: 5432
+      PG_USER: postgres
+      PG_PASSWORD: postgres
+      PG_DATABASE: taarifa_ci
+      DB_PREFIX: tf_
+      SESSION_SECRET: ci_test_session_secret_0123456789abcdef
+      APP_ENCRYPTION_KEY: ci_test_encryption_key_0123456789abcdef
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Apply database migrations (core + modules)
+        run: npm run cli -- db:up
+
+      - name: Generate and validate OpenAPI bundle
+        run: node core/spec/codegen.js
+
+      - name: Check i18n dictionaries consistency
+        run: npm run lint:i18n:check
+
+      - name: Verify modularity boundaries
+        run: npm run test:modularity
+
+      - name: Run unit & integration test suite
+        run: npm test
