@@ -10,7 +10,7 @@
   <div class="ta-flex-between ta-mb-12" style="flex-wrap:wrap; gap:10px;">
     <h3 class="ta-m-0"><%= t('admin.ext_catalog_title') %></h3>
     <form id="extRegistryForm" style="display:flex; gap:8px; flex:1; max-width:520px;">
-      <input type="url" id="extRegistryUrlInput" value="<%= catalog.registryUrl || '' %>" placeholder="https://example.com" style="flex:1;">
+      <input type="text" id="extRegistryUrlInput" value="<%= catalog.registryUrl || '' %>" placeholder="github:TaarifaCMS/taarifa-extensions/CATALOG.md" style="flex:1;">
       <button type="submit" class="ta-btn ta-btn-secondary ta-btn-sm"><%= t('common.save') %></button>
     </form>
   </div>

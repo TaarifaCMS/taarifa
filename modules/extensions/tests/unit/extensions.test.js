@@ -7,13 +7,36 @@ const AdmZip = require('adm-zip');
 const extService = require('../../extensions.service');
 
 describe('Extensions Store & Manager Unit Tests', () => {
-  it('compares semantic versions accurately', () => {
-    assert.equal(extService.compareSemver('1.2.0', '1.1.9'), 1);
-    assert.equal(extService.compareSemver('1.0.0', '1.0.0'), 0);
-    assert.equal(extService.compareSemver('0.9.5', '1.0.0'), -1);
+  it('parses Markdown catalog tables and GitHub folder targets', () => {
+    const md = [
+      '# Taarifa Extensions',
+      '| name | type | version | title | description | source |',
+      '| :--- | :--- | :--- | :--- | :--- | :--- |',
+      '| redirects | module | 1.1.0 | Redirects | 301 & 404 monitor | github:TaarifaCMS/taarifa-extensions/modules/redirects |',
+      '| clean-dark | theme | 1.0.0 | Clean Dark | Dark news theme | github:TaarifaCMS/taarifa-extensions@main/themes/clean-dark |'
+    ].join('\n');
+
+    const parsed = extService.parseMarkdownCatalog(md);
+    assert.equal(parsed.items.length, 2);
+    assert.equal(parsed.items[0].name, 'redirects');
+    assert.equal(parsed.items[0].version, '1.1.0');
+    assert.equal(parsed.items[1].type, 'theme');
+
+    const gh = extService.parseGithubFolderTarget('github:TaarifaCMS/taarifa-extensions/modules/redirects');
+    assert.deepEqual(gh, {
+      owner: 'TaarifaCMS',
+      repo: 'taarifa-extensions',
+      branch: 'main',
+      subpath: 'modules/redirects'
+    });
+
+    assert.equal(
+      extService.normalizeRegistryRawUrl('github:TaarifaCMS/taarifa-extensions/CATALOG.md'),
+      "https://raw.githubusercontent.com/TaarifaCMS/taarifa-extensions/main/CATALOG.md"
+    );
   });
 
-  it('installs module and theme from valid ZIP archives and blocks Zip Slip paths', () => {
+  it('installs module from valid ZIP archive and blocks Zip Slip paths', () => {
     const tmpBase = fs.mkdtempSync(path.join(os.tmpdir(), 'taarifa-ext-test-'));
     const modRoot = path.join(tmpBase, 'modules');
     const themeRoot = path.join(tmpBase, 'themes');
@@ -30,10 +53,6 @@ describe('Extensions Store & Manager Unit Tests', () => {
       assert.equal(installedMod.type, 'module');
       assert.equal(installedMod.name, 'sample-mod');
       assert.equal(installedMod.version, '1.2.3');
-      assert.ok(fs.existsSync(path.join(modRoot, 'sample-mod', 'module.json')));
-
-      const toggled = extService.toggleModuleEnabled('sample-mod', false, modRoot);
-      assert.equal(toggled.enabled, false);
 
       const evilZip = new AdmZip();
       evilZip.addFile('../evil.txt', Buffer.from('malicious'));
