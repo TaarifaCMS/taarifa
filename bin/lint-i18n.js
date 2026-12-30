@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 const fs = require('node:fs');
 const path = require('node:path');
-const { getDictionary, SUPPORTED_LOCALES } = require('../core/i18n/loader');
+const { getDictionary } = require('../core/i18n/loader');
+const SUPPORTED_LOCALES = ['en', 'ru', 'sr', 'sr-Latn'];
 
 const ROOT = path.resolve(__dirname, '..');
 
