@@ -1,0 +1,75 @@
+<div class="page-head">
+  <h1>🗑️ <%= t('admin.trash_heading') %> (<%= items.length %>)</h1>
+  <div class="page-head-actions">
+    <% if (items.length > 0 && currentUser && currentUser.role === 'admin') { %>
+      <button type="button" id="emptyTrashBtn" class="ta-btn ta-btn-danger ta-btn-sm" data-trash-type="<%= selectedType %>">
+        🔥 <%= t('admin.trash_empty_btn') %>
+      </button>
+    <% } %>
+  </div>
+</div>
+
+<div class="card">
+  <div class="ta-flex-between ta-mb-12" style="flex-wrap:wrap; gap:10px;">
+    <p class="ta-muted ta-m-0"><%= t('admin.trash_desc') %></p>
+    <select id="trashTypeFilter" class="ta-articles-select" style="max-width:240px;">
+      <option value=""><%= t('admin.trash_filter_all') %></option>
+      <% (providers || []).forEach(p => { %>
+        " 
+          <%= t(p.labelKey) %>
+        </option>
+      <% }) %>
+    </select>
+  </div>
+
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th><%= t('admin.col_title') %></th>
+          <th><%= t('admin.trash_col_type') %></th>
+          <th><%= t('admin.trash_col_deleted_at') %></th>
+          <th><%= t('admin.col_actions') %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (!items || items.length === 0) { %>
+          <tr>
+            <td colspan="5" class="ta-muted" style="text-align:center; padding:24px;">
+              <%= t('admin.trash_is_empty') %>
+            </td>
+          </tr>
+        <% } %>
+        <% (items || []).forEach(it => { %>
+          <tr>
+            <td><%= it.id %></td>
+            <td>
+              <strong><%= it.title %></strong>
+              <% if (it.subtitle) { %>
+                <div class="ta-muted" style="font-size:12px;"><%= it.subtitle %></div>
+              <% } %>
+            </td>
+            <td><span class="ta-badge ta-badge-neutral"><%= t(it.labelKey) %></span></td>
+            <td class="ta-nowrap"><%= it.trashedAt ? formatDate(it.trashedAt) : '—' %></td>
+            <td>
+              <div class="table-actions">
+                "
+                        data-id="<%= it.id %>">
+                  ↩ <%= t('admin.btn_restore') %>
+                </button>
+                "
+                        data-id="<%= it.id %>"
+                        data-title="<%= it.title %>">
+                  <%= t('admin.btn_delete_permanent') %>
+                </button>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script src="/admin/js/modules/trash.js"></script>

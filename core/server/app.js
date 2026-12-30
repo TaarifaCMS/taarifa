@@ -16,6 +16,7 @@ const { initSettings } = require('../settings');
 const { initLanguages } = require('../languages');
 const { initCategories } = require('../categories');
 const { initMedia } = require('../media');
+const { initTrash } = require('../trash');
 const { requireAdminWeb, verifySameOrigin } = require('../auth/auth.middleware');
 const authRoutes = require('../auth/auth.routes');
 const usersRoutes = require('../auth/users.routes');
@@ -48,6 +49,7 @@ async function createApp(options = {}) {
   initLanguages(context);
   initCategories(context);
   initMedia(context);
+  initTrash(context);
   context.ai = createAiManager();
 
   context.logger = logger;

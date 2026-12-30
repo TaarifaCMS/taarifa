@@ -1,0 +1,79 @@
+paths:
+  /trash:
+    x-eov-operation-handler: trash.api.controller
+    get:
+      summary: List all trashed items across registered providers
+      operationId: listTrashedItems
+      x-eov-operation-handler: trash.api.controller
+      x-roles: [admin, moderator]
+      tags: [Trash]
+      parameters:
+        - name: type
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Trashed items list
+    delete:
+      summary: Permanently delete all trashed items
+      operationId: emptyTrash
+      x-eov-operation-handler: trash.api.controller
+      x-roles: [admin]
+      tags: [Trash]
+      parameters:
+        - name: type
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Trash emptied
+
+  /trash/{type}/{id}/restore:
+    x-eov-operation-handler: trash.api.controller
+    post:
+      summary: Restore trashed item back to drafts
+      operationId: restoreTrashedItem
+      x-eov-operation-handler: trash.api.controller
+      x-roles: [admin, moderator]
+      tags: [Trash]
+      parameters:
+        - name: type
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Item restored
+
+  /trash/{type}/{id}:
+    x-eov-operation-handler: trash.api.controller
+    delete:
+      summary: Permanently delete a single trashed item
+      operationId: purgeTrashedItem
+      x-eov-operation-handler: trash.api.controller
+      x-roles: [admin, moderator]
+      tags: [Trash]
+      parameters:
+        - name: type
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Item permanently deleted

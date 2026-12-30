@@ -321,3 +321,14 @@ export interface SystemLogsControllerInterface {
 
 }
 
+export interface TrashControllerInterface {
+  listTrashedItems(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  emptyTrash(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  restoreTrashedItem(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  purgeTrashedItem(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
+
+}
+

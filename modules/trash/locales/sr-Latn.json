@@ -1,0 +1,18 @@
+{
+  "admin": {
+    "trash_menu": "Korpa",
+    "trash_heading": "Korpa",
+    "trash_desc": "Ovde se čuvaju obrisane stavke. Možete ih vratiti u nacrte ili trajno obrisati.",
+    "trash_filter_all": "Svi tipovi sadržaja",
+    "trash_col_type": "Tip",
+    "trash_col_deleted_at": "Premešteno u korpu",
+    "trash_is_empty": "Korpa je prazna.",
+    "trash_empty_btn": "Isprazni korpu",
+    "trash_type_article": "Članak",
+    "trash_restored_ok": "Stavka je vraćena u nacrte",
+    "trash_purged_ok": "Stavka je trajno obrisana",
+    "trash_emptied_ok": "Korpa je ispražnjena",
+    "trash_confirm_purge": "Trajno obrisati «{title}»? Ova radnja se ne može opozvati.",
+    "trash_confirm_empty": "Trajno obrisati sve stavke iz korpe? Ova radnja se ne može opozvati."
+  }
+}

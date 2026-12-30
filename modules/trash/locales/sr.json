@@ -1,0 +1,18 @@
+{
+  "admin": {
+    "trash_menu": "Корпа",
+    "trash_heading": "Корпа",
+    "trash_desc": "Овде се чувају обрисане ставке. Можете их вратити у нацрте или трајно обрисати.",
+    "trash_filter_all": "Сви типови садржаја",
+    "trash_col_type": "Тип",
+    "trash_col_deleted_at": "Премештено у корпу",
+    "trash_is_empty": "Корпа је празна.",
+    "trash_empty_btn": "Испразни корпу",
+    "trash_type_article": "Чланак",
+    "trash_restored_ok": "Ставка је враћена у нацрте",
+    "trash_purged_ok": "Ставка је трајно обрисана",
+    "trash_emptied_ok": "Корпа је испражњена",
+    "trash_confirm_purge": "Трајно обрисати «{title}»? Ова радња се не може опозвати.",
+    "trash_confirm_empty": "Трајно обрисати све ставке из корпе? Ова радња се не може опозвати."
+  }
+}

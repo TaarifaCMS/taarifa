@@ -49,6 +49,30 @@ function init(app, context) {
     }
   });
 
+  if (context.trash) {
+    context.trash.registerProvider('article', {
+      labelKey: 'admin.trash_type_article',
+      async listTrashed() {
+        const all = await articlesService.listForAdmin(500);
+        return all
+          .filter((a) => Number(a.state) === -2)
+          .map((a) => ({
+            id: a.id,
+            title: a.title,
+            subtitle: a.rubric || '',
+            trashedAt: a.modified || a.created,
+            editUrl: `/admin/articles/${a.id}/edit`
+          }));
+      },
+      async restore(id, ctx) {
+        return articlesService.setArticleState(id, 0, ctx);
+      },
+      async purge(id, ctx) {
+        return articlesService.deleteArticle(id, ctx, { permanent: true });
+      }
+    });
+  }
+
   if (context.registry) {
     context.registry.add('shellData', 'articles', async ({ res, lang, cfg }) => {
       try {

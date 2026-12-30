@@ -1,0 +1,18 @@
+{
+  "admin": {
+    "trash_menu": "Trash",
+    "trash_heading": "Trash",
+    "trash_desc": "Deleted items are stored here. You can restore them to drafts or delete them permanently.",
+    "trash_filter_all": "All content types",
+    "trash_col_type": "Type",
+    "trash_col_deleted_at": "Moved to trash",
+    "trash_is_empty": "Trash is empty.",
+    "trash_empty_btn": "Empty trash",
+    "trash_type_article": "Article",
+    "trash_restored_ok": "Item restored to drafts",
+    "trash_purged_ok": "Item permanently deleted",
+    "trash_emptied_ok": "Trash emptied",
+    "trash_confirm_purge": "Permanently delete «{title}»? This action cannot be undone.",
+    "trash_confirm_empty": "Permanently delete all items in Trash? This action cannot be undone."
+  }
+}

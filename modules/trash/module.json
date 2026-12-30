@@ -1,0 +1,17 @@
+{
+  "name": "trash",
+  "version": "1.0.0",
+  "enabled": true,
+  "order": 95,
+  "adminMenu": [
+    {
+      "section": "content",
+      "tab": "trash",
+      "href": "/admin/trash",
+      "icon": "🗑️",
+      "labelKey": "admin.trash_menu",
+      "roles": ["admin", "moderator"],
+      "order": 90
+    }
+  ]
+}
