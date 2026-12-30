@@ -1,7 +1,7 @@
 const express = require('express');
 const TrashApiController = require('./trash.api.controller');
 const { requireRole } = require('../../core/auth/auth.middleware');
-const { renderModuleAdminPage } = require('../../core/theme-engine/adminModuleRenderer');
+const { renderModuleAdminPage } = require('../../core/theme-engine/viewRenderer');
 
 const adminRouter = express.Router();
 
