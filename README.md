@@ -12,7 +12,7 @@
   - Ядро (`core/`) способно запускаться и работать **при полном отсутствии модулей** (`modules/`).
   - Любой модуль можно включить/отключить в `module.json` или физически удалить его папку с диска без поломки ядра и соседних модулей.
 - **Joomla-подход к расширениям и контрактам:**
-  - Расширяемые менеджеры ядра (`CategoryManager`, `MediaManager`, `AiManager`, `LoggerManager`) с валидацией контрактов и безопасным откатом (`fallback`) на базовую реализацию при сбое кастомного провайдера или транспорта.
+  - Расширяемые менеджеры ядра (`CategoryManager`, `MediaManager`, `AiManager`, `LoggerManager`, `TrashManager`) с валидацией контрактов и безопасным откатом (`fallback`) на базовую реализацию при сбое кастомного провайдера или транспорта.
   - Реестр слотов и хуков (`context.registry`): `shellData`, `adminTopbarModules`, `contentTags`.
   - Позиционные модули (`position_modules`) вместо легаси-«виджетов».
   - Сменные темы оформления (`themes/default`, `themes/editorial-clean`) с поддержкой переопределения шаблонов модулей (Joomla Template Overrides).
@@ -47,6 +47,7 @@ taarifa/
 │   ├── media/              # MediaManager и локальный адаптер загрузки файлов
 │   ├── module-loader/      # Автообнаружение и монтирование модулей
 │   ├── server/             # Express-приложение, обработка ошибок (AppError), asyncHandler
+│   ├── trash/              # TrashManager и реестр провайдеров корзины
 │   ├── settings/           # Глобальные настройки сайта
 │   ├── spec/               # Базовая OpenAPI-спецификация ядра и codegen.js
 │   ├── tests/              # Тесты ядра, страж модульности и тесты изоляции модулей
@@ -57,7 +58,7 @@ taarifa/
 ├── modules/                # Подключаемые функциональные модули
 │   ├── ai-seo/             # AI-аудит и генерация SEO-метаданных
 │   ├── ai-translator/      # AI-переводчик контента, настройки LLM и очередь задач
-│   ├── articles/           # Статьи, редактор с вкладками переводов, полнотекстовый поиск, RSS
+│   ├── articles/           # Статьи, редактор с вкладками переводов, расписание (publish_up/down), полнотекстовый поиск, RSS
 │   ├── banners/            # Рекламные слоты и баннеры
 │   ├── comments/           # Комментарии читателей и модерация
 │   ├── configurator/       # Конфигуратор позиционных модулей, пресетов (presets/) и ZIP-экспорт/импорт
@@ -65,7 +66,8 @@ taarifa/
 │   ├── menus/              # Многоуровневые навигационные меню
 │   ├── polls/              # Опросы читателей и голосование
 │   ├── stats/              # Аналитика просмотров и экспорт в CSV
-│   └── system-logs/        # Просмотр системных логов, фильтрация и политика хранения
+│   ├── system-logs/        # Просмотр системных логов, фильтрация и политика хранения
+│   └── trash/              # Единая корзина удалённых материалов с восстановлением и очисткой
 ├── public/                 # Публичная статика (ассеты админки, uploads, vendor)
 └── themes/                 # Сменные темы оформления публичной части сайта (default, editorial-clean)
 ```
@@ -114,6 +116,9 @@ npm test
 # Проверка архитектурных границ (отсутствие жёстких импортов)
 npm run test:modularity
 
+# Проверка консистентности словарей (en, ru, sr, sr-Latn)
+npm run lint:i18n:check
+
 # Тесты отдельного модуля
 npm run test:module -- articles
 ```
@@ -132,7 +137,7 @@ npm run test:module -- articles
   - Хуки и слоты UI: `context.registry.add('shellData' | 'adminTopbarModules' | 'contentTags', 'moduleName', fn)`.
   - Логирование и внешние хранилища логов: `context.logger.child('moduleName')` и `context.logger.registerTransport('elastic' | 'db', adapter)` (с методами `write(entry)`, опциональными `query(filters)` и `cleanup(retentionDays)`).
   - AI-обработчики: `context.ai.registerHandler(entityType, fn)`, `hasHandler(entityType)`, `translateEntity(...)`.
-  - Провайдеры категорий и медиа: `context.categories.registerProvider(...)`, `context.media.registerAdapter(...)`.
+  - Провайдеры категорий, медиа и корзины: `context.categories.registerProvider(...)`, `context.media.registerAdapter(...)`, `context.trash.registerProvider(...)`.
 
 ### 2. Единая Joomla-терминология
 - В коде, БД, API и UI **не используется** слово «виджет» (`widget`).
