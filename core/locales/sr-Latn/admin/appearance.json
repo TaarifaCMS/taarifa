@@ -69,6 +69,16 @@
     "themes_err_activate": "Greška pri aktivaciji teme",
     "themes_file_saved": "Datoteka je sačuvana",
     "themes_design_saved": "Raspored i dizajn su sačuvani",
-    "themes_err_clone": "Greška pri kloniranju"
+    "themes_err_clone": "Greška pri kloniranju",
+    "themes_slot_label_logo_top": "Logotip sajta",
+    "themes_slot_label_auth_top": "Profil i jezik",
+    "themes_slot_label_header_nav": "Glavni meni",
+    "themes_slot_label_left": "Leva kolona",
+    "themes_slot_label_component": "Sadržaj stranice (Komponenta)",
+    "themes_slot_label_right": "Desna kolona",
+    "themes_slot_label_bottom": "Donji blok",
+    "themes_slot_label_footer_left": "Podnožje (levo)",
+    "themes_slot_label_footer_center": "Podnožje (centar)",
+    "themes_slot_label_footer_right": "Podnožje (desno)"
   }
 }

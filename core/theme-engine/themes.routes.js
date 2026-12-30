@@ -21,7 +21,8 @@ const ctrl = wrapController({
       activeTab: 'themes',
       themes,
       currentTheme: currentThemeObj,
-      fileData
+      fileData,
+      themeConfig: themesService.getThemeConfig(currentThemeObj.name)
     });
   }
 });

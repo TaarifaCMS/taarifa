@@ -69,6 +69,16 @@
     "themes_err_activate": "Error activating theme",
     "themes_file_saved": "File saved",
     "themes_design_saved": "Layout and design saved",
-    "themes_err_clone": "Error cloning theme"
+    "themes_err_clone": "Error cloning theme",
+    "themes_slot_label_logo_top": "Logo",
+    "themes_slot_label_auth_top": "User & Language",
+    "themes_slot_label_header_nav": "Main Navigation",
+    "themes_slot_label_left": "Left Sidebar",
+    "themes_slot_label_component": "Page Content (Component)",
+    "themes_slot_label_right": "Right Sidebar",
+    "themes_slot_label_bottom": "Bottom Banner / Block",
+    "themes_slot_label_footer_left": "Footer Left",
+    "themes_slot_label_footer_center": "Footer Center",
+    "themes_slot_label_footer_right": "Footer Right"
   }
 }

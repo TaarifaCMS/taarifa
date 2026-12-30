@@ -29,9 +29,6 @@
 <%- include('./_zip-modal') %>
 <%- include('./_clone-modal', { currentTheme }) %>
 
-<script id="themeEditorConfig" type="application/json"><%- JSON.stringify({
-  themeName: currentTheme.name,
-  filePath: fileData.filePath
-}) %></script>
+<script id="themeEditorConfig" type="application/json"><%- JSON.stringify({ themeName: currentTheme.name, filePath: fileData.filePath, themeConfig: typeof themeConfig !== 'undefined' ? themeConfig : null }) %></script>
 <script src="/admin/js/modules/themes.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '1' %>"></script>
 <script src="/admin/js/modules/themes-code-import.js?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '1' %>"></script>

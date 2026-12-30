@@ -72,9 +72,10 @@
     ];
   }
 
-  let currentThemeConfig = {
-    layoutRows: getDefaultRows()
-  };
+  const initialCfg = (context && context.themeConfig && Array.isArray(context.themeConfig.layoutRows) && context.themeConfig.layoutRows.length > 0)
+    ? context.themeConfig
+    : { layoutRows: getDefaultRows() };
+  let currentThemeConfig = JSON.parse(JSON.stringify(initialCfg));
 
   function switchMode(mode) {
     const isGrid = mode === 'grid';
@@ -106,7 +107,13 @@
         const pct = Math.max(5, Number(col.percent) || 0);
         const isCore = Boolean(col.isCore || col.slot === 'component');
         const bg = col.color || PALETTE[(rIdx + cIdx) % PALETTE.length];
-        const label = isCore ? '📄 component' : (col.slot || 'slot');
+        const slotKey = "admin.themes_slot_label_" + String(col.slot || "").trim();
+        const translatedSlot = t(slotKey);
+        const humanName = (translatedSlot && translatedSlot !== slotKey) ? translatedSlot : "";
+        const rawSlot = String(col.slot || "slot");
+        const label = isCore
+          ? ("📄 " + (humanName ? humanName + " [" + rawSlot + "]" : rawSlot))
+          : (humanName ? humanName + " [" + rawSlot + "]" : rawSlot);
 
         return `
           <div class="ta-mini-col ${isCore ? 'is-core' : ''}"
@@ -374,8 +381,9 @@
 
   });
 
-  renderLayoutCanvas();
-  if (window.TaarifaApi) {
+  function bootThemesGrid() {
+    renderLayoutCanvas();
+    if (window.TaarifaApi) {
     window.TaarifaApi.get('/api/v1/themes/' + encodeURIComponent(themeName) + '/file?filePath=theme.json')
       .then(data => {
         if (!data || !data.content) return;
@@ -395,6 +403,12 @@
         renderLayoutCanvas();
       })
       .catch(() => {});
+    }
+  }
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', bootThemesGrid);
+  } else {
+    bootThemesGrid();
   }
 
   const gridForm = document.getElementById('gridForm');
