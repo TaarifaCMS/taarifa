@@ -99,7 +99,7 @@ function resolveConnectionMeta(overrides = {}, savedCfg = {}) {
 
   const rawBase = customOverride || String(providerMeta.baseUrl || providerMeta.endpoint || '').trim();
   const baseUrl = rawBase.replace(/\/+$/, '');
-  const model = String(overrides.ai_model ?? savedCfg.ai_model ?? providerMeta.defaultModel ?? '').trim();
+  const model = String(overrides.ai_model ?? savedCfg.ai_model ?? providerMeta.defaultModel ?? '').trim().replace(/^models\//, '');
 
   const rawKey = String(overrides.ai_api_key || '').trim();
   const decryptedSaved = decryptSecret(savedCfg.ai_api_key || '');
@@ -109,6 +109,7 @@ function resolveConnectionMeta(overrides = {}, savedCfg = {}) {
     enabled: savedCfg.ai_translator_enabled === '1',
     seoEnabled: savedCfg.ai_seo_enabled === '1',
     provider,
+    providerMeta,
     protocol,
     protocolMeta,
     baseUrl,

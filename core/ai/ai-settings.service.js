@@ -188,37 +188,63 @@ async function fetchAvailableModels(overrides = {}) {
   const savedCfg = await settingsService.getSettings();
   const conn = resolveConnectionMeta(overrides, savedCfg);
 
+  if (Array.isArray(conn.providerMeta?.models) && conn.providerMeta.models.length > 0 && !overrides.ai_custom_endpoint && !savedCfg.ai_custom_endpoint) {
+    return { models: [...conn.providerMeta.models] };
+  }
+
   if (!conn.apiKey) throw new BadRequestError({ code: 'ai_api_key_missing' });
   if (!conn.baseUrl) throw new BadRequestError({ code: 'ai_endpoint_missing' });
 
   const modelsPath = conn.protocolMeta.modelsPath || '/models';
-  const { url, headers } = buildAuthRequest(conn.protocolMeta, conn.apiKey, `${conn.baseUrl}${modelsPath}`);
+  const collected = [];
+  let pageToken = '';
+  let afterId = '';
 
-  const fetchOpts = { method: 'GET', headers };
-  if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
-    fetchOpts.signal = AbortSignal.timeout(20_000);
+  for (let page = 0; page < 10; page++) {
+    const urlObj = new URL(`${conn.baseUrl}${modelsPath}`);
+    if (pageToken) urlObj.searchParams.set('pageToken', pageToken);
+    if (afterId) urlObj.searchParams.set('after_id', afterId);
+
+    const { url, headers } = buildAuthRequest(conn.protocolMeta, conn.apiKey, urlObj.toString());
+    const fetchOpts = { method: 'GET', headers };
+    if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
+      fetchOpts.signal = AbortSignal.timeout(20_000);
+    }
+
+    const res = await fetch(url, fetchOpts);
+    const data = await parseHttpJson(res);
+    if (!res.ok) {
+      throw new BadRequestError({
+        code: 'ai_provider_error',
+        params: { detail: data?.error?.message || `HTTP ${res.status}` }
+      });
+    }
+
+    if (Array.isArray(data?.data)) {
+      for (const m of data.data) {
+        const id = m.id || m.name;
+        if (id) collected.push(String(id).replace(/^models\//, ''));
+      }
+      if (data.has_more && data.last_id) {
+        afterId = String(data.last_id);
+        continue;
+      }
+    } else if (Array.isArray(data?.models)) {
+      for (const m of data.models) {
+        if (!Array.isArray(m.supportedGenerationMethods) || m.supportedGenerationMethods.includes('generateContent')) {
+          const cleanName = String(m.name || '').replace(/^models\//, '');
+          if (cleanName) collected.push(cleanName);
+        }
+      }
+      if (data.nextPageToken) {
+        pageToken = String(data.nextPageToken);
+        continue;
+      }
+    }
+    break;
   }
 
-  const res = await fetch(url, fetchOpts);
-  const data = await parseHttpJson(res);
-  if (!res.ok) {
-    throw new BadRequestError({
-      code: 'ai_provider_error',
-      params: { detail: data?.error?.message || `HTTP ${res.status}` }
-    });
-  }
-
-  let models = [];
-  if (Array.isArray(data?.data)) {
-    models = data.data.map((m) => m.id || m.name).filter(Boolean);
-  } else if (Array.isArray(data?.models)) {
-    models = data.models
-      .filter((m) => !Array.isArray(m.supportedGenerationMethods) || m.supportedGenerationMethods.includes('generateContent'))
-      .map((m) => String(m.name || '').replace(/^models\//, ''))
-      .filter(Boolean);
-  }
-
-  return { models: [...new Set(models)].sort() };
+  return { models: [...new Set(collected)].sort() };
 }
 
 async function testConnection(body = {}) {

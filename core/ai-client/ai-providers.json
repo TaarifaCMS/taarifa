@@ -47,7 +47,13 @@
     "vertex": {
       "label": "Google Vertex AI Express",
       "protocol": "gemini-generate",
-      "baseUrl": "https://aiplatform.googleapis.com/v1/publishers/google"
+      "baseUrl": "https://aiplatform.googleapis.com/v1/publishers/google",
+      "models": [
+        "gemini-2.5-pro",
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-lite",
+        "gemini-2.0-flash"
+      ]
     },
     "custom": {
       "label": "Custom / Local LLM (Ollama, vLLM, etc.)",

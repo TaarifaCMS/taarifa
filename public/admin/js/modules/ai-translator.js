@@ -106,7 +106,20 @@
     return payload;
   }
 
+  function syncProviderModelsUi(code) {
+    const p = providers[code];
+    const btn = document.getElementById("aiLoadModelsBtn");
+    const hasStaticModels = Boolean(p && Array.isArray(p.models) && p.models.length > 0);
+    if (btn) {
+      btn.disabled = hasStaticModels;
+    }
+    if (hasStaticModels) {
+      showModelDropdown(p.models);
+    }
+  }
+
   if (providerSelect) {
+    syncProviderModelsUi(providerSelect.value);
     providerSelect.addEventListener("change", () => {
       const p = providers[providerSelect.value];
       if (!p) return;
@@ -115,7 +128,12 @@
         endpointInput.value = "";
         endpointInput.placeholder = p.baseUrl || "";
       }
-      showManualModelInput(false);
+      if (Array.isArray(p.models) && p.models.length > 0) {
+        syncProviderModelsUi(providerSelect.value);
+      } else {
+        syncProviderModelsUi(providerSelect.value);
+        showManualModelInput(false);
+      }
     });
   }
 

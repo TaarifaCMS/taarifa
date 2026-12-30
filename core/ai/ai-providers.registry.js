@@ -31,7 +31,7 @@ const FALLBACK_REGISTRY = {
     openrouter: { label: 'OpenRouter', protocol: 'openai-chat', baseUrl: 'https://openrouter.ai/api/v1' },
     anthropic: { label: 'Anthropic (Claude)', protocol: 'anthropic-messages', baseUrl: 'https://api.anthropic.com/v1' },
     gemini: { label: 'Google Gemini (AI Studio)', protocol: 'gemini-generate', baseUrl: 'https://generativelanguage.googleapis.com/v1beta' },
-    vertex: { label: 'Google Vertex AI Express', protocol: 'gemini-generate', baseUrl: 'https://aiplatform.googleapis.com/v1/publishers/google' },
+    vertex: { label: 'Google Vertex AI Express', protocol: 'gemini-generate', baseUrl: 'https://googleapis.com, models: ["gemini-2.5-pro","gemini-2.5-flash","gemini-2.5-flash-lite","gemini-2.0-flash"] },
     custom: { label: 'Custom / Local LLM', protocol: 'openai-chat', baseUrl: '' }
   }
 };
