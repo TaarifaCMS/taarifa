@@ -201,7 +201,7 @@
       delBtn.disabled = true;
       try {
         const suffix = isPermanent ? '?permanent=1' : '';
-        await window.TaarifaApi.delete('/api/v1/articles/' + id + suffix);
+        await window.TaarifaApi.del('/api/v1/articles/' + id + suffix);
         if (window.TaarifaToast) {
           window.TaarifaToast.success(t(isPermanent ? 'admin.articles_deleted' : 'admin.articles_trashed'));
         }
