@@ -190,7 +190,7 @@
         const lang = document.getElementById('createCatLang')?.value || 'ru';
         const introVal = createForm?.querySelector('[name="intro_text"]')?.value || '';
         const descVal = createForm?.querySelector('[name="description"]')?.value || '';
-        const res = await window.TaarifaApi.post(`/api/v1/ai-seo/categories/0`, {
+        const res = await window.TaarifaApi.post(`/api/v1/ai/seo/category/0`, {
           lang,
           async: false,
           preview: true,
@@ -223,7 +223,7 @@
       editSeoBtn.disabled = true;
       try {
         const lang = document.getElementById('ecLanguage')?.value || 'ru';
-        const res = await window.TaarifaApi.post(`/api/v1/ai-seo/categories/${catId}`, {
+        const res = await window.TaarifaApi.post(`/api/v1/ai/seo/category/${catId}`, {
           lang,
           async: false,
           preview: true,

@@ -277,7 +277,7 @@
 
   async function loadAudit() {
     try {
-      auditData = await window.TaarifaApi.get("/api/v1/ai-seo/audit");
+      auditData = await window.TaarifaApi.get("/api/v1/ai/seo/audit");
       renderAll();
     } catch (err) {
       if (window.TaarifaToast) window.TaarifaToast.error(err.message || t("admin.ai_err_load_list"));
@@ -394,7 +394,7 @@
     const btn = e.currentTarget;
     btn.disabled = true;
     try {
-      await window.TaarifaApi.post("/api/v1/ai-seo/homepage", {});
+      await window.TaarifaApi.post("/api/v1/ai/seo/homepage", {});
       if (window.TaarifaToast) window.TaarifaToast.success(t("admin.ai_seo_generated_toast"));
       await loadAudit();
     } catch (err) {
@@ -417,7 +417,7 @@
     const btn = e.currentTarget;
     btn.disabled = true;
     try {
-      const res = await window.TaarifaApi.post("/api/v1/ai-seo/batch", { items: selected });
+      const res = await window.TaarifaApi.post("/api/v1/ai/seo/batch", { items: selected });
       if (window.TaarifaToast) {
         window.TaarifaToast.success(t("admin.ai_seo_batch_queued", { count: res.count || selected.length }));
       }
@@ -436,8 +436,8 @@
       const id = btn.dataset.id;
       const lang = btn.dataset.lang;
       const endpoint = type === "category"
-        ? "/api/v1/ai-seo/categories/" + id
-        : (type === "poll" ? "/api/v1/ai-seo/polls/" + id : "/api/v1/ai-seo/articles/" + id);
+        ? "/api/v1/ai/seo/category/" + id
+        : (type === "poll" ? "/api/v1/ai/seo/poll/" + id : "/api/v1/ai/seo/article/" + id);
 
       btn.disabled = true;
       try {

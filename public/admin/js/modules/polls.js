@@ -252,7 +252,7 @@
     seoBtn.disabled = true;
     try {
       const lang = document.getElementById('pollLangSelect')?.value || 'ru';
-      const res = await window.TaarifaApi.post(`/api/v1/ai-seo/polls/${pollId}`, { lang, async: false });
+      const res = await window.TaarifaApi.post(`/api/v1/ai/seo/poll/${pollId}`, { lang, async: false });
       if (res && res.seo) {
         const mt = document.getElementById('pollMetaTitleInput');
         const md = document.getElementById('pollMetaDescInput');
