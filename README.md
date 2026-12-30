@@ -165,3 +165,46 @@ npm run test:module -- articles
 ### 5. Contract-First API и локализация
 - Любой новый API-эндпоинт сначала описывается в `spec/*.openapi.yaml` с указанием `x-eov-operation-handler` и `x-roles`, после чего запускается `node core/spec/codegen.js`.
 - Запрещено хардкодить пользовательские строки в контроллерах и шаблонах — все тексты должны быть вынесены в словари `locales/{en,ru,sr,sr-Latn}.json` с идентичным набором ключей во всех 4 локалях.
+
+---
+
+### 6. Разработка внешних расширений для каталога (`TaarifaCMS/taarifa-extensions`)
+
+Каждый внешний модуль или тема оформляется как **отдельный публичный GitHub-репозиторий** (например, `taarifa-module-<name>` или `taarifa-theme-<name>`) и публикуется в общем реестре [`TaarifaCMS/taarifa-extensions`](https://github.com).
+
+#### Требования к репозиторию внешнего модуля
+1. **Файлы в корне репозитория:** при установке из реестра (`github:owner/repo@vX.Y.Z`) CMS копирует содержимое корня репозитория в `modules/<name>/` (автоматически игнорируя `.git/`, `.github/`, `tests/`, `README.md`, `LICENSE` и `package-lock.json`).
+2. **Манифест `module.json`:**
+   - Обязательные поля: `name`, `title`, `version` (строгий SemVer `X.Y.Z`), `enabled: true`, `order`, `adminMenu` (массив объектов `{ section, tab, href, labelKey, icon, roles, order }`).
+   - Если у модуля есть миграции БД, укажите `"hasMigrations": true`.
+3. **Точка входа `index.js`:**
+   - Должна экспортировать `{ init(app, context), adminRouter?, publicRouter? }`.
+   - Запрещено импортировать `express` или модули ядра напрямую — используйте переданный `context` (`db`, `services`, `apiControllers`, `logger`, `registry`) и опциональный `try { express = require('express'); } catch {}` для автономных тестов без `node_modules`.
+4. **Contract-First OpenAPI (`spec/<name>.openapi.yaml`):**
+   - Загрузчик OpenAPI автоматически добавляет префикс `/api/v1` ко всем путям из спеки — описывайте пути начиная с `/<name>` (например, `/redirects`, а не `/api/v1/redirects`).
+   - Каждый эндпоинт **обязан** содержать `operationId`, `x-eov-operation-handler` (например, `<name>.api.controller`) и `x-roles`.
+   - Контроллер регистрируется в `init()` через `context.apiControllers.register('<name>.api.controller', controller)`.
+5. **База данных и миграции (`migrations/<13-digit-timestamp>_<name>.js`):**
+   - Не переопределяйте и не удаляйте базовые таблицы ядра (`core_schema.js`). Если расширяете таблицу ядра, используйте идемпотентные `ALTER TABLE ... ADD COLUMN IF NOT EXISTS`.
+   - Используйте `db.t('table_name')` в SQL-запросах и префикс `(pgm.options && pgm.options.prefix) || process.env.DB_PREFIX || 'tf_'` в миграциях.
+6. **Локализация (`locales/{en,ru,sr,sr-Latn}.json`) и тесты (`tests/*.test.js`):**
+   - Все 4 словаря обязаны иметь идентичный набор ключей.
+   - Настройте GitHub Actions (`.github/workflows/release.yml`) для прогона `node --test` и автоматической сборки релизного `.zip`-архива при пуше тега `vX.Y.Z`.
+
+#### Публикация в реестре `TaarifaCMS/taarifa-extensions`
+1. Создайте Git-тег `vX.Y.Z` в репозитории расширения и дождитесь сборки релиза.
+2. Добавьте (или обновите) карточку `entries/<id>.json` в репозитории `TaarifaCMS/taarifa-extensions`:
+   ```json
+   {
+     "id": "redirects",
+     "type": "module",
+     "name": "redirects",
+     "title": "Redirects & 404 Monitor",
+     "version": "1.0.3",
+     "category": "SEO & Traffic",
+     "author": "Taarifa Core Team",
+     "description": "Manage 301/302 URL redirects and capture 404 Not Found hits in real time.",
+     "source": "github:TaarifaCMS/taarifa-module-redirects@v1.0.3"
+   }
+   ```
+3. После слияния в `main` GitHub Action автоматически обновит `CATALOG.md` и `catalog.json`.
