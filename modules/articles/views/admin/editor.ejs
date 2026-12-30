@@ -106,9 +106,7 @@
     </label>
     <label><%= t('editor.field_rubric') %>
       <select name="catid" required>
-        <% if (article && article.catid === 0) { %>
-          <option value="0" selected><%= t('editor.cat_info_page') %></option>
-        <% } %>
+        <option value="0" <%= (article && Number(article.catid) === 0) ? 'selected' : '' %>><%= t('editor.cat_info_page') %></option>
         <% categories.forEach(cat => { %>
           <option value="<%= cat.id %>" <%= (article && article.catid === cat.id) ? 'selected' : '' %>><%= cat.title %></option>
         <% }) %>
