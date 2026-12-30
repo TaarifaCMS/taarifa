@@ -22,7 +22,7 @@
 
       try {
         const saved = await saveArticleRecord();
-        window.location.href = Number(saved.catid) === 0 ? '/admin/info-pages' : '/admin';
+        window.location.href = '/admin';
       } catch (err) {
         if (statusEl) {
           statusEl.textContent = err.message || t('editor.err_save_article');

@@ -13,7 +13,6 @@ const {
   findAllForAdmin,
   findByIssue,
   findByAlias,
-  findAllInfoPagesForAdmin
 } = readRepo;
 
 async function findTranslationsByArticleId(articleId) {
@@ -329,7 +328,6 @@ module.exports = {
   findTranslationByLang,
   upsertTranslation,
   findByAlias,
-  findAllInfoPagesForAdmin,
   incrementHits,
   create,
   update,

@@ -471,26 +471,6 @@ async function findByAlias(slugOrAlias, lang = 'en') {
   return rows[0] || null;
 }
 
-async function findAllInfoPagesForAdmin() {
-  const { rows } = await db.query(
-    `SELECT a.id,
-            COALESCE(tr_orig.title, '') AS title,
-            COALESCE(tr_orig.slug, '') AS slug,
-            COALESCE(tr_orig.slug, '') AS alias,
-            a.state,
-            a.created,
-            a.modified,
-            l_orig.sef AS lang_sef,
-            l_orig.lang_code AS language
-     FROM ${db.t('articles')} a
-     JOIN ${db.t('languages')} l_orig ON l_orig.lang_id = a.original_language_id
-     LEFT JOIN ${db.t('article_translations')} tr_orig ON tr_orig.article_id = a.id AND tr_orig.language_id = a.original_language_id
-     WHERE a.catid = 0
-     ORDER BY a.id ASC`
-  );
-  return rows;
-}
-
 module.exports = {
   publicLanguageJoin,
   findLatest,
@@ -502,6 +482,5 @@ module.exports = {
   findById,
   findAllForAdmin,
   findByIssue,
-  findByAlias,
-  findAllInfoPagesForAdmin
+  findByAlias
 };

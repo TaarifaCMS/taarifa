@@ -65,17 +65,6 @@ async function listForAdmin(limit = 100) {
   return contentRepo.findAllForAdmin(limit);
 }
 
-async function listInfoPages(lang = null) {
-  if (!lang) {
-    return contentRepo.findAllInfoPagesForAdmin();
-  }
-  const [advertisers, contacts] = await Promise.all([
-    contentRepo.findByAlias('advertisers', lang),
-    contentRepo.findByAlias('contacts', lang)
-  ]);
-  return [advertisers, contacts].filter(Boolean);
-}
-
 async function getArticleById(id, lang = null, options = {}) {
   const article = await contentRepo.findById(Number(id), lang, options);
   if (!article) throw new NotFoundError({ code: 'article_not_found' });
@@ -142,7 +131,6 @@ module.exports = {
   deleteArticleTranslation,
   listArticles,
   listForAdmin,
-  listInfoPages,
   getArticleById,
   createArticle,
   setArticleState,

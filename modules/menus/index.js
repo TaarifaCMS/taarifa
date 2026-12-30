@@ -13,7 +13,7 @@ const webCtrl = wrapController({
     const ctx = req.app?.locals?.context;
     const articlesSvc = ctx?.services?.get('articles');
 
-    const [menuTypes, categories, articles, infoPages] = await Promise.all([
+    const [menuTypes, categories, articles] = await Promise.all([
       menusService.listMenuTypes(),
       ctx?.categories ? ctx.categories.listAll('articles') : [],
       articlesSvc && typeof articlesSvc.listForAdmin === 'function' ? articlesSvc.listForAdmin(100) : [],
@@ -33,7 +33,6 @@ const webCtrl = wrapController({
       menuItems,
       categories,
       articles,
-      infoPages,
       layoutSlots
     });
   }

@@ -123,8 +123,6 @@
     }
   });
 
-  bindAutoTitle('miTargetInfo', false);
-
 
   function openImportCategoriesModal() {
     const publishedCats = allCategories.filter(c => Number(c.published) !== 0);

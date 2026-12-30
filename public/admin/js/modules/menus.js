@@ -32,7 +32,6 @@
     const groups = {
       miCatGroup: type === 'category',
       miArticleGroup: type === 'article',
-      miInfoGroup: type === 'info_page',
       miArchiveGroup: type === 'archive',
       miUrlGroup: type === 'url'
     };
@@ -141,7 +140,6 @@
     let targetId = null;
     if (type === 'category') targetId = Number(getVal('miTargetCategory')) || null;
     else if (type === 'article') targetId = Number(getVal('miTargetArticle')) || null;
-    else if (type === 'info_page') targetId = Number(getVal('miTargetInfo')) || null;
     else if (type === 'archive') targetId = Number(getVal('miTargetYear')) || null;
 
     const payload = {
@@ -243,7 +241,6 @@
       setVal('miAlias', '');
       setVal('miTargetCategory', '');
       setVal('miTargetArticle', '');
-      setVal('miTargetInfo', '');
       setVal('miTargetYear', String(new Date().getFullYear()));
       setVal('miLink', '');
       setVal('miParentId', '0');
@@ -309,7 +306,6 @@
       setVal('miType', item.type || 'url');
       setVal('miTargetCategory', item.type === 'category' ? String(item.target_id || '') : '');
       setSelectedArticle(item.type === 'article' ? item.target_id : '', (item.type === 'article' && item.target_id) ? `#${item.target_id} — ${item.target_title || item.title || ''}` : '');
-      setVal('miTargetInfo', item.type === 'info_page' ? String(item.target_id || '') : '');
       setVal('miTargetYear', item.type === 'archive' ? String(item.target_id || new Date().getFullYear()) : String(new Date().getFullYear()));
       setVal('miParentId', String(item.parent_id || 0));
       setVal('miIcon', item.icon || '');

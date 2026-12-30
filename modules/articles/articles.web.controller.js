@@ -143,14 +143,6 @@ module.exports = wrapController({
     });
   },
 
-  async infoPagesAdmin(req, res) {
-    const pages = await articlesService.listInfoPages();
-    renderModuleAdminPage(req, res, 'articles', 'info-pages', {
-      activeTab: 'info-pages',
-      pages
-    });
-  },
-
   async homePage(req, res) {
     const ctx = req.app?.locals?.context;
     const issuesSvc = ctx?.services?.get('issues');

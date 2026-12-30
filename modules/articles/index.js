@@ -11,7 +11,6 @@ const adminRouter = express.Router();
 adminRouter.get('/', webCtrl.dashboardPage);
 adminRouter.get('/articles/new', webCtrl.articleEditorPage);
 adminRouter.get('/articles/:id/edit', webCtrl.articleEditorPage);
-adminRouter.get('/info-pages', requireRole('admin', 'moderator'), webCtrl.infoPagesAdmin);
 
 const publicRouter = express.Router();
 publicRouter.get('/', webCtrl.homePage);
@@ -36,7 +35,6 @@ function init(app, context) {
 
   context.services.register('articles', {
     listForAdmin: articlesService.listForAdmin,
-    listInfoPages: articlesService.listInfoPages,
     findById: contentRepo.findById,
     findByIssue: contentRepo.findByIssue,
     findUnassignedInPeriod: contentRepo.findUnassignedInPeriod,

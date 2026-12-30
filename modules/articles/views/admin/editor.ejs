@@ -10,7 +10,7 @@
 %>
 <%
   const isArticlePublished = article && Number(article.state) === 1 && (!article.translation_status || article.translation_status === 'published');
-  const backUrl = (article && Number(article.catid) === 0) ? '/admin/info-pages' : '/admin';
+  const backUrl = '/admin';
 
   const rawEnabledStr = String((typeof siteConfig !== 'undefined' && siteConfig?.enabled_languages) || '').trim();
   const enabledCodesList = rawEnabledStr
