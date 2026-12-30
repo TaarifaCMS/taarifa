@@ -1,7 +1,7 @@
 <div class="page-head">
   <h1>🗑️ <%= t('admin.trash_heading') %> (<%= items.length %>)</h1>
   <div class="page-head-actions">
-    <% if (items.length > 0 && currentUser && currentUser.role === 'admin') { %>
+    <% if (items.length > 0 && typeof adminUser !== 'undefined' && adminUser && adminUser.role === 'admin') { %>
       <button type="button" id="emptyTrashBtn" class="ta-btn ta-btn-danger ta-btn-sm" data-trash-type="<%= selectedType %>">
         🔥 <%= t('admin.trash_empty_btn') %>
       </button>
@@ -54,13 +54,10 @@
             <td class="ta-nowrap"><%= it.trashedAt ? formatDate(it.trashedAt) : '—' %></td>
             <td>
               <div class="table-actions">
-                "
-                        data-id="<%= it.id %>">
+                " data-id="<%= it.id %>">
                   ↩ <%= t('admin.btn_restore') %>
                 </button>
-                "
-                        data-id="<%= it.id %>"
-                        data-title="<%= it.title %>">
+                " data-id="<%= it.id %>" data-title="<%= it.title %>">
                   <%= t('admin.btn_delete_permanent') %>
                 </button>
               </div>
