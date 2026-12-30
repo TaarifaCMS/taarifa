@@ -54,10 +54,13 @@
             <td class="ta-nowrap"><%= it.trashedAt ? formatDate(it.trashedAt) : '—' %></td>
             <td>
               <div class="table-actions">
-                <button type="button" class="ta-btn ta-btn-accent ta-btn-sm" data-trash-restore data-type="" data-id="<%= it.id %>">
+                "
+                        data-id="<%= it.id %>">
                   ↩ <%= t('admin.btn_restore') %>
                 </button>
-                <button type="button" class="ta-btn ta-btn-danger ta-btn-sm" data-trash-purge data-type="" data-id="<%= it.id %>" data-title="<%= it.title %>">
+                "
+                        data-id="<%= it.id %>"
+                        data-title="<%= it.title %>">
                   <%= t('admin.btn_delete_permanent') %>
                 </button>
               </div>
