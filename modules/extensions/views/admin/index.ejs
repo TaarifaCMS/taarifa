@@ -1,0 +1,111 @@
+<div class="page-head">
+  <h1>🧩 <%= t('admin.ext_heading') %></h1>
+  <div class="page-head-actions">
+    <button type="button" class="ta-btn ta-btn-primary ta-btn-sm" data-ext-tab="catalog">🛒 <%= t('admin.ext_tab_catalog') %> (<%= catalog.items.length %>)</button>
+    <button type="button" class="ta-btn ta-btn-secondary ta-btn-sm" data-ext-tab="upload">📦 <%= t('admin.ext_tab_upload') %></button>
+    <button type="button" class="ta-btn ta-btn-secondary ta-btn-sm" data-ext-tab="installed">⚙️ <%= t('admin.ext_tab_installed') %> (<%= modules.length + themes.length %>)</button>
+  </div>
+</div>
+<div id="extPaneCatalog" class="card">
+  <div class="ta-flex-between ta-mb-12" style="flex-wrap:wrap; gap:10px;">
+    <h3 class="ta-m-0"><%= t('admin.ext_catalog_title') %></h3>
+    <form id="extRegistryForm" style="display:flex; gap:8px; flex:1; max-width:520px;">
+      <input type="url" id="extRegistryUrlInput" value="<%= catalog.registryUrl || '' %>" placeholder="https://example.com" style="flex:1;">
+      <button type="submit" class="ta-btn ta-btn-secondary ta-btn-sm"><%= t('common.save') %></button>
+    </form>
+  </div>
+  <% if (catalog.fetchError) { %>
+    <p class="ta-muted" style="color:#dc2626;"><%= t('admin.ext_registry_err', { error: catalog.fetchError }) %></p>
+  <% } %>
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead><tr><th><%= t('admin.col_title') %></th><th><%= t('admin.ext_col_type') %></th><th><%= t('admin.ext_col_version') %></th><th><%= t('admin.col_status') %></th><th><%= t('common.actions') %></th></tr></thead>
+      <tbody>
+        <% (catalog.items || []).forEach(item => { %>
+          <tr>
+            <td><strong><%= item.title %></strong><div class="ta-muted" style="font-size:12px;"><%= item.description %></div></td>
+            <td><span class="ta-badge ta-badge-neutral"><%= item.type === 'theme' ? t('admin.ext_type_theme') : t('admin.ext_type_module') %></span></td>
+            <td><code>v<%= item.version %></code></td>
+            <td>
+              <% if (item.status === 'installed') { %>
+                <span class="ta-badge ta-badge-success"><%= t('admin.ext_status_installed') %></span>
+              <% } else if (item.status === 'update_available') { %>
+                <span class="ta-badge ta-badge-warning"><%= t('admin.ext_status_update') %> (v<%= item.installedVersion %>)</span>
+              <% } else { %>
+                <span class="ta-badge ta-badge-info"><%= t('admin.ext_status_available') %></span>
+              <% } %>
+            </td>
+            <td>
+              <% if (item.downloadUrl) { %>
+                <button type="button" class="ta-btn ta-btn-primary ta-btn-sm" data-ext-remote-install data-url="<%= item.downloadUrl %>" data-overwrite="<%= item.status !== 'available' ? '1' : '0' %>">⬇ <%= item.status === 'update_available' ? t('admin.ext_btn_update') : t('admin.ext_btn_install') %></button>
+              <% } else { %>
+                <span class="ta-muted" style="font-size:12px;"><%= t('admin.ext_zip_only_hint') %></span>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<div id="extPaneUpload" class="card ta-hidden">
+  <h3><%= t('admin.ext_upload_title') %></h3>
+  <p class="ta-muted"><%= t('admin.ext_upload_desc') %></p>
+  <form id="extZipUploadForm" class="form-grid" style="max-width:520px;">
+    <label class="full-col"><%= t('admin.ext_zip_file') %><input type="file" id="extZipFileInput" accept=".zip" required></label>
+    <label class="full-col" style="flex-direction:row; align-items:center; gap:8px;"><input type="checkbox" id="extZipOverwriteInput" checked><span><%= t('admin.ext_zip_overwrite') %></span></label>
+    <div class="full-col"><button type="submit" id="extZipSubmitBtn" class="ta-btn ta-btn-primary">📦 <%= t('admin.ext_btn_upload_install') %></button></div>
+  </form>
+</div>
+<div id="extPaneInstalled" class="ta-hidden">
+  <div class="card ta-mb-16">
+    <h3><%= t('admin.ext_installed_modules') %> (<%= modules.length %>)</h3>
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead><tr><th><%= t('admin.col_title') %></th><th><%= t('admin.ext_col_version') %></th><th><%= t('admin.col_status') %></th><th><%= t('common.actions') %></th></tr></thead>
+        <tbody>
+          <% (modules || []).forEach(m => { %>
+            <tr>
+              <td><strong><%= m.name %></strong></td>
+              <td><code>v<%= m.version %></code></td>
+              <td><span class="ta-badge <%= m.enabled ? 'ta-badge-success' : 'ta-badge-warning' %>"><%= m.enabled ? t('common.enabled') : t('common.disabled') %></span></td>
+              <td><div class="table-actions">
+                <% if (!m.protected) { %>
+                  <button type="button" class="ta-btn ta-btn-secondary ta-btn-sm" data-ext-toggle-mod="<%= m.dirName %>" data-next-enabled="<%= m.enabled ? '0' : '1' %>"><%= m.enabled ? t('admin.ext_btn_disable') : t('admin.ext_btn_enable') %></button>
+                  <button type="button" class="ta-btn ta-btn-danger ta-btn-sm" data-ext-uninstall-mod="<%= m.dirName %>"><%= t('admin.ext_btn_uninstall') %></button>
+                <% } else { %>
+                  <span class="ta-muted" style="font-size:12px;"><%= t('admin.ext_protected_label') %></span>
+                <% } %>
+              </div></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <h3><%= t('admin.ext_installed_themes') %> (<%= themes.length %>)</h3>
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead><tr><th><%= t('admin.col_title') %></th><th><%= t('admin.ext_col_version') %></th><th><%= t('admin.col_status') %></th><th><%= t('common.actions') %></th></tr></thead>
+        <tbody>
+          <% (themes || []).forEach(th => { %>
+            <tr>
+              <td><strong><%= th.title %></strong> <span class="ta-muted">(<%= th.name %>)</span></td>
+              <td><code>v<%= th.version %></code></td>
+              <td><span class="ta-badge <%= th.isActive ? 'ta-badge-success' : 'ta-badge-neutral' %>"><%= th.isActive ? t('admin.themes_active_badge') : t('admin.ext_status_installed') %></span></td>
+              <td>
+                <% if (!th.protected) { %>
+                  <button type="button" class="ta-btn ta-btn-danger ta-btn-sm" data-ext-uninstall-theme="<%= th.name %>"><%= t('admin.ext_btn_uninstall') %></button>
+                <% } else { %>
+                  <span class="ta-muted" style="font-size:12px;"><%= t('admin.ext_protected_label') %></span>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<script src="/admin/js/modules/extensions.js"></script>

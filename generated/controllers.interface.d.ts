@@ -235,6 +235,30 @@ export interface ConfiguratorControllerInterface {
 
 }
 
+export interface ExtensionsControllerInterface {
+  getExtensionsCatalog(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  updateRegistryUrl(req: Request<any, any, {
+  registry_url?: string;
+}>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  installRemoteExtension(req: Request<any, any, {
+  downloadUrl: string;
+  overwrite?: boolean;
+}>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  installZipExtension(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  toggleInstalledModule(req: Request<any, any, {
+  enabled: boolean;
+}>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  uninstallModule(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  uninstallTheme(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
+
+}
+
 export interface IssuesControllerInterface {
   listIssues(req: Request<any, IssueDto[], any>, res: Response<IssueDto[]>, next: NextFunction): Promise<any>;
 

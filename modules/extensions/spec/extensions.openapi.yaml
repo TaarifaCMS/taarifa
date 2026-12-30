@@ -1,0 +1,145 @@
+paths:
+  /extensions/catalog:
+    x-eov-operation-handler: extensions.api.controller
+    get:
+      summary: Fetch available modules and themes from configured registry URL or built-in catalog
+      operationId: getExtensionsCatalog
+      x-eov-operation-handler: extensions.api.controller
+      x-roles: [admin]
+      tags: [Extensions]
+      responses:
+        '200':
+          description: Catalog items with installation status
+
+  /extensions/registry:
+    x-eov-operation-handler: extensions.api.controller
+    put:
+      summary: Update external extensions registry JSON URL
+      operationId: updateRegistryUrl
+      x-eov-operation-handler: extensions.api.controller
+      x-roles: [admin]
+      tags: [Extensions]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                registry_url:
+                  type: string
+      responses:
+        '200':
+          description: Registry URL updated
+
+  /extensions/install-remote:
+    x-eov-operation-handler: extensions.api.controller
+    post:
+      summary: Download and install a module or theme package from a remote ZIP URL
+      operationId: installRemoteExtension
+      x-eov-operation-handler: extensions.api.controller
+      x-roles: [admin]
+      tags: [Extensions]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [downloadUrl]
+              properties:
+                downloadUrl:
+                  type: string
+                overwrite:
+                  type: boolean
+      responses:
+        '200':
+          description: Extension installed from remote URL
+
+  /extensions/install-zip:
+    x-eov-operation-handler: extensions.api.controller
+    post:
+      summary: Upload and install a module or theme ZIP package
+      operationId: installZipExtension
+      x-eov-operation-handler: extensions.api.controller
+      x-roles: [admin]
+      tags: [Extensions]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                package:
+                  type: string
+                  format: binary
+                overwrite:
+                  type: string
+      responses:
+        '200':
+          description: Extension installed from uploaded ZIP
+
+  /extensions/modules/{name}/toggle:
+    x-eov-operation-handler: extensions.api.controller
+    patch:
+      summary: Enable or disable an installed module in module.json
+      operationId: toggleInstalledModule
+      x-eov-operation-handler: extensions.api.controller
+      x-roles: [admin]
+      tags: [Extensions]
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [enabled]
+              properties:
+                enabled:
+                  type: boolean
+      responses:
+        '200':
+          description: Module state updated
+
+  /extensions/modules/{name}:
+    x-eov-operation-handler: extensions.api.controller
+    delete:
+      summary: Uninstall and remove an optional module directory
+      operationId: uninstallModule
+      x-eov-operation-handler: extensions.api.controller
+      x-roles: [admin]
+      tags: [Extensions]
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Module uninstalled
+
+  /extensions/themes/{name}:
+    x-eov-operation-handler: extensions.api.controller
+    delete:
+      summary: Uninstall and remove an inactive non-default theme directory
+      operationId: uninstallTheme
+      x-eov-operation-handler: extensions.api.controller
+      x-roles: [admin]
+      tags: [Extensions]
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Theme uninstalled

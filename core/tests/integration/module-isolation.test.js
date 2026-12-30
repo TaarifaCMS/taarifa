@@ -10,7 +10,7 @@ describe('Module Isolation & Contract Verification (Stage 5)', () => {
   const modulesDir = path.join(process.cwd(), 'modules');
   const allModules = discoverModules(modulesDir);
 
-  it('discovers all 10 migrated modules cleanly', () => {
+  it('discovers all 13 migrated modules cleanly', () => {
     const names = allModules.map((m) => m.name).sort();
     assert.deepEqual(names, [
       'ai-seo',
@@ -19,11 +19,13 @@ describe('Module Isolation & Contract Verification (Stage 5)', () => {
       'banners',
       'comments',
       'configurator',
+      'extensions',
       'issues',
       'menus',
       'polls',
       'stats',
-      'system-logs'
+      'system-logs',
+      'trash'
     ]);
   });
 

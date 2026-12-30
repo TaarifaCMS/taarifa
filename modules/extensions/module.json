@@ -1,0 +1,17 @@
+{
+  "name": "extensions",
+  "version": "1.0.0",
+  "enabled": true,
+  "order": 96,
+  "adminMenu": [
+    {
+      "section": "system",
+      "tab": "extensions",
+      "href": "/admin/extensions",
+      "icon": "🧩",
+      "labelKey": "admin.ext_menu",
+      "roles": ["admin"],
+      "order": 30
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "catalogVersion": 1,
+  "updatedAt": "2026-12-30",
+  "items": [
+    {
+      "id": "redirects",
+      "type": "module",
+      "name": "redirects",
+      "title": "Redirects & 404 Monitor",
+      "version": "1.0.0",
+      "category": "SEO & Traffic",
+      "author": "Taarifa Core Team",
+      "description": "Manage 301/302 URL redirects and capture 404 Not Found hits in real time.",
+      "downloadUrl": ""
+    },
+    {
+      "id": "tags",
+      "type": "module",
+      "name": "tags",
+      "title": "Tags & Topic Clusters",
+      "version": "1.0.0",
+      "category": "Content",
+      "author": "Taarifa Core Team",
+      "description": "Cross-category tags for articles, /tag/:slug archive pages and tag cloud position module.",
+      "downloadUrl": ""
+    },
+    {
+      "id": "media-s3",
+      "type": "module",
+      "name": "media-s3",
+      "title": "S3 / Cloudflare R2 Storage Adapter",
+      "version": "1.0.0",
+      "category": "Storage & CDN",
+      "author": "Taarifa Core Team",
+      "description": "Offload uploaded images and media files to AWS S3, Cloudflare R2 or MinIO via MediaManager contract.",
+      "downloadUrl": ""
+    },
+    {
+      "id": "editorial-clean",
+      "type": "theme",
+      "name": "editorial-clean",
+      "title": "Editorial Clean",
+      "version": "1.0.0",
+      "category": "Themes",
+      "author": "Taarifa Core Team",
+      "description": "Minimalist two-column editorial magazine theme with clean typography and override templates.",
+      "downloadUrl": ""
+    }
+  ]
+}
