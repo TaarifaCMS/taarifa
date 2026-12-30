@@ -10,6 +10,9 @@ createApp()
       if (context && context.registry && typeof context.registry.startJobs === 'function') {
         context.registry.startJobs();
       }
+      if (context && context.ai && typeof context.ai.startQueueWorker === 'function') {
+        context.ai.startQueueWorker();
+      }
     });
 
     let shuttingDown = false;
@@ -27,6 +30,9 @@ createApp()
       try {
         if (context && context.registry && typeof context.registry.stopJobs === 'function') {
           await context.registry.stopJobs();
+        }
+        if (context && context.ai && typeof context.ai.stopQueueWorker === 'function') {
+          context.ai.stopQueueWorker();
         }
         await new Promise((resolve) => server.close(() => resolve()));
         if (typeof db.end === 'function') await db.end();

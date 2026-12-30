@@ -60,9 +60,10 @@ module.exports = function localeMiddleware(req, res, next) {
   const defaultLang = normalizeLangCode(siteConfig.default_language, allLocales.map((l) => l.code)) || 'en';
 
   const enabledSiteCodes = parseEnabledLanguages(siteConfig.enabled_languages);
-  const availableLocales = isAdminArea || !enabledSiteCodes?.length
+  const enabledLower = new Set((enabledSiteCodes || []).map((c) => String(c).toLowerCase()));
+  const availableLocales = isAdminArea || !enabledLower.size
     ? allLocales
-    : allLocales.filter((l) => enabledSiteCodes.includes(l.code));
+    : allLocales.filter((l) => enabledLower.has(String(l.code).toLowerCase()));
 
   const finalLocales = availableLocales.length ? availableLocales : allLocales;
 

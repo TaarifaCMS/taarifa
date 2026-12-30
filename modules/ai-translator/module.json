@@ -7,21 +7,26 @@
   "requires": [],
   "adminMenu": [
     {
-      "section": "ai",
+      "section": "ai_assistant",
       "tab": "ai-translator",
       "href": "/admin/ai-translator",
       "labelKey": "admin.ai_translator",
       "icon": "🌐",
-      "roles": ["admin", "moderator"],
+      "roles": [
+        "admin",
+        "moderator"
+      ],
       "order": 10
     },
     {
-      "section": "ai",
+      "section": "ai_assistant",
       "tab": "ai-settings",
       "href": "/admin/ai-settings",
       "labelKey": "admin.ai_settings",
       "icon": "🤖",
-      "roles": ["admin"],
+      "roles": [
+        "admin"
+      ],
       "order": 30
     }
   ]

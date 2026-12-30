@@ -1,3 +1,5 @@
+const db = require('../database/pool');
+const trRepo = require('../i18n/translations.repository');
 const { BadRequestError } = require('../server/AppError');
 const env = require('../server/env');
 const configRepo = require('./config.repository');
@@ -79,6 +81,25 @@ async function updateSettings(payload) {
   }
 
   await configRepo.upsertMany(next);
+  if (next.default_language) {
+    const defLang = await trRepo.resolveLanguage(next.default_language).catch(() => null);
+    if (defLang) {
+      await db.query(`UPDATE ${db.t('languages')} SET is_default = FALSE WHERE is_default = TRUE AND lang_id <> $1`, [defLang.lang_id]);
+      await db.query(`UPDATE ${db.t('languages')} SET is_default = TRUE, published = 1 WHERE lang_id = $1`, [defLang.lang_id]);
+      trRepo.invalidateLanguagesCache();
+    }
+  }
+  if (next.enabled_languages !== undefined) {
+    const codes = String(next.enabled_languages || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+    if (codes.length > 0) {
+      const all = await trRepo.getAllLanguages();
+      for (const l of all) {
+        const pub = (l.is_default || codes.includes(String(l.sef).toLowerCase())) ? 1 : 0;
+        await db.query(`UPDATE ${db.t('languages')} SET published = $1 WHERE lang_id = $2`, [pub, l.lang_id]);
+      }
+      trRepo.invalidateLanguagesCache();
+    }
+  }
   return getSettings();
 }
 

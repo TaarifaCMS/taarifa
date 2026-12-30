@@ -31,13 +31,27 @@ async function validateTargetLanguages(targets) {
   }
 }
 
-async function translateEntity(entityType, entityId, targetLangs = [], { forceOverwrite = false, asyncQueue = false, userId = null } = {}) {
+async function translateEntity(entityType, entityId, targetLangs = [], { forceOverwrite = false, asyncQueue = false, userId = null, sourceLang = null } = {}) {
   await ensureTranslatorEnabled();
   const targets = normalizeTargets(targetLangs);
   await validateTargetLanguages(targets);
 
+  let resolvedSource = sourceLang;
+  if (!resolvedSource) {
+    const cfg = trRepo.ENTITY_CONFIG[entityType];
+    if (cfg && cfg.table) {
+      const baseTable = entityType === 'article' ? 'articles' : (entityType === 'category' ? 'categories' : (entityType === 'poll' ? 'polls' : null));
+      if (baseTable) {
+        const { rows } = await db.query(
+          `SELECT l.sef FROM ${db.t(baseTable)} b JOIN ${db.t('languages')} l ON l.lang_id = b.original_language_id WHERE b.id = $1 LIMIT 1`,
+          [Number(entityId)]
+        ).catch(() => ({ rows: [] }));
+        if (rows[0]?.sef) resolvedSource = rows[0].sef;
+      }
+    }
+  }
   const defaultLang = await trRepo.getDefaultLanguage();
-  const sourceLangInput = defaultLang?.sef || 'en';
+  const sourceLangInput = resolvedSource || defaultLang?.sef || 'en';
 
   if (asyncQueue) {
     const jobs = await aiQueueService.enqueueJobs({
@@ -58,6 +72,7 @@ async function translateEntity(entityType, entityId, targetLangs = [], { forceOv
       const res = await aiQueueService.executeEntityTranslation({
         entityType,
         entityId: Number(entityId),
+        sourceLangInput,
         targetLangInput: target,
         forceOverwrite,
         userId

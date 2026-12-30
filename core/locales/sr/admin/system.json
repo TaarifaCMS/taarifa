@@ -158,7 +158,12 @@
     "ai_usage_col_prompt": "Улаз (Prompt)",
     "ai_usage_col_completion": "Излаз (Completion)",
     "ai_usage_col_total": "Укупно токена",
-    "ai_usage_empty": "У последњих 30 дана није било захтева ка AI."
+    "ai_usage_empty": "У последњих 30 дана није било захтева ка AI.",
+    "ai_type_article": "Чланак",
+    "ai_type_category": "Категорија",
+    "ai_type_menu": "Ставка менија",
+    "ai_type_poll": "Анкета",
+    "status_ai_draft": "AI нацрт"
   },
   "settings": {
     "sec_site": "Сајт и издање",

@@ -158,7 +158,12 @@
     "ai_usage_col_prompt": "Вход (Prompt)",
     "ai_usage_col_completion": "Выход (Completion)",
     "ai_usage_col_total": "Всего токенов",
-    "ai_usage_empty": "За последние 30 дней запросов к AI ещё не было."
+    "ai_usage_empty": "За последние 30 дней запросов к AI ещё не было.",
+    "ai_type_article": "Статья",
+    "ai_type_category": "Категория",
+    "ai_type_menu": "Пункт меню",
+    "ai_type_poll": "Опрос",
+    "status_ai_draft": "Черновик AI"
   },
   "settings": {
     "sec_site": "Сайт и выпуск",

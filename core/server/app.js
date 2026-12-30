@@ -1,3 +1,5 @@
+const { createAiManager } = require('../ai');
+const aiSettingsService = require('../ai/ai-settings.service');
 const { logger, createHttpLoggerMiddleware } = require('../logger');
 const SettingsApiController = require('../settings/settings.api.controller');
 const AuthApiController = require('../auth/auth.api.controller');
@@ -46,6 +48,7 @@ async function createApp(options = {}) {
   initLanguages(context);
   initCategories(context);
   initMedia(context);
+  context.ai = createAiManager();
 
   context.logger = logger;
   app.locals.context = context;
@@ -123,7 +126,14 @@ async function createApp(options = {}) {
 
   adminRouter.use(authRoutes.adminPublicRouter);
   adminRouter.use(requireAdminWeb);
-  adminRouter.use((req, res, next) => {
+  adminRouter.use(async (req, res, next) => {
+    try {
+      const aiCfg = await aiSettingsService.getAiSettings();
+      if (res.locals.siteConfig && aiCfg) {
+        res.locals.siteConfig.ai_translator_enabled = String(aiCfg.ai_translator_enabled || '0');
+        res.locals.siteConfig.ai_seo_enabled = String(aiCfg.ai_seo_enabled || '0');
+      }
+    } catch (_) {}
     res.locals.adminTopbarItems = [];
     for (const [, renderer] of context.registry.getAll("adminTopbarModules")) {
       if (typeof renderer === "function") {

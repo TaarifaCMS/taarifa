@@ -158,7 +158,12 @@
     "ai_usage_col_prompt": "Prompt",
     "ai_usage_col_completion": "Completion",
     "ai_usage_col_total": "Total Tokens",
-    "ai_usage_empty": "No AI requests recorded in the last 30 days."
+    "ai_usage_empty": "No AI requests recorded in the last 30 days.",
+    "ai_type_article": "Article",
+    "ai_type_category": "Category",
+    "ai_type_menu": "Menu item",
+    "ai_type_poll": "Poll",
+    "status_ai_draft": "AI draft"
   },
   "settings": {
     "sec_site": "Site & Issue",

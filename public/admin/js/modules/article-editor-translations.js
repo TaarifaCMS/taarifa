@@ -67,7 +67,7 @@
         const artId = saved && saved.id ? saved.id : getConfig().articleId;
         const langEl = document.getElementById('articleLangSelect');
         const lang = langEl ? langEl.value : 'ru';
-        const res = await window.TaarifaApi.post(`/api/v1/ai-seo/articles/${artId}`, { lang, async: false });
+        const res = await window.TaarifaApi.post(`/api/v1/ai/seo/article/${artId}`, { lang, async: false });
         if (res && res.seo) {
           const mtInput = document.getElementById('articleMetaTitleInput');
           const mdInput = document.getElementById('articleMetaDescInput');
@@ -185,6 +185,7 @@
       const artId = (saved && saved.id) ? saved.id : getConfig().articleId;
       if (mode === 'ai') {
         await window.TaarifaApi.post(`/api/v1/ai-translator/articles/${artId}`, {
+          source_language: document.getElementById('articleLangSelect')?.value || '',
           target_languages: [targetLang],
           force_overwrite: false,
           async: false
@@ -228,7 +229,7 @@
     const artId = seoBtn.dataset.articleId;
     seoBtn.disabled = true;
     try {
-      await window.TaarifaApi.post(`/api/v1/ai-seo/articles/${artId}`, { lang, async: false });
+      await window.TaarifaApi.post(`/api/v1/ai/seo/article/${artId}`, { lang, async: false });
       if (window.TaarifaToast) window.TaarifaToast.success(t('admin.ai_seo_generated_toast'));
       window.location.reload();
     } catch (err) {

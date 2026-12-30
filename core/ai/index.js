@@ -16,6 +16,7 @@ function createAiManager() {
     recordTokenUsage: settings.recordTokenUsage,
     fetchAvailableModels: settings.fetchAvailableModels,
     testConnection: settings.testConnection,
+    hasHandler: (entityType) => typeof queue.hasJobHandler === 'function' ? queue.hasJobHandler(entityType) : true,
     registerHandler: queue.registerJobHandler,
     registerTitleResolver: queue.registerEntityTitleResolver,
     registerUntranslatedProvider: queue.registerUntranslatedProvider,

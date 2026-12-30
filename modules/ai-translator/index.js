@@ -30,6 +30,16 @@ adminRouter.get('/ai-translator', requireRole('admin', 'moderator'), webCtrl.aiT
 adminRouter.get('/ai-settings', requireRole('admin'), webCtrl.aiSettingsPage);
 
 function init(app, context) {
+  app.use('/admin', async (req, res, next) => {
+    try {
+      const aiCfg = await aiTranslatorService.getAiSettings();
+      if (res.locals.siteConfig && aiCfg) {
+        res.locals.siteConfig.ai_translator_enabled = String(aiCfg.ai_translator_enabled || '0');
+        res.locals.siteConfig.ai_seo_enabled = String(aiCfg.ai_seo_enabled || '0');
+      }
+    } catch (_) {}
+    next();
+  });
   context.apiControllers.register('ai-translator.api.controller', AiTranslatorApiController);
   aiTranslatorService.registerBuiltInCategoryTranslationHandlers(context);
 }

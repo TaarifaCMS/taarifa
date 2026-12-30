@@ -25,7 +25,7 @@ function registerPollAiHandlers(context) {
     if (!baseTr) throw new NotFoundError({ code: 'not_found' });
 
     const optRes = await db.query(
-      `SELECT o.id, o.ordering, COALESCE(ot.title, '') AS title
+      `SELECT o.id, o.ordering, COALESCE(ot.label, '') AS title
        FROM ${db.t('poll_options')} o
        LEFT JOIN ${db.t('poll_option_translations')} ot
          ON ot.option_id = o.id AND ot.language_id = $2
@@ -94,9 +94,9 @@ function registerPollAiHandlers(context) {
     for (const opt of optRes.rows) {
       const optTitle = String(translated[`opt_${opt.id}`] || opt.title || '').trim();
       await db.query(
-        `INSERT INTO ${db.t('poll_option_translations')} (option_id, language_id, title)
+        `INSERT INTO ${db.t('poll_option_translations')} (option_id, language_id, label)
          VALUES ($1, $2, $3)
-         ON CONFLICT (option_id, language_id) DO UPDATE SET title = EXCLUDED.title`,
+         ON CONFLICT (option_id, language_id) DO UPDATE SET label = EXCLUDED.label`,
         [opt.id, targetLangObj.lang_id, optTitle]
       );
     }

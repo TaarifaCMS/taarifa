@@ -27,11 +27,11 @@ const FALLBACK_REGISTRY = {
     }
   },
   providers: {
-    openai: { label: 'OpenAI', protocol: 'openai-chat', baseUrl: 'https://openai.com' },
-    openrouter: { label: 'OpenRouter', protocol: 'openai-chat', baseUrl: 'https://openrouter.ai' },
-    anthropic: { label: 'Anthropic (Claude)', protocol: 'anthropic-messages', baseUrl: 'https://anthropic.com' },
-    gemini: { label: 'Google Gemini (AI Studio)', protocol: 'gemini-generate', baseUrl: 'https://googleapis.com' },
-    vertex: { label: 'Google Vertex AI Express', protocol: 'gemini-generate', baseUrl: 'https://googleapis.com' },
+    openai: { label: 'OpenAI', protocol: 'openai-chat', baseUrl: 'https://api.openai.com/v1' },
+    openrouter: { label: 'OpenRouter', protocol: 'openai-chat', baseUrl: 'https://openrouter.ai/api/v1' },
+    anthropic: { label: 'Anthropic (Claude)', protocol: 'anthropic-messages', baseUrl: 'https://api.anthropic.com/v1' },
+    gemini: { label: 'Google Gemini (AI Studio)', protocol: 'gemini-generate', baseUrl: 'https://generativelanguage.googleapis.com/v1beta' },
+    vertex: { label: 'Google Vertex AI Express', protocol: 'gemini-generate', baseUrl: 'https://aiplatform.googleapis.com/v1/publishers/google' },
     custom: { label: 'Custom / Local LLM', protocol: 'openai-chat', baseUrl: '' }
   }
 };

@@ -66,7 +66,10 @@ function registerArticleAiHandlers(context) {
     if (pollIds.length > 0 && typeof context.ai.hasHandler === 'function' && context.ai.hasHandler('poll')) {
       for (const pollId of pollIds) {
         try {
-          await context.ai.translateEntity('poll', pollId, targetLangObj.sef, {
+          await context.ai.executeEntityTranslation({
+            entityType: 'poll',
+            entityId: pollId,
+            targetLangInput: targetLangObj.sef,
             forceOverwrite,
             jobId,
             userId

@@ -7,12 +7,15 @@
   "requires": [],
   "adminMenu": [
     {
-      "section": "ai",
+      "section": "ai_assistant",
       "tab": "ai-seo",
       "href": "/admin/ai-seo",
       "labelKey": "admin.ai_seo",
       "icon": "🎯",
-      "roles": ["admin", "moderator"],
+      "roles": [
+        "admin",
+        "moderator"
+      ],
       "order": 20
     }
   ]

@@ -239,7 +239,13 @@ async function updateStatus(entityType, entityId, langInput, status, client = db
   return rows[0] || null;
 }
 
+async function getDefaultLanguage() {
+  const langs = await getAllLanguages();
+  return langs.find((l) => l.is_default || l.default) || langs[0] || { sef: 'en', lang_code: 'en-GB' };
+}
+
 module.exports = {
+  getDefaultLanguage,
   ENTITY_CONFIG,
   registerTranslatableEntity,
   getRegisteredEntities,

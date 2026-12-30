@@ -10,10 +10,15 @@ const {
   splitHtmlIntoChunks
 } = require('./ai-llm.client');
 const { getAiSettings, recordTokenUsage } = require('./ai-settings.service');
+const settingsService = require('../settings');
 
 const jobHandlers = new Map();
 const titleResolvers = new Map();
 const untranslatedProviders = new Map();
+
+function hasJobHandler(entityType) {
+  return jobHandlers.has(entityType);
+}
 
 function registerJobHandler(entityType, handlerFn) {
   if (entityType && typeof handlerFn === 'function') {
@@ -306,10 +311,19 @@ async function clearFinishedJobs() {
 }
 
 async function getUntranslatedGrouped() {
-  const langsRes = await db.query(
-    `SELECT lang_id, sef, title_native FROM ${db.t('languages')} WHERE published = 1 ORDER BY ordering ASC, lang_id ASC`
+  const [langsRes, siteCfg] = await Promise.all([
+    db.query(`SELECT lang_id, sef, title_native, is_default, published FROM ${db.t('languages')} ORDER BY ordering ASC, lang_id ASC`),
+    settingsService.getSettings().catch(() => ({}))
+  ]);
+  const rawEnabled = String(siteCfg.enabled_languages || '').trim();
+  const enabledSet = new Set(
+    rawEnabled
+      ? rawEnabled.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean)
+      : langsRes.rows.filter((l) => Number(l.published) === 1).map((l) => l.sef.toLowerCase())
   );
-  const activeLangs = langsRes.rows;
+  const defCode = String(siteCfg.default_language || '').trim().toLowerCase();
+  if (defCode) enabledSet.add(defCode);
+  const activeLangs = langsRes.rows.filter((l) => l.is_default || enabledSet.has(String(l.sef).toLowerCase()));
   const result = {
     languages: activeLangs,
     articles: [],
@@ -333,6 +347,7 @@ async function getUntranslatedGrouped() {
 }
 
 module.exports = {
+  hasJobHandler,
   registerJobHandler,
   registerEntityTitleResolver,
   registerUntranslatedProvider,

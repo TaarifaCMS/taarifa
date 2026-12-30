@@ -12,13 +12,21 @@ function registerMenuAiHandlers(context) {
     const source = rows[0];
     if (!source) throw new NotFoundError({ code: 'menu_not_found' });
 
-    const sourceLangObj = await trRepo.resolveLanguage(source.original_language_id || 'en');
+    const allTrs = await db.query(
+      `SELECT tr.*, l.sef, l.lang_code, l.title, l.title_native, l.bcp47, l.lang_id
+       FROM ${db.t('menu_translations')} tr
+       JOIN ${db.t('languages')} l ON l.lang_id = tr.language_id
+       WHERE tr.menu_id = $1
+       ORDER BY l.is_default DESC, tr.id ASC`,
+      [source.id]
+    );
+    const baseTr = allTrs.rows[0];
+    if (!baseTr) throw new NotFoundError({ code: 'menu_not_found' });
+
+    const sourceLangObj = await trRepo.resolveLanguage(baseTr.lang_id);
     if (sourceLangObj.lang_id === targetLangObj.lang_id) {
       return { skipped: true, reason: 'same_language' };
     }
-
-    const baseTr = await trRepo.getTranslation('menu', source.id, sourceLangObj.lang_id);
-    if (!baseTr) throw new NotFoundError({ code: 'menu_not_found' });
 
     const { translated, usage, provider, model } = await context.ai.translateFieldsWithChunking({
       sourceLangObj,
@@ -31,7 +39,11 @@ function registerMenuAiHandlers(context) {
 
     const translatedTitle = String(translated.title || baseTr.title).trim();
     const prevTr = await trRepo.getTranslation('menu', source.id, targetLangObj.lang_id);
-    const alias = prevTr?.alias || resolveAlias('', translatedTitle) || `${baseTr.alias}-${targetLangObj.sef}`;
+    const slug = prevTr?.slug || resolveAlias('', translatedTitle) || `${baseTr.slug || 'menu'}-${targetLangObj.sef}`;
+    let link = prevTr?.link || baseTr.link || '';
+    if (link.startsWith(`/${sourceLangObj.sef}/`)) {
+      link = `/${targetLangObj.sef}/` + link.slice(sourceLangObj.sef.length + 2);
+    }
 
     const upsertRes = await trRepo.upsertTranslation(
       'menu',
@@ -39,8 +51,8 @@ function registerMenuAiHandlers(context) {
       targetLangObj.lang_id,
       {
         title: translatedTitle,
-        alias,
-        path: alias,
+        slug,
+        link,
         status: 'machine',
         translated_by: 'ai'
       },
@@ -60,7 +72,24 @@ function registerMenuAiHandlers(context) {
 
   context.ai.registerUntranslatedProvider('menu_items', async (activeLangs) => {
     const { rows } = await db.query(
-      `SELECT m.id, m.menutype, l_orig.sef AS source_lang, COALESCE(tr_o.title, '#' || m.id) AS title, ARRAY( SELECT l.sef FROM ${db.t('menu_translations')} tr JOIN ${db.t('languages')} l ON l.lang_id = tr.language_id WHERE tr.menu_id = m.id ) AS existing_langs FROM ${db.t('menu')} m JOIN ${db.t('languages')} l_orig ON l_orig.lang_id = m.original_language_id LEFT JOIN ${db.t('menu_translations')} tr_o ON tr_o.menu_id = m.id AND tr_o.language_id = m.original_language_id ORDER BY m.id ASC LIMIT 100`
+      `SELECT m.id, m.menutype,
+              COALESCE(orig.source_lang, 'ru') AS source_lang,
+              COALESCE(orig.title, '#' || m.id) AS title,
+              ARRAY(
+                SELECT l.sef FROM ${db.t('menu_translations')} tr
+                JOIN ${db.t('languages')} l ON l.lang_id = tr.language_id
+                WHERE tr.menu_id = m.id
+              ) AS existing_langs
+       FROM ${db.t('menu')} m
+       LEFT JOIN LATERAL (
+         SELECT tr_o.title, l_o.sef AS source_lang
+         FROM ${db.t('menu_translations')} tr_o
+         JOIN ${db.t('languages')} l_o ON l_o.lang_id = tr_o.language_id
+         WHERE tr_o.menu_id = m.id
+         ORDER BY l_o.is_default DESC, tr_o.id ASC
+         LIMIT 1
+       ) orig ON TRUE
+       ORDER BY m.id ASC LIMIT 100`
     );
     return rows
       .map((r) => {

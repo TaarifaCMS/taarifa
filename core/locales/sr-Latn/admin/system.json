@@ -158,7 +158,12 @@
     "ai_usage_col_prompt": "Ulaz (Prompt)",
     "ai_usage_col_completion": "Izlaz (Completion)",
     "ai_usage_col_total": "Ukupno tokena",
-    "ai_usage_empty": "U poslednjih 30 dana nije bilo zahteva ka AI."
+    "ai_usage_empty": "U poslednjih 30 dana nije bilo zahteva ka AI.",
+    "ai_type_article": "Članak",
+    "ai_type_category": "Kategorija",
+    "ai_type_menu": "Stavka menija",
+    "ai_type_poll": "Anketa",
+    "status_ai_draft": "AI nacrt"
   },
   "settings": {
     "sec_site": "Sajt i izdanje",
