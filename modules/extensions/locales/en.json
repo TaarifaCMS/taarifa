@@ -31,6 +31,7 @@
     "ext_protected_label": "System / Active",
     "ext_installed_ok": "Extension «{name}» v{version} installed successfully",
     "ext_uninstalled_ok": "Extension «{name}» removed",
-    "ext_confirm_uninstall": "Permanently remove extension «{name}» from disk?"
+    "ext_confirm_uninstall": "Permanently remove extension «{name}» from disk?",
+    "ext_btn_reset_url": "Reset to official"
   }
 }

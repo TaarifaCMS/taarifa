@@ -31,6 +31,7 @@
     "ext_protected_label": "Системное / Активно",
     "ext_installed_ok": "Расширение «{name}» v{version} успешно установлено",
     "ext_uninstalled_ok": "Расширение «{name}» удалено",
-    "ext_confirm_uninstall": "Безвозвратно удалить расширение «{name}» с диска?"
+    "ext_confirm_uninstall": "Безвозвратно удалить расширение «{name}» с диска?",
+    "ext_btn_reset_url": "Сбросить до официального"
   }
 }

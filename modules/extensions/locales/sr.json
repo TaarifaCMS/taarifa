@@ -31,6 +31,7 @@
     "ext_protected_label": "Системско / Активно",
     "ext_installed_ok": "Додатак «{name}» v{version} је успешно инсталиран",
     "ext_uninstalled_ok": "Додатак «{name}» је уклоњен",
-    "ext_confirm_uninstall": "Трајно уклонити додатак «{name}» са диска?"
+    "ext_confirm_uninstall": "Трајно уклонити додатак «{name}» са диска?",
+    "ext_btn_reset_url": "Врати на званични"
   }
 }

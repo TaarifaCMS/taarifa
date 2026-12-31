@@ -201,7 +201,7 @@ async function getRegistryUrl() {
 }
 
 async function setRegistryUrl(url) {
-  const clean = String(url || "").trim();
+  const clean = String(url || "").trim() || DEFAULT_REGISTRY_URL;
   if (clean && !/^(https?:\/\/|github:)/i.test(clean)) {
     throw new BadRequestError({ code: "ext_invalid_registry_url" });
   }
