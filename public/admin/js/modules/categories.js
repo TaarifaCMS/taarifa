@@ -13,10 +13,17 @@
   const createForm = document.getElementById('createCategoryForm');
 
   const syncCreateCategoryButtons = () => window.TaarifaCategoryTranslations?.syncCreateCategoryButtons();
-  const fillCategoryModalForLang = (cat, lang) => window.TaarifaCategoryTranslations?.fillCategoryModalForLang(cat, lang);
-  const renderCategoryLinkedTranslations = (cat, lang) => window.TaarifaCategoryTranslations?.renderCategoryLinkedTranslations(cat, lang);
-  const syncCategoryModalButtons = (cat) => window.TaarifaCategoryTranslations?.syncCategoryModalButtons(cat);
-  window.TaarifaCategories = { getEditingCategory: () => editingCatObj };
+  const openCategoryEditModal = (cat, preferredLang) => window.TaarifaCategoryTranslations?.openCategoryEditModal(cat, preferredLang);
+
+  window.TaarifaCategories = {
+    getEditingCategory: () => editingCatObj,
+    setEditingCategory: (cat) => { editingCatObj = cat; },
+    setAiMode: (mode, rowCat = null) => {
+      activeAiMode = mode;
+      activeRowCat = rowCat;
+    },
+    submitEditCategory
+  };
 
   async function submitCreateCategory() {
     const fd = new FormData(createForm);
@@ -37,7 +44,7 @@
     return window.TaarifaApi.post('/api/v1/categories', payload);
   }
 
-  async function submitEditCategory() {
+  async function submitEditCategory(extra = {}) {
     const id = document.getElementById('ecId').value;
     const payload = {
       title: document.getElementById('ecTitle').value,
@@ -51,7 +58,8 @@
       description: document.getElementById('ecDesc').value,
       meta_title: document.getElementById('ecMetaTitle').value,
       metadesc: document.getElementById('ecMetaDesc').value,
-      metakey: document.getElementById('ecMetaKey').value
+      metakey: document.getElementById('ecMetaKey').value,
+      ...extra
     };
     return window.TaarifaApi.put('/api/v1/categories/' + id, payload);
   }
@@ -166,8 +174,10 @@
       const pubSel = document.getElementById('ecPublished');
       if (pubSel) pubSel.value = '1';
       try {
-        await submitEditCategory();
-        window.location.reload();
+        const updated = await submitEditCategory({ translation_status: 'published' });
+        const savedLang = String(document.getElementById('ecLanguage')?.value || '');
+        if (window.TaarifaToast) window.TaarifaToast.success(t('admin.editor_toast_tr_published'));
+        window.location.href = `/admin/categories?edit=${updated.id}&edit_lang=${encodeURIComponent(savedLang)}`;
       } catch (err) {
         if (window.TaarifaToast) window.TaarifaToast.error(err.message || t('admin.cat_err_save'));
       }
@@ -218,17 +228,24 @@
   const urlParams = new URLSearchParams(window.location.search);
   const autoEditId = urlParams.get('edit');
   if (autoEditId) {
-    const targetRow = document.querySelector(`tr[data-node-id="${CSS.escape(autoEditId)}"]`);
-    if (targetRow) {
-      const cat = JSON.parse(targetRow.dataset.category || '{}');
-      const editLang = urlParams.get('edit_lang') || '';
-      openCategoryEditModal(cat, editLang || undefined);
-      if (urlParams.get('open_tr') === '1') {
-        document.getElementById('editModalManualTrCatBtn')?.click();
+    const runAutoOpen = () => {
+      const targetRow = document.querySelector(`tr[data-node-id="${CSS.escape(autoEditId)}"]`);
+      if (targetRow) {
+        const cat = JSON.parse(targetRow.dataset.category || '{}');
+        const editLang = urlParams.get('edit_lang') || '';
+        openCategoryEditModal(cat, editLang || undefined);
+        if (urlParams.get('open_tr') === '1') {
+          document.getElementById('editModalManualTrCatBtn')?.click();
+        }
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState(null, '', '/admin/categories');
+        }
       }
-      if (window.history && window.history.replaceState) {
-        window.history.replaceState(null, '', '/admin/categories');
-      }
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', runAutoOpen, { once: true });
+    } else {
+      queueMicrotask(runAutoOpen);
     }
   }
 

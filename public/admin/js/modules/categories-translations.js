@@ -1,6 +1,10 @@
 (() => {
   const t = (key) => (window.TaarifaI18n ? window.TaarifaI18n.t(key) : key);
   const createForm = document.getElementById('createCategoryForm');
+  const getEditingCat = () => window.TaarifaCategories?.getEditingCategory() || null;
+  const setEditingCat = (cat) => window.TaarifaCategories?.setEditingCategory(cat);
+  const setAiMode = (mode, rowCat = null) => window.TaarifaCategories?.setAiMode(mode, rowCat);
+  const submitEditCategory = () => window.TaarifaCategories?.submitEditCategory();
 
   function syncCreateCategoryButtons() {
     const titleInput = document.getElementById('createCatTitleInput');
@@ -22,6 +26,7 @@
   const editTitleInputEl = document.getElementById('ecTitle');
   if (editTitleInputEl) {
     editTitleInputEl.addEventListener('input', () => {
+      const editingCatObj = getEditingCat();
       if (editingCatObj) syncCategoryModalButtons(editingCatObj);
     });
   }
@@ -121,7 +126,16 @@
     const aiTrBtn = document.getElementById('editModalAiTranslateCatBtn');
 
     if (pubBtn && pubSel) {
-      pubBtn.classList.toggle('ta-hidden', String(pubSel.value) === '1');
+      let trPublished = true;
+      if (cat && langSel) {
+        const curLow = String(langSel.value || '').toLowerCase();
+        const trList = Array.isArray(cat.translations) ? cat.translations : [];
+        const curTr = trList.find(
+          tr => String(tr.lang_sef || '').toLowerCase() === curLow || String(tr.language || '').toLowerCase() === curLow
+        );
+        trPublished = Boolean(curTr && curTr.status === 'published');
+      }
+      pubBtn.classList.toggle('ta-hidden', String(pubSel.value) === '1' && trPublished);
     }
 
     const hasEditTitle = Boolean(String(document.getElementById('ecTitle')?.value || '').trim());
@@ -143,7 +157,7 @@
   }
 
   function openCategoryEditModal(cat, preferredLang) {
-    editingCatObj = cat;
+    setEditingCat(cat);
     document.getElementById('ecId').value = cat.id;
     document.getElementById('ecParentId').value = String(cat.parent_id || 0);
     document.getElementById('ecIcon').value = cat.icon || '';
@@ -170,9 +184,11 @@
   const ecLanguageSelect = document.getElementById('ecLanguage');
   if (ecLanguageSelect) {
     ecLanguageSelect.addEventListener('change', () => {
+      const editingCatObj = getEditingCat();
       if (editingCatObj) {
         fillCategoryModalForLang(editingCatObj, ecLanguageSelect.value);
         renderCategoryLinkedTranslations(editingCatObj, ecLanguageSelect.value);
+        syncCategoryModalButtons(editingCatObj);
       }
     });
   }
@@ -283,7 +299,12 @@
         metaKey: document.getElementById('ecMetaKey')?.value || ''
       };
 
-      await submitEditCategory();
+      try {
+        await submitEditCategory();
+      } catch (err) {
+        if (window.TaarifaToast) window.TaarifaToast.error(err.message || t('admin.cat_err_save'));
+        return;
+      }
       langSel.value = targetLang;
       fillCategoryModalForLang(editingCatObj, targetLang);
 
@@ -297,14 +318,83 @@
       }
 
       renderCategoryLinkedTranslations(editingCatObj, targetLang);
+      syncCategoryModalButtons(editingCatObj);
       window.TaarifaModal.close('manualCategoryTranslateModal');
       document.getElementById('ecTitle')?.focus();
       return;
     }
 
+    const switchLangBtn = e.target.closest('[data-ec-switch-lang]');
+    if (switchLangBtn && editingCatObj) {
+      const langSel = document.getElementById('ecLanguage');
+      const code = switchLangBtn.dataset.ecSwitchLang;
+      if (langSel && code) {
+        const opt = Array.from(langSel.options).find(
+          o => o.value.toLowerCase() === String(code).toLowerCase()
+        );
+        if (opt) langSel.value = opt.value;
+        fillCategoryModalForLang(editingCatObj, opt ? opt.value : code);
+        renderCategoryLinkedTranslations(editingCatObj, opt ? opt.value : code);
+        syncCategoryModalButtons(editingCatObj);
+      }
+      return;
+    }
+
+    const trSeoBtn = e.target.closest('[data-ec-tr-seo]');
+    if (trSeoBtn && editingCatObj) {
+      const lang = trSeoBtn.dataset.ecTrSeo;
+      trSeoBtn.disabled = true;
+      try {
+        await window.TaarifaApi.post(`/api/v1/ai/seo/category/${editingCatObj.id}`, {
+          lang,
+          async: false
+        });
+        if (window.TaarifaToast) window.TaarifaToast.success(t('admin.ai_seo_generated_toast'));
+        window.location.href = `/admin/categories?edit=${editingCatObj.id}&edit_lang=${encodeURIComponent(lang)}`;
+      } catch (err) {
+        trSeoBtn.disabled = false;
+        if (window.TaarifaToast) window.TaarifaToast.error(err.message || t('admin.ai_seo_err'));
+      }
+      return;
+    }
+
+    const trPubBtn = e.target.closest('[data-ec-tr-publish]');
+    if (trPubBtn && editingCatObj) {
+      const lang = trPubBtn.dataset.ecTrPublish;
+      trPubBtn.disabled = true;
+      try {
+        await window.TaarifaApi.patch(`/api/v1/categories/${editingCatObj.id}/translations/${encodeURIComponent(lang)}/publish`, {});
+        if (window.TaarifaToast) window.TaarifaToast.success(t('admin.editor_toast_tr_published'));
+        window.location.href = `/admin/categories?edit=${editingCatObj.id}&edit_lang=${encodeURIComponent(lang)}`;
+      } catch (err) {
+        trPubBtn.disabled = false;
+        if (window.TaarifaToast) window.TaarifaToast.error(err.message || t('admin.editor_err_tr_publish'));
+      }
+      return;
+    }
+
+    const trDelBtn = e.target.closest('[data-ec-tr-delete]');
+    if (trDelBtn && editingCatObj) {
+      const lang = trDelBtn.dataset.ecTrDelete;
+      const ok = await window.TaarifaModal.confirm(
+        t('admin.editor_confirm_delete_tr'),
+        t('admin.editor_delete_tr_title')
+      );
+      if (!ok) return;
+      trDelBtn.disabled = true;
+      try {
+        await window.TaarifaApi.del(`/api/v1/categories/${editingCatObj.id}/translations/${encodeURIComponent(lang)}`);
+        if (window.TaarifaToast) window.TaarifaToast.success(t('admin.editor_toast_tr_deleted'));
+        window.location.href = `/admin/categories?edit=${editingCatObj.id}`;
+      } catch (err) {
+        trDelBtn.disabled = false;
+        if (window.TaarifaToast) window.TaarifaToast.error(err.message || t('admin.save_error'));
+      }
+      return;
+    }
+
     if (e.target.closest('#editModalAiTranslateCatBtn')) {
-      activeAiMode = 'edit';
-      activeRowCat = null;
+      setAiMode('edit', null);
       window.TaarifaModal.close('editCategoryModal');
       window.TaarifaAiTranslate.openFor('category');
       return;
@@ -316,6 +406,7 @@
     syncCreateCategoryButtons,
     fillCategoryModalForLang,
     renderCategoryLinkedTranslations,
-    syncCategoryModalButtons
+    syncCategoryModalButtons,
+    openCategoryEditModal
   };
 })();

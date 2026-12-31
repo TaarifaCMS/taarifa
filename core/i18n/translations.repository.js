@@ -239,6 +239,26 @@ async function updateStatus(entityType, entityId, langInput, status, client = db
   return rows[0] || null;
 }
 
+async function publishTranslation(entityType, entityId, langInput, client = db) {
+  return updateStatus(entityType, entityId, langInput, 'published', client);
+}
+
+async function deleteTranslation(entityType, entityId, langInput, client = db) {
+  const cfg = ENTITY_CONFIG[entityType];
+  if (!cfg) throw new Error(`Unknown entityType: ${entityType}`);
+
+  const langId = await resolveLanguageId(langInput, client);
+  if (!langId) return null;
+
+  const { rows } = await client.query(
+    `DELETE FROM ${db.t(cfg.table)}
+     WHERE ${cfg.fk} = $1 AND language_id = $2
+     RETURNING *`,
+    [entityId, langId]
+  );
+  return rows[0] || null;
+}
+
 async function getDefaultLanguage() {
   const langs = await getAllLanguages();
   return langs.find((l) => l.is_default || l.default) || langs[0] || { sef: 'en', lang_code: 'en-GB' };
@@ -258,5 +278,7 @@ module.exports = {
   getTranslations,
   getTranslation,
   upsertTranslation,
-  updateStatus
+  updateStatus,
+  publishTranslation,
+  deleteTranslation
 };

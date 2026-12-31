@@ -141,7 +141,7 @@ function registerBuiltInCategoryTranslationHandlers(context) {
         description: translated.description ?? baseTr.description ?? '',
         meta_title: translated.meta_title ?? '',
         meta_description: translated.meta_description ?? '',
-        status: 'machine',
+        status: Number(source.published) === 1 ? 'published' : 'draft',
         translated_by: 'ai'
       },
       { forceOverwrite }
