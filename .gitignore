@@ -158,3 +158,9 @@ vite.config.ts.timestamp-*
 
 logs/
 docs/
+
+# User uploaded media
+public/media/images/*
+!public/media/images/.gitkeep
+public/media/files/*
+!public/media/files/.gitkeep
