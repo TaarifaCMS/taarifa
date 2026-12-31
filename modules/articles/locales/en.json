@@ -96,5 +96,13 @@
     "widget_search": "Site Search",
     "widget_archive": "Publication Archive",
     "date_format_placeholder": "dd/mm/yyyy"
+  },
+  "editor": {
+    "media_filter_all": "All",
+    "media_filter_image": "Photos",
+    "media_filter_video": "Video",
+    "media_filter_audio": "Audio",
+    "media_filter_file": "Documents",
+    "media_preview_placeholder": "Hover over or select a file to preview"
   }
 }

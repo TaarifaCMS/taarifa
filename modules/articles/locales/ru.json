@@ -96,5 +96,13 @@
     "widget_search": "Поиск по сайту",
     "widget_archive": "Архив публикаций",
     "date_format_placeholder": "дд.мм.гггг"
+  },
+  "editor": {
+    "media_filter_all": "Все",
+    "media_filter_image": "Фото",
+    "media_filter_video": "Видео",
+    "media_filter_audio": "Аудио",
+    "media_filter_file": "Документы",
+    "media_preview_placeholder": "Наведите курсор или выберите файл для предпросмотра"
   }
 }

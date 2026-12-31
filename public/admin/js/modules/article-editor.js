@@ -172,20 +172,176 @@
     initTaarifaEditor();
   }
 
+  let cachedMediaFiles = [];
+  let activeMediaKindFilter = 'all';
+
+  function renderMediaLibraryPreview() {
+    const select = document.getElementById('mediaLibrarySelect');
+    const preview = document.getElementById('mediaLibraryPreview');
+    if (!select || !preview) return;
+
+    const opt = select.options[select.selectedIndex];
+    const url = select.value;
+    if (!url) {
+      preview.classList.add('ta-hidden');
+      preview.innerHTML = '';
+      return;
+    }
+
+    const cat = opt ? opt.dataset.cat : '';
+    const name = opt ? opt.dataset.name : url.split('/').pop();
+    const kind = detectMediaKind(url, cat);
+    const safeUrl = escapeHtml(url);
+    const safeName = escapeHtml(name);
+
+    let mediaEl = `<div style="font-size:13px; font-weight:600; color:#1e293b;">📄 <a href="${safeUrl}" target="_blank" rel="noopener">${safeName}</a></div>`;
+    if (kind === 'image') {
+      mediaEl = `<img src="${safeUrl}" alt="${safeName}" style="max-width:100%; max-height:145px; border-radius:6px; object-fit:contain; display:block; margin:0 auto 6px;">` +
+                `<div style="font-size:12px; color:#475569;">${safeName}</div>`;
+    } else if (kind === 'video') {
+      mediaEl = `<video src="${safeUrl}" controls preload="metadata" style="max-width:100%; max-height:145px; border-radius:6px; display:block; margin:0 auto 6px;"></video>` +
+                `<div style="font-size:12px; color:#475569;">${safeName}</div>`;
+    } else if (kind === 'audio') {
+      mediaEl = `<audio src="${safeUrl}" controls preload="metadata" style="width:100%; margin-bottom:6px;"></audio>` +
+                `<div style="font-size:12px; color:#475569;">${safeName}</div>`;
+    }
+
+    preview.innerHTML = mediaEl;
+    preview.classList.remove('ta-hidden');
+  }
+
+  function renderMediaLibraryOptions() {
+    const select = document.getElementById('mediaLibrarySelect');
+    if (!select) return;
+
+    const filtered = activeMediaKindFilter === 'all'
+      ? cachedMediaFiles
+      : cachedMediaFiles.filter((f) => detectMediaKind(f.url, f.category) === activeMediaKindFilter);
+
+    if (filtered.length === 0) {
+      select.innerHTML = '<option value="">' + escapeHtml(t('editor.media_library_empty')) + '</option>';
+      renderMediaLibraryPreview();
+      return;
+    }
+
+    select.innerHTML = '<option value="">' + escapeHtml(t('editor.media_library_select_ph')) + '</option>' +
+      filtered.map((f) => {
+        const label = `[${f.category}] ${f.filename}`;
+        return `<option value="${escapeHtml(f.url)}" data-cat="${escapeHtml(f.category)}" data-name="${escapeHtml(f.filename)}">${escapeHtml(label)}</option>`;
+      }).join('');
+    syncCustomMediaMenu(filtered);
+    renderMediaLibraryPreview();
+  }
+
+  document.getElementById('mediaLibrarySelect')?.addEventListener('change', renderMediaLibraryPreview);
+
+  function previewMediaItem(url, cat, name) {
+    const preview = document.getElementById('mediaLibraryPreview');
+    if (!preview) return;
+    if (!url) {
+      preview.classList.add('ta-hidden');
+      preview.innerHTML = '';
+      return;
+    }
+    const kind = detectMediaKind(url, cat);
+    const safeUrl = escapeHtml(url);
+    const safeName = escapeHtml(name || url.split('/').pop());
+
+    let mediaEl = `<div style="font-size:13px; font-weight:600; color:#1e293b;">📄 <a href="${safeUrl}" target="_blank" rel="noopener">${safeName}</a></div>`;
+    if (kind === 'image') {
+      mediaEl = `<img src="${safeUrl}" alt="${safeName}" style="max-width:100%; max-height:145px; border-radius:6px; object-fit:contain; display:block; margin:0 auto 6px;">` +
+                `<div style="font-size:12px; color:#475569;">${safeName}</div>`;
+    } else if (kind === 'video') {
+      mediaEl = `<video src="${safeUrl}" controls preload="metadata" style="max-width:100%; max-height:145px; border-radius:6px; display:block; margin:0 auto 6px;"></video>` +
+                `<div style="font-size:12px; color:#475569;">${safeName}</div>`;
+    } else if (kind === 'audio') {
+      mediaEl = `<audio src="${safeUrl}" controls preload="metadata" style="width:100%; margin-bottom:6px;"></audio>` +
+                `<div style="font-size:12px; color:#475569;">${safeName}</div>`;
+    }
+    preview.innerHTML = mediaEl;
+    preview.classList.remove('ta-hidden');
+  }
+
+  function syncCustomMediaMenu(filtered) {
+    const menu = document.getElementById('mediaLibraryMenu');
+    const triggerText = document.getElementById('mediaLibraryTriggerText');
+    const select = document.getElementById('mediaLibrarySelect');
+    if (!menu || !triggerText || !select) return;
+
+    if (!filtered || filtered.length === 0) {
+      triggerText.textContent = t('editor.media_library_empty');
+      menu.innerHTML = `<div style="padding:8px 12px; font-size:13px; color:#64748b;">${escapeHtml(t('editor.media_library_empty'))}</div>`;
+      return;
+    }
+
+    triggerText.textContent = t('editor.media_library_select_ph');
+    menu.innerHTML = filtered.map((f, idx) => {
+      const label = `[${f.category}] ${f.filename}`;
+      return `<div data-media-opt-idx="${idx}" data-url="${escapeHtml(f.url)}" data-cat="${escapeHtml(f.category)}" data-name="${escapeHtml(f.filename)}" style="padding:7px 12px; font-size:13px; cursor:pointer; border-bottom:1px solid #f1f5f9; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(label)}</div>`;
+    }).join('');
+  }
+
+  document.getElementById('mediaLibraryTrigger')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    document.getElementById('mediaLibraryMenu')?.classList.toggle('ta-hidden');
+  });
+
+  document.getElementById('mediaLibraryMenu')?.addEventListener('mouseover', (e) => {
+    const item = e.target.closest('[data-media-opt-idx]');
+    if (!item) return;
+    document.querySelectorAll('#mediaLibraryMenu [data-media-opt-idx]').forEach((el) => {
+      el.style.background = el === item ? '#eff6ff' : '#fff';
+    });
+    previewMediaItem(item.dataset.url, item.dataset.cat, item.dataset.name);
+  });
+
+  document.getElementById('mediaLibraryMenu')?.addEventListener('click', (e) => {
+    const item = e.target.closest('[data-media-opt-idx]');
+    if (!item) return;
+    const select = document.getElementById('mediaLibrarySelect');
+    const triggerText = document.getElementById('mediaLibraryTriggerText');
+    const menu = document.getElementById('mediaLibraryMenu');
+    if (select) {
+      select.value = item.dataset.url;
+      select.dispatchEvent(new Event('change'));
+    }
+    if (triggerText) triggerText.textContent = item.textContent;
+    if (menu) menu.classList.add('ta-hidden');
+    previewMediaItem(item.dataset.url, item.dataset.cat, item.dataset.name);
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('#mediaLibraryDropdown')) {
+      document.getElementById('mediaLibraryMenu')?.classList.add('ta-hidden');
+    }
+  });
+
+
+  document.addEventListener('click', (e) => {
+    const filterBtn = e.target.closest('[data-media-kind-filter]');
+    if (!filterBtn) return;
+    activeMediaKindFilter = filterBtn.dataset.mediaKindFilter || 'all';
+    document.querySelectorAll('[data-media-kind-filter]').forEach((btn) => {
+      const isActive = btn === filterBtn;
+      btn.classList.toggle('ta-btn-primary', isActive);
+      btn.classList.toggle('ta-btn-secondary', !isActive);
+    });
+    renderMediaLibraryOptions();
+  });
+
   async function loadMediaLibrary() {
     const select = document.getElementById('mediaLibrarySelect');
     if (!select || !window.TaarifaApi) return;
     try {
       const files = await window.TaarifaApi.get('/api/v1/media');
       if (!Array.isArray(files) || files.length === 0) {
+        cachedMediaFiles = [];
         select.innerHTML = '<option value="">' + escapeHtml(t('editor.media_library_empty')) + '</option>';
+        renderMediaLibraryPreview();
         return;
       }
-      select.innerHTML = '<option value="">' + escapeHtml(t('editor.media_library_select_ph')) + '</option>' +
-        files.map(f => {
-          const label = `[${f.category}] ${f.filename}`;
-          return `<option value="${escapeHtml(f.url)}" data-cat="${escapeHtml(f.category)}" data-name="${escapeHtml(f.filename)}">${escapeHtml(label)}</option>`;
-        }).join('');
+      cachedMediaFiles = files;
+      renderMediaLibraryOptions();
       libraryLoaded = true;
     } catch (_) {
       select.innerHTML = '<option value="">' + escapeHtml(t('editor.media_library_err')) + '</option>';
