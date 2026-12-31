@@ -6,7 +6,7 @@ module.exports = async function siteConfigMiddleware(req, res, next) {
     const config = await settingsService.getSettings();
     const activeTheme = resolveActiveTheme(config.active_theme);
 
-    res.locals.siteConfig = config;
+    res.locals.siteConfig = settingsService.stripSecretSettings(config);
     res.locals.activeTheme = activeTheme;
     res.locals.themeView = createThemeViewHelper(activeTheme);
 

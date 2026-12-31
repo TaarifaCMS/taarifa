@@ -4,6 +4,31 @@ const { BadRequestError } = require('../server/AppError');
 const env = require('../server/env');
 const configRepo = require('./config.repository');
 
+const SECRET_SETTING_KEYS = [
+  'auth_google_client_secret',
+  'auth_facebook_app_secret',
+  'auth_telegram_bot_token',
+  'ai_api_key'
+];
+
+function stripSecretSettings(settings) {
+  const safe = { ...(settings || {}) };
+  for (const key of SECRET_SETTING_KEYS) {
+    delete safe[key];
+  }
+  return safe;
+}
+
+function maskSecretSettings(settings) {
+  const masked = { ...(settings || {}) };
+  for (const key of SECRET_SETTING_KEYS) {
+    if (masked[key]) {
+      masked[key] = '••••••••';
+    }
+  }
+  return masked;
+}
+
 async function getSettings() {
   const map = await configRepo.getAllAsMap();
   return {
@@ -80,6 +105,12 @@ async function updateSettings(payload) {
     next.editor_default_mode = defaultMode;
   }
 
+  for (const key of SECRET_SETTING_KEYS) {
+    if (next[key] !== undefined && String(next[key]).includes('••••')) {
+      delete next[key];
+    }
+  }
+
   await configRepo.upsertMany(next);
   if (next.default_language) {
     const defLang = await trRepo.resolveLanguage(next.default_language).catch(() => null);
@@ -121,6 +152,9 @@ function initSettings(context) {
 }
 
 module.exports = {
+  SECRET_SETTING_KEYS,
+  stripSecretSettings,
+  maskSecretSettings,
   getSettings,
   updateSettings,
   initSettings

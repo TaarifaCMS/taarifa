@@ -133,14 +133,14 @@
         if (network === 'telegram') {
           window.location.href = 'tg://msg_url?url=' + url + '&text=' + title;
           setTimeout(() => {
-            window.open('https://t.me' + url + '&text=' + title, '_blank', 'noopener');
+            window.open('https://t.me/share/url?url=' + url + '&text=' + title, '_blank', 'noopener');
           }, 500);
         } else if (network === 'whatsapp') {
-          window.open('https://whatsapp.com' + title + '%20' + url, '_blank', 'noopener');
+          window.open('https://api.whatsapp.com/send?text=' + title + '%20' + url, '_blank', 'noopener');
         } else if (network === 'facebook') {
-          window.open('https://facebook.com' + url, '_blank', 'noopener');
+          window.open('https://www.facebook.com/sharer/sharer.php?u=' + url, '_blank', 'noopener');
         } else if (network === 'x') {
-          window.open('https://twitter.com' + url + '&text=' + title, '_blank', 'noopener');
+          window.open('https://twitter.com/intent/tweet?url=' + url + '&text=' + title, '_blank', 'noopener');
         } else if (network === 'copy') {
           navigator.clipboard.writeText(rawUrl);
           if (btn) {
