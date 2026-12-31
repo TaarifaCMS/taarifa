@@ -380,6 +380,14 @@ async function update(id, data) {
           : existing.meta_description;
 
     const isOriginal = langObj.lang_id === existing.original_language_id;
+    const prevLangTr = isOriginal
+      ? null
+      : await trRepo.getTranslation('category', id, langObj.lang_id, client);
+    const nextTranslationStatus = data.translation_status
+      ? data.translation_status
+      : isOriginal
+        ? (published === 1 ? 'published' : 'draft')
+        : (prevLangTr?.status || 'draft');
     const sourceHash = isOriginal
       ? trRepo.computeSourceHash({ title, intro_text: introText, description, meta_title: metaTitle, meta_description: metaDesc })
       : undefined;
@@ -400,7 +408,7 @@ async function update(id, data) {
         meta_keywords: String(data.meta_keywords || data.metakey || '').trim(),
         og_image: data.og_image !== undefined ? String(data.og_image).trim() : existing.og_image,
         noindex: data.noindex !== undefined ? Boolean(data.noindex) : Boolean(existing.noindex),
-        status: data.translation_status || (published === 1 ? 'published' : 'draft'),
+        status: nextTranslationStatus,
         ...(sourceHash ? { source_hash: sourceHash } : {}),
         translated_by: 'human'
       },
