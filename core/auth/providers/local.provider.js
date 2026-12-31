@@ -58,8 +58,9 @@ async function registerLocal({ name, email = '', phone = '', password }) {
   }
 
   const passwordHash = await bcrypt.hash(password, 10);
+  const cleanName = String(name || '').trim() || cleanEmail.split('@')[0] || cleanPhone;
   return userRepo.createLocalUser({
-    name: name.trim(),
+    name: cleanName,
     email: cleanEmail,
     phone: cleanPhone,
     passwordHash

@@ -4,7 +4,7 @@ const { BadRequestError } = require('../../server/AppError');
 const { checkActiveBan } = require('./banCheck');
 
 function buildGoogleAuthorizeUrl(cfg, redirectUri) {
-  const url = new URL('https://google.com');
+  const url = new URL('https://accounts.google.com/o/oauth2/v2/auth');
   url.searchParams.set('client_id', cfg.auth_google_client_id);
   url.searchParams.set('redirect_uri', redirectUri);
   url.searchParams.set('response_type', 'code');
@@ -18,7 +18,7 @@ async function handleGoogleCallback(code, redirectUri) {
     throw new BadRequestError({ code: 'oauth_disabled', params: { provider: 'Google' } });
   }
 
-  const tokenRes = await fetch('https://googleapis.com', {
+  const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({
@@ -30,14 +30,17 @@ async function handleGoogleCallback(code, redirectUri) {
     })
   });
   const tokenData = await tokenRes.json();
-  if (!tokenData.access_token) {
+  if (!tokenRes.ok || !tokenData.access_token) {
     throw new BadRequestError({ code: 'oauth_token_failed', params: { provider: 'Google' } });
   }
 
-  const profileRes = await fetch('https://googleapis.com', {
+  const profileRes = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
     headers: { Authorization: `Bearer ${tokenData.access_token}` }
   });
   const profile = await profileRes.json();
+  if (!profileRes.ok || !profile.id) {
+    throw new BadRequestError({ code: 'oauth_token_failed', params: { provider: 'Google' } });
+  }
 
   const user = await userRepo.upsertOAuthUser({
     provider: 'google',

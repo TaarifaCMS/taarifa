@@ -164,7 +164,8 @@ async function createApp(options = {}) {
     adminRouter,
     publicRouter,
     context,
-    modulesDir: options.modulesDir
+    modulesDir: options.modulesDir,
+    excludeModules: options.excludeModules
   });
 
   adminRouter.get('/', (req, res) => {

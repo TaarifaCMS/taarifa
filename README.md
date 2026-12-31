@@ -45,7 +45,10 @@ taarifa/
 │   ├── auth/               # Аутентификация, сессии, RBAC (admin, moderator, author, reader)
 │   ├── categories/         # CategoryManager и базовый провайдер дерева категорий
 │   ├── database/           # Пул PostgreSQL (db.t('table')), мигратор node-pg-migrate
+│   ├── events/             # Контекст приложения (createCoreContext), реестры сервисов и хуков
 │   ├── i18n/               # Загрузчик словарей и репозиторий переводов сущностей
+│   ├── languages/          # Управление языками сайта
+│   ├── locales/            # Словари переводов ядра (en, ru, sr, sr-Latn)
 │   ├── logger/             # LoggerManager, маскирование секретов, Console/File транспорты
 │   ├── media/              # MediaManager и локальный адаптер загрузки файлов
 │   ├── module-loader/      # Автообнаружение и монтирование модулей
@@ -89,9 +92,10 @@ taarifa/
 npm install
 cp .env.example .env
 ```
-Заполните параметры подключения к PostgreSQL (`PG_HOST`, `PG_PORT`, `PG_DATABASE`, `PG_USER`, `PG_PASSWORD`, `DB_PREFIX=tf_`) и секреты (`SESSION_SECRET`, `APP_ENCRYPTION_KEY`) в `.env`. При необходимости поднимите PostgreSQL через Docker:
+Заполните параметры подключения к PostgreSQL (`PG_HOST`, `PG_PORT`, `PG_DATABASE`, `PG_USER`, `PG_PASSWORD`, `DB_PREFIX=tf_`) и секреты (`SESSION_SECRET`, при необходимости `AI_SECRET_KEY`) в `.env`. При необходимости поднимите PostgreSQL через Docker:
 ```bash
-docker compose up -d
+npm run db:docker:up   # или: docker compose up -d
+# остановка: npm run db:docker:down
 ```
 
 ### 3. Применение миграций, создание администратора и генерация OpenAPI-типов
@@ -99,6 +103,12 @@ docker compose up -d
 npm run cli -- db:up
 npm run cli -- admin:create admin Admin12345! admin@example.com
 node core/spec/codegen.js
+```
+Дополнительные команды CLI (все поддерживают флаг `--prefix=tf_`):
+```bash
+npm run cli -- db:down          # откат последней миграции
+npm run cli -- db:down --all    # откат всех миграций
+npm run cli -- db:reset         # полная пересборка БД (заблокировано в NODE_ENV=production)
 ```
 
 ### 4. Запуск сервера
@@ -112,6 +122,49 @@ npm start
 После запуска:
 - Публичный сайт: `http://localhost:3000`
 - Панель администратора: `http://localhost:3000/admin`
+- Страница входа/регистрации читателей: `http://localhost:3000/auth`
+- Swagger UI / OpenAPI JSON (только при `NODE_ENV !== 'production'`): `http://localhost:3000/api-docs` (`/api/docs` редиректит сюда) и `http://localhost:3000/api/openapi.json`
+
+---
+
+## Переменные окружения
+
+| Переменная | По умолчанию | Описание |
+|---|---|---|
+| `PORT` | `3000` | HTTP-порт сервера |
+| `NODE_ENV` | `development` | В `production`: требуется непустой сильный `SESSION_SECRET`, отключаются `/api-docs` и `/api/openapi.json`, блокируется `db:reset`, `cookie.secure` переходит в режим `'auto'` |
+| `SESSION_SECRET` | — | **Обязателен в `production`.** Секрет подписи Express-сессий (не оставляйте `change_me_to_a_strong_random_secret`) |
+| `AI_SECRET_KEY` | fallback на `SESSION_SECRET` | Ключ шифрования (`AES-256-GCM`) для сохранённых AI API-ключей |
+| `SITE_URL` | из настройки `site_url` или `req.protocol://host` | Канонический URL сайта (приоритетнее `site_url` из БД); рекомендуется задавать с `https://` для OAuth redirect URI и Telegram Login Widget |
+| `PG_HOST` / `PG_PORT` | `localhost` / `5432` | Хост и порт PostgreSQL |
+| `PG_DATABASE` | `taarifa_db` | Имя базы данных |
+| `PG_USER` / `PG_PASSWORD` | `postgres` / `postgres` | Учётные данные PostgreSQL |
+| `DB_PREFIX` | `tf_` | Префикс таблиц (только латиница, цифры и `_`) |
+| `DB_POOL_MAX` | `20` | Максимальный размер пула соединений PostgreSQL |
+| `LOG_LEVEL` | `info` | Минимальный уровень логирования (`debug`, `info`, `warn`, `error`) |
+| `LOG_RETENTION_DAYS` | `14` | Срок хранения ежедневных NDJSON-логов в `logs/` |
+| `GITHUB_TOKEN` | — | Опциональный токен для увеличения лимита GitHub API в каталоге расширений (`modules/extensions`) |
+
+> **Примечание для production:** в Express включён `trust proxy = 1` — при запуске за Nginx/Caddy передавайте заголовки `X-Forwarded-Proto` и `X-Forwarded-For`, чтобы корректно работали secure-cookie, `req.protocol` и rate-limiting.
+
+---
+
+## Авторизация читателей и OAuth
+
+На странице `/auth` поддерживаются:
+- **E-mail или номер телефона + пароль** (API: `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `POST /api/v1/auth/logout`; поле `phone` необязательно при наличии `email` и наоборот).
+- **Google OAuth** (настраивается в **Настройки → Авторизация и соцсети**):
+  - Redirect URI: `<SITE_URL>/auth/google/callback`
+- **Facebook OAuth (Graph API v27.0)**:
+  - Redirect URI: `<SITE_URL>/auth/facebook/callback`
+- **Telegram Login Widget**:
+  - Укажите домен сайта у `@BotFather` через `/setdomain` и впишите `auth_telegram_bot_username` **без `@`**.
+  - Callback URL: `<SITE_URL>/auth/telegram/callback` (на сервере проверяются HMAC-SHA256 подпись и актуальность `auth_date` — не старше 24 ч).
+
+Важные детали:
+- **Переключатель `registration_enabled` (`readers_auth` в конфигураторе):** при значении `'0'` отключаются и регистрация, и вход читателей (кнопка входа в шапке скрывается).
+- **Защита секретов:** `auth_google_client_secret`, `auth_facebook_app_secret`, `auth_telegram_bot_token` и `ai_api_key` автоматически вырезаются из публичного `res.locals.siteConfig` и маскируются (`••••••••`) в админке и `GET/PUT /api/v1/settings`. При сохранении формы с маской ранее сохранённый секрет не перезаписывается; чтобы удалить его, очистите поле перед сохранением.
+- Для защиты от CSRF в OAuth-потоках Google/Facebook `oauthState` явно сохраняется в PostgreSQL-сессии перед редиректом к провайдеру.
 
 ---
 
@@ -121,11 +174,17 @@ npm start
 # Полный прогон всех unit- и интеграционных тестов (ядро + все модули + изоляция)
 npm test
 
+# Только unit-тесты / только интеграционные / только ядро
+npm run test:unit
+npm run test:integration
+npm run test:core
+
 # Проверка архитектурных границ (отсутствие жёстких импортов)
 npm run test:modularity
 
 # Проверка консистентности словарей (en, ru, sr, sr-Latn)
 npm run lint:i18n:check
+# (без --check: npm run lint:i18n)
 
 # Тесты отдельного модуля
 npm run test:module -- articles
@@ -204,3 +263,9 @@ npm run test:module -- articles
 1. Создайте публичный репозиторий в организации `TaarifaCMS` и опубликуйте релизный тег `vX.Y.Z`.
 2. Автоматический сканер `scripts/discover-extensions.js` в `TaarifaCMS/taarifa-extensions` (запускается по расписанию каждые 6 часов и вручную через **Actions -> Build Extensions Catalog -> Run workflow**) сам обнаружит новый репозиторий, создаст/обновит карточку `entries/<id>.json` и пересоберёт `CATALOG.md` и `catalog.json`.
 3. Сторонние разработчики могут добавить своё расширение через Pull Request с новым файлом `entries/<id>.json`.
+
+---
+
+## Лицензия
+
+Проект распространяется под лицензией [Apache-2.0](LICENSE).

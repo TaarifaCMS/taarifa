@@ -6,7 +6,7 @@ const { wrapController } = require('../server/asyncHandler');
 
 const ctrl = wrapController({
   async settingsPage(req, res) {
-    const settings = await settingsService.getSettings();
+    const settings = settingsService.maskSecretSettings(await settingsService.getSettings());
     renderAdminPage(req, res, 'pages/settings/index', {
       activeTab: 'settings',
       settings

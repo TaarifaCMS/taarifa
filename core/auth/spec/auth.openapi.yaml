@@ -13,11 +13,13 @@ paths:
           application/json:
             schema:
               type: object
-              required: [email, password]
+              required: [password]
               properties:
                 name:
                   type: string
                 email:
+                  type: string
+                phone:
                   type: string
                 password:
                   type: string
@@ -39,9 +41,11 @@ paths:
           application/json:
             schema:
               type: object
-              required: [email, password]
+              required: [password]
               properties:
                 email:
+                  type: string
+                phone:
                   type: string
                 password:
                   type: string

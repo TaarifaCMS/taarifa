@@ -7,8 +7,13 @@ const { NotFoundError } = require('../server/AppError');
 
 const DEFAULT_MODULES_DIR = path.resolve(__dirname, '../../modules');
 
-function discoverModules(modulesDir = DEFAULT_MODULES_DIR) {
+function discoverModules(modulesDir = DEFAULT_MODULES_DIR, options = {}) {
   if (!fs.existsSync(modulesDir)) return [];
+  const excluded = new Set(
+    (Array.isArray(options.excludeModules) ? options.excludeModules : [])
+      .map((n) => String(n || '').trim().toLowerCase())
+      .filter(Boolean)
+  );
 
   const entries = fs.readdirSync(modulesDir, { withFileTypes: true })
     .filter((d) => d.isDirectory())
@@ -25,6 +30,7 @@ function discoverModules(modulesDir = DEFAULT_MODULES_DIR) {
     if (manifest.enabled === false) continue;
 
     const name = String(manifest.name || dirName).trim().toLowerCase();
+    if (excluded.has(name) || excluded.has(dirName.toLowerCase())) continue;
     discovered.push({
       name,
       dirName,
@@ -84,8 +90,8 @@ function createModuleGuard(mod) {
   };
 }
 
-function loadAndMountModules({ app, adminRouter, publicRouter, context, modulesDir = DEFAULT_MODULES_DIR }) {
-  const modules = discoverModules(modulesDir);
+function loadAndMountModules({ app, adminRouter, publicRouter, context, modulesDir = DEFAULT_MODULES_DIR, excludeModules = [] }) {
+  const modules = discoverModules(modulesDir, { excludeModules });
   const loaded = [];
 
   for (const mod of modules) {

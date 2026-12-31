@@ -2,6 +2,7 @@ const crypto = require('crypto');
 const adminAuthService = require('./admin-auth.service');
 const readerAuthService = require('./reader-auth.service');
 const { renderThemePage } = require('../theme-engine/viewRenderer');
+const { getSiteOrigin } = require('../theme-engine/siteUrl');
 const { wrapController } = require('../server/asyncHandler');
 
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
@@ -33,8 +34,14 @@ function recordFailedLogin(key) {
   }
 }
 
-function getBaseUrl(req) {
-  return (process.env.SITE_URL || `${req.protocol}://${req.get('host')}`).replace(/\/+$/, '');
+function getBaseUrl(req, res) {
+  return String(process.env.SITE_URL || getSiteOrigin(req, res)).replace(/\/+$/, '');
+}
+
+function saveSession(req) {
+  return new Promise((resolve, reject) => {
+    req.session.save((err) => (err ? reject(err) : resolve()));
+  });
 }
 
 function isRegistrationDisabled(res) {
@@ -113,11 +120,12 @@ module.exports = wrapController({
     renderThemePage(req, res, 'auth', {
       pageTitle: res.locals.buildPageTitle(res.locals.t('public.auth_title')),
       oauthError: req.query.error || null,
+      siteOrigin: getBaseUrl(req, res),
       hideSidebars: true
     });
   },
 
-  googleStart(req, res) {
+  async googleStart(req, res) {
     if (isRegistrationDisabled(res)) return res.redirect('/');
     const cfg = res.locals.siteConfig;
     if (cfg.auth_google_enabled !== '1' || !cfg.auth_google_client_id) {
@@ -125,7 +133,8 @@ module.exports = wrapController({
     }
     const state = crypto.randomBytes(16).toString('hex');
     req.session.oauthState = state;
-    const redirectUri = `${getBaseUrl(req)}/auth/google/callback`;
+    await saveSession(req);
+    const redirectUri = `${getBaseUrl(req, res)}/auth/google/callback`;
     const authUrl = new URL(readerAuthService.buildGoogleAuthorizeUrl(cfg, redirectUri));
     authUrl.searchParams.set('state', state);
     res.redirect(authUrl.toString());
@@ -139,7 +148,11 @@ module.exports = wrapController({
       if (!expectedState || req.query.state !== expectedState) {
         return res.redirect('/auth?error=' + encodeURIComponent(res.locals.t('errors.oauth_invalid_state')));
       }
-      const redirectUri = `${getBaseUrl(req)}/auth/google/callback`;
+      if (req.query.error || !req.query.code) {
+        const providerMsg = req.query.error_description || res.locals.t('errors.oauth_token_failed', { provider: 'Google' });
+        return res.redirect('/auth?error=' + encodeURIComponent(String(providerMsg)));
+      }
+      const redirectUri = `${getBaseUrl(req, res)}/auth/google/callback`;
       const readerUser = await readerAuthService.handleGoogleCallback(req.query.code, redirectUri);
       await regenerateSessionWithUser(req, 'user', readerUser);
       res.redirect('/');
@@ -148,7 +161,7 @@ module.exports = wrapController({
     }
   },
 
-  facebookStart(req, res) {
+  async facebookStart(req, res) {
     if (isRegistrationDisabled(res)) return res.redirect('/');
     const cfg = res.locals.siteConfig;
     if (cfg.auth_facebook_enabled !== '1' || !cfg.auth_facebook_app_id) {
@@ -156,7 +169,8 @@ module.exports = wrapController({
     }
     const state = crypto.randomBytes(16).toString('hex');
     req.session.oauthState = state;
-    const redirectUri = `${getBaseUrl(req)}/auth/facebook/callback`;
+    await saveSession(req);
+    const redirectUri = `${getBaseUrl(req, res)}/auth/facebook/callback`;
     const authUrl = new URL(readerAuthService.buildFacebookAuthorizeUrl(cfg, redirectUri));
     authUrl.searchParams.set('state', state);
     res.redirect(authUrl.toString());
@@ -170,7 +184,11 @@ module.exports = wrapController({
       if (!expectedState || req.query.state !== expectedState) {
         return res.redirect('/auth?error=' + encodeURIComponent(res.locals.t('errors.oauth_invalid_state')));
       }
-      const redirectUri = `${getBaseUrl(req)}/auth/facebook/callback`;
+      if (req.query.error || !req.query.code) {
+        const providerMsg = req.query.error_description || res.locals.t('errors.oauth_token_failed', { provider: 'Facebook' });
+        return res.redirect('/auth?error=' + encodeURIComponent(String(providerMsg)));
+      }
+      const redirectUri = `${getBaseUrl(req, res)}/auth/facebook/callback`;
       const readerUser = await readerAuthService.handleFacebookCallback(req.query.code, redirectUri);
       await regenerateSessionWithUser(req, 'user', readerUser);
       res.redirect('/');
