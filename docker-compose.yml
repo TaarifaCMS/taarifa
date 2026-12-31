@@ -18,6 +18,43 @@ services:
       timeout: 5s
       retries: 5
 
+  app:
+    profiles: ["full"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: taarifa-cms
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: ${PORT:-3000}
+      SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET in your .env file}
+      AI_SECRET_KEY: ${AI_SECRET_KEY:-}
+      SITE_URL: ${SITE_URL:-http://localhost:3000}
+      PG_HOST: postgres
+      PG_PORT: 5432
+      PG_USER: ${PG_USER:-postgres}
+      PG_PASSWORD: ${PG_PASSWORD:-postgres}
+      PG_DATABASE: ${PG_DATABASE:-taarifa_db}
+      DB_PREFIX: ${DB_PREFIX:-tf_}
+      DB_POOL_MAX: ${DB_POOL_MAX:-20}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      LOG_RETENTION_DAYS: ${LOG_RETENTION_DAYS:-14}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+    ports:
+      - "${PORT:-3000}:3000"
+    volumes:
+      - taarifa_media:/app/public/media
+      - taarifa_logs:/app/logs
+    command: sh -c "node bin/cli.js db:up && node bin/www.js"
+
 volumes:
   taarifa_pgdata:
     name: taarifa_pgdata
+  taarifa_media:
+    name: taarifa_media
+  taarifa_logs:
+    name: taarifa_logs

@@ -7,7 +7,20 @@ const { wrapController } = require('../server/asyncHandler');
 
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 const LOGIN_MAX_ATTEMPTS = 5;
+const LOGIN_MAX_MAP_SIZE = 5000;
 const loginAttempts = new Map();
+
+function pruneExpiredAttempts(map, now = Date.now()) {
+  for (const [k, entry] of map) {
+    if (now - entry.firstAt > LOGIN_WINDOW_MS) {
+      map.delete(k);
+    }
+  }
+  if (map.size >= LOGIN_MAX_MAP_SIZE) {
+    const firstKey = map.keys().next().value;
+    if (firstKey !== undefined) map.delete(firstKey);
+  }
+}
 
 function getLoginAttemptKey(req, username) {
   const ip = req.ip || req.headers['x-forwarded-for'] || 'unknown';
@@ -26,6 +39,9 @@ function checkLoginRateLimit(key) {
 
 function recordFailedLogin(key) {
   const now = Date.now();
+  if (loginAttempts.size >= LOGIN_MAX_MAP_SIZE) {
+    pruneExpiredAttempts(loginAttempts, now);
+  }
   const entry = loginAttempts.get(key);
   if (!entry || now - entry.firstAt > LOGIN_WINDOW_MS) {
     loginAttempts.set(key, { count: 1, firstAt: now });

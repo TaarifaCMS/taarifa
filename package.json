@@ -1,8 +1,29 @@
 {
   "name": "taarifa-cms",
-  "version": "0.1.0",
+  "version": "0.1.0-beta.1",
   "description": "Modular, Spec-First Open-Source CMS built with Node.js, Express & PostgreSQL. Inspired by Joomla, powered by AI.",
   "license": "Apache-2.0",
+  "author": "TaarifaCMS Contributors",
+  "homepage": "https://github.com/TaarifaCMS/taarifa#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TaarifaCMS/taarifa.git"
+  },
+  "bugs": {
+    "url": "https://github.com/TaarifaCMS/taarifa/issues"
+  },
+  "keywords": [
+    "cms",
+    "nodejs",
+    "express",
+    "postgresql",
+    "ejs",
+    "openapi",
+    "multilingual",
+    "i18n",
+    "modular",
+    "ai"
+  ],
   "main": "bin/www.js",
   "engines": {
     "node": ">=20.0.0"
@@ -35,7 +56,6 @@
     "express-session": "^1.18.1",
     "js-yaml": "^4.1.0",
     "multer": "^2.0.0",
-    "mysql2": "^3.11.5",
     "node-pg-migrate": "^7.8.1",
     "pg": "^8.13.1",
     "sanitize-html": "^2.19.0",

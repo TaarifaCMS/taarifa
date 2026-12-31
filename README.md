@@ -94,8 +94,11 @@ cp .env.example .env
 ```
 Заполните параметры подключения к PostgreSQL (`PG_HOST`, `PG_PORT`, `PG_DATABASE`, `PG_USER`, `PG_PASSWORD`, `DB_PREFIX=tf_`) и секреты (`SESSION_SECRET`, при необходимости `AI_SECRET_KEY`) в `.env`. При необходимости поднимите PostgreSQL через Docker:
 ```bash
-npm run db:docker:up   # или: docker compose up -d
+npm run db:docker:up   # только PostgreSQL для локальной разработки
 # остановка: npm run db:docker:down
+
+# Либо полный стек (PostgreSQL + автоприменение миграций + Taarifa CMS):
+docker compose --profile full up -d --build
 ```
 
 ### 3. Применение миграций, создание администратора и генерация OpenAPI-типов
@@ -123,6 +126,7 @@ npm start
 - Публичный сайт: `http://localhost:3000`
 - Панель администратора: `http://localhost:3000/admin`
 - Страница входа/регистрации читателей: `http://localhost:3000/auth`
+- Healthcheck (для Docker/мониторинга): `http://localhost:3000/health`
 - Swagger UI / OpenAPI JSON (только при `NODE_ENV !== 'production'`): `http://localhost:3000/api-docs` (`/api/docs` редиректит сюда) и `http://localhost:3000/api/openapi.json`
 
 ---
@@ -165,6 +169,8 @@ npm start
 - **Переключатель `registration_enabled` (`readers_auth` в конфигураторе):** при значении `'0'` отключаются и регистрация, и вход читателей (кнопка входа в шапке скрывается).
 - **Защита секретов:** `auth_google_client_secret`, `auth_facebook_app_secret`, `auth_telegram_bot_token` и `ai_api_key` автоматически вырезаются из публичного `res.locals.siteConfig` и маскируются (`••••••••`) в админке и `GET/PUT /api/v1/settings`. При сохранении формы с маской ранее сохранённый секрет не перезаписывается; чтобы удалить его, очистите поле перед сохранением.
 - Для защиты от CSRF в OAuth-потоках Google/Facebook `oauthState` явно сохраняется в PostgreSQL-сессии перед редиректом к провайдеру.
+
+> **Ограничения beta-версии:** в `0.1.0-beta.1` пока нет восстановления пароля читателей (forgot password), подтверждения e-mail/телефона, автоматической привязки OAuth-аккаунта к существующему локальному аккаунту по e-mail и строгого `Content-Security-Policy` (в шаблонах используются inline-скрипты).
 
 ---
 

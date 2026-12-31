@@ -26,9 +26,10 @@ module.exports = function errorMiddleware(err, req, res, next) {
   const params = localizeErrorParams(err.params, lang);
   const translated = t(i18nKey, params);
 
+  const isProd = process.env.NODE_ENV === 'production';
   const message = translated !== i18nKey
     ? translated
-    : (err.message || t('errors.internal_error'));
+    : (status >= 500 && isProd ? t('errors.internal_error') : (err.message || t('errors.internal_error')));
 
   if (req.path.startsWith('/api/') || req.originalUrl.startsWith('/api/')) {
     return res.status(status).json({
