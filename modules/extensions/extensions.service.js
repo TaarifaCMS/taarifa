@@ -22,6 +22,47 @@ function invalidateCatalogCache() {
   catalogCache = { key: "", expiresAt: 0, data: null };
 }
 
+const BUILTIN_MODULES = new Set([
+  "ai-seo", "ai-translator", "articles", "banners", "categories",
+  "comments", "configurator", "extensions", "issues", "logs",
+  "media", "menus", "polls", "stats", "trash", "users"
+]);
+const BUILTIN_THEMES = new Set(["default", "editorial-clean"]);
+
+function addExtensionToGitExclude(type, name) {
+  if (type === "theme" && BUILTIN_THEMES.has(name)) return;
+  if (type !== "theme" && BUILTIN_MODULES.has(name)) return;
+
+  const gitDir = path.join(__dirname, "..", "..", ".git");
+  if (!fs.existsSync(gitDir)) return;
+  const excludePath = path.join(gitDir, "info", "exclude");
+  const entry = type === "theme" ? `themes/${name}/` : `modules/${name}/`;
+  try {
+    let content = fs.existsSync(excludePath) ? fs.readFileSync(excludePath, "utf8") : "";
+    const lines = content.split(/\r?\n/).map((l) => l.trim());
+    if (!lines.includes(entry)) {
+      const prefix = content.length > 0 && !content.endsWith("\n") ? "\n" : "";
+      fs.writeFileSync(excludePath, `${content}${prefix}${entry}\n`, "utf8");
+    }
+  } catch {}
+}
+
+function removeExtensionFromGitExclude(type, name) {
+  if (type === "theme" && BUILTIN_THEMES.has(name)) return;
+  if (type !== "theme" && BUILTIN_MODULES.has(name)) return;
+
+  const gitDir = path.join(__dirname, "..", "..", ".git");
+  if (!fs.existsSync(gitDir)) return;
+  const excludePath = path.join(gitDir, "info", "exclude");
+  const entry = type === "theme" ? `themes/${name}/` : `modules/${name}/`;
+  try {
+    if (!fs.existsSync(excludePath)) return;
+    const content = fs.readFileSync(excludePath, "utf8");
+    const filtered = content.split(/\r?\n/).filter((l) => l.trim() !== entry);
+    fs.writeFileSync(excludePath, filtered.join("\n"), "utf8");
+  } catch {}
+}
+
 function assertSafeExtensionName(name) {
   const clean = String(name || "").trim();
   if (!clean || !SAFE_NAME_RE.test(clean)) {
@@ -228,7 +269,8 @@ async function fetchCatalog({ forceRefresh = false, modulesRoot = DEFAULT_MODULE
         if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function") {
           opts.signal = AbortSignal.timeout(15_000);
         }
-        const res = await fetch(resolvedUrl, opts);
+        const targetUrl = `${resolvedUrl}${resolvedUrl.includes("?") ? "&" : "?"}t=${Date.now()}`;
+        const res = await fetch(targetUrl, opts);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const bodyText = await res.text();
         const parsed = bodyText.trim().startsWith("{")
@@ -307,6 +349,8 @@ function finalizeExtractedDirectory(packageRoot, { overwrite = false, modulesRoo
 
   const migDir = path.join(targetDir, "migrations");
   const hasMigrations = extType === "module" && fs.existsSync(migDir) && fs.readdirSync(migDir).some((f) => f.endsWith(".js"));
+
+  addExtensionToGitExclude(extType, extName);
 
   return {
     type: extType,
@@ -450,6 +494,7 @@ function uninstallModule(name, modulesRoot = DEFAULT_MODULES_ROOT) {
     throw new NotFoundError({ code: "ext_not_found" });
   }
   fs.rmSync(modDir, { recursive: true, force: true });
+  removeExtensionFromGitExclude("module", cleanName);
   return { deleted: true, name: cleanName, restartRequired: true };
 }
 
@@ -464,6 +509,7 @@ async function uninstallTheme(name, themesRoot = DEFAULT_THEMES_ROOT) {
     throw new NotFoundError({ code: "ext_not_found" });
   }
   fs.rmSync(themeDir, { recursive: true, force: true });
+  removeExtensionFromGitExclude("theme", cleanName);
   return { deleted: true, name: cleanName };
 }
 
