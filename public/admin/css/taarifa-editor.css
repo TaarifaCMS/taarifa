@@ -39,3 +39,23 @@
 .ta-ed-modal-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid #e2e8f0; font-weight: 700; }
 .ta-ed-modal-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
 .ta-ed-modal-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px; border-top: 1px solid #e2e8f0; background: #f8fafc; }
+
+/* Fix floated images overflowing visual editor container */
+.ta-ed-wysiwyg {
+  display: flow-root;
+}
+.ta-ed-wysiwyg::after {
+  content: "";
+  display: table;
+  clear: both;
+}
+.ta-ed-wysiwyg figure.ta-media {
+  max-width: 100%;
+}
+.ta-ed-wysiwyg figure.ta-media img {
+  max-width: 100%;
+  height: auto;
+}
+.ta-ed-footer {
+  clear: both;
+}
