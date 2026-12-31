@@ -33,6 +33,7 @@ const langPrefixMiddleware = require('./langPrefix.middleware');
 const localeMiddleware = require('./locale.middleware');
 const redirectMiddleware = require('./redirect.middleware');
 const errorMiddleware = require('./error.middleware');
+const securityHeadersMiddleware = require('./securityHeaders.middleware');
 const { createShellMiddleware } = require('../theme-engine/shell');
 const { detectLanguage } = require('../i18n/detectLang');
 const { createTranslator } = require('../i18n/translate');
@@ -55,6 +56,7 @@ async function createApp(options = {}) {
   context.logger = logger;
   app.locals.context = context;
 
+  app.disable('x-powered-by');
   app.set('trust proxy', 1);
   app.set('view engine', 'ejs');
   app.set('views', [
@@ -64,6 +66,28 @@ async function createApp(options = {}) {
     path.join(process.cwd(), 'views')
   ]);
 
+  app.use(securityHeadersMiddleware);
+  app.get('/health', async (req, res) => {
+    const payload = {
+      status: 'ok',
+      uptime: Math.floor(process.uptime()),
+      db: 'skipped'
+    };
+    if (!options.skipDbMiddleware && db.pool) {
+      try {
+        await db.query('SELECT 1');
+        payload.db = 'ok';
+      } catch (err) {
+        logger.child('health').error('Database healthcheck failed', { err });
+        return res.status(503).json({
+          status: 'error',
+          uptime: payload.uptime,
+          db: 'unreachable'
+        });
+      }
+    }
+    res.status(200).json(payload);
+  });
   app.use(createHttpLoggerMiddleware(logger));
   app.use(express.json());
   app.use(express.urlencoded({ extended: true }));
@@ -104,7 +128,7 @@ async function createApp(options = {}) {
       res.status(429).json({ code: 'too_many_login_attempts', message: msg, error: msg });
     }
   });
-  app.use(['/admin/login', '/api/v1/auth/login', '/auth/login'], authLimiter);
+  app.use(['/admin/login', '/api/v1/auth/login', '/api/v1/auth/register', '/auth/login'], authLimiter);
 
   app.use(express.static(path.join(process.cwd(), 'public'), { redirect: false }));
 

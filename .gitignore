@@ -164,3 +164,11 @@ public/media/images/*
 !public/media/images/.gitkeep
 public/media/files/*
 !public/media/files/.gitkeep
+public/media/audio/*
+!public/media/audio/.gitkeep
+public/media/docs/*
+!public/media/docs/.gitkeep
+public/media/videos/*
+!public/media/videos/.gitkeep
+public/media/vectors/*
+!public/media/vectors/.gitkeep

@@ -39,7 +39,7 @@ jobs:
       PG_DATABASE: taarifa_ci
       DB_PREFIX: tf_
       SESSION_SECRET: ci_test_session_secret_0123456789abcdef
-      APP_ENCRYPTION_KEY: ci_test_encryption_key_0123456789abcdef
+      AI_SECRET_KEY: ci_test_encryption_key_0123456789abcdef
 
     steps:
       - name: Checkout repository

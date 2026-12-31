@@ -10,7 +10,20 @@ const {
 
 const READER_LOGIN_WINDOW_MS = 15 * 60 * 1000;
 const READER_LOGIN_MAX_ATTEMPTS = 5;
+const READER_LOGIN_MAX_MAP_SIZE = 5000;
 const readerLoginAttempts = new Map();
+
+function pruneExpiredReaderAttempts(now = Date.now()) {
+  for (const [k, entry] of readerLoginAttempts) {
+    if (now - entry.firstAt > READER_LOGIN_WINDOW_MS) {
+      readerLoginAttempts.delete(k);
+    }
+  }
+  if (readerLoginAttempts.size >= READER_LOGIN_MAX_MAP_SIZE) {
+    const firstKey = readerLoginAttempts.keys().next().value;
+    if (firstKey !== undefined) readerLoginAttempts.delete(firstKey);
+  }
+}
 
 function checkReaderRateLimit(normKey) {
   const entry = readerLoginAttempts.get(normKey);
@@ -26,6 +39,9 @@ function checkReaderRateLimit(normKey) {
 
 function recordReaderFailure(normKey) {
   const now = Date.now();
+  if (readerLoginAttempts.size >= READER_LOGIN_MAX_MAP_SIZE) {
+    pruneExpiredReaderAttempts(now);
+  }
   const entry = readerLoginAttempts.get(normKey);
   if (!entry || now - entry.firstAt > READER_LOGIN_WINDOW_MS) {
     readerLoginAttempts.set(normKey, { count: 1, firstAt: now });
