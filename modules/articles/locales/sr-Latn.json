@@ -96,5 +96,13 @@
     "widget_search": "Pretraga sajta",
     "widget_archive": "Arhiva publikacija",
     "date_format_placeholder": "dd.mm.gggg."
+  },
+  "editor": {
+    "media_filter_all": "Sve",
+    "media_filter_image": "Foto",
+    "media_filter_video": "Video",
+    "media_filter_audio": "Audio",
+    "media_filter_file": "Dokumenti",
+    "media_preview_placeholder": "Pređite kursorom ili izaberite datoteku za pregled"
   }
 }

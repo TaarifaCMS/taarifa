@@ -15,11 +15,29 @@
   </div>
 
   <div id="mediaTabLibrary" class="ta-hidden">
-    <label class="ta-field"><%= t('editor.media_library_label') %>
-      <select id="mediaLibrarySelect" class="ta-select">
+    <div id="mediaLibraryPreview" style="margin-bottom:10px; padding:10px; height:195px; border:1px dashed #cbd5e1; border-radius:8px; background:#f8fafc; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; overflow:hidden; color:#64748b; font-size:13px;">🖼️ <%= t('editor.media_preview_placeholder') %></div>
+
+    <div id="mediaLibraryFilters" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+      <button type="button" class="ta-btn ta-btn-primary ta-btn-sm" data-media-kind-filter="all"><%= t('editor.media_filter_all') %></button>
+      <button type="button" class="ta-btn ta-btn-secondary ta-btn-sm" data-media-kind-filter="image">📷 <%= t('editor.media_filter_image') %></button>
+      <button type="button" class="ta-btn ta-btn-secondary ta-btn-sm" data-media-kind-filter="video">🎬 <%= t('editor.media_filter_video') %></button>
+      <button type="button" class="ta-btn ta-btn-secondary ta-btn-sm" data-media-kind-filter="audio">🎵 <%= t('editor.media_filter_audio') %></button>
+      <button type="button" class="ta-btn ta-btn-secondary ta-btn-sm" data-media-kind-filter="file">📄 <%= t('editor.media_filter_file') %></button>
+    </div>
+
+    <div class="ta-field">
+      <span style="display:block; margin-bottom:6px; font-weight:600;"><%= t('editor.media_library_label') %></span>
+      <select id="mediaLibrarySelect" class="ta-hidden">
         <option value=""><%= t('editor.media_library_loading') %></option>
       </select>
-    </label>
+      <div id="mediaLibraryDropdown" style="position:relative;">
+        <button type="button" id="mediaLibraryTrigger" class="ta-select" style="width:100%; text-align:left; cursor:pointer; display:flex; align-items:center; justify-content:space-between;">
+          <span id="mediaLibraryTriggerText"><%= t('editor.media_library_loading') %></span>
+          <span style="opacity:0.6;">▾</span>
+        </button>
+        <div id="mediaLibraryMenu" class="ta-hidden" style="position:absolute; left:0; right:0; top:calc(100% + 4px); max-height:190px; overflow-y:auto; background:#fff; border:1px solid #cbd5e1; border-radius:8px; box-shadow:0 10px 25px rgba(15,23,42,0.12); z-index:40;"></div>
+      </div>
+    </div>
   </div>
 
   <div class="form-grid">
