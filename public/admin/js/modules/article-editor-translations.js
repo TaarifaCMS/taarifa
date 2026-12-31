@@ -139,12 +139,6 @@
 
   const modeSelect = document.getElementById('createTrModeSelect');
   const copyRow = document.getElementById('manualTrCopySourceRow');
-  if (modeSelect && copyRow) {
-    modeSelect.addEventListener('change', () => {
-      copyRow.style.display = modeSelect.value === 'ai' ? 'none' : '';
-    });
-  }
-
   function openManualTranslateModal(preselectedLang = '') {
     const sel = document.getElementById('manualTrTargetLang');
     if (!sel || sel.options.length === 0) return;
@@ -156,10 +150,27 @@
         }
       }
     }
+    function syncCreateTrModeUI() {
+      const isAi = modeSelect && modeSelect.value === 'ai';
+      if (copyRow) copyRow.style.display = isAi ? 'none' : '';
+      const copyCheck = document.getElementById('manualTrCopySourceCheck');
+      if (copyCheck) copyCheck.checked = !isAi;
+      const submitBtn = document.getElementById('confirmManualTranslateBtn');
+      if (submitBtn) {
+        submitBtn.textContent = isAi
+          ? `✨ ${t('admin.editor_tr_mode_ai')}`
+          : `➕ ${t('admin.editor_manual_tr_open_btn')}`;
+      }
+    }
+
     if (modeSelect) {
       modeSelect.value = 'manual';
-      if (copyRow) copyRow.style.display = '';
+      if (!modeSelect.dataset.boundSync) {
+        modeSelect.addEventListener('change', syncCreateTrModeUI);
+        modeSelect.dataset.boundSync = '1';
+      }
     }
+    syncCreateTrModeUI();
     if (window.TaarifaModal) window.TaarifaModal.open('manualTranslateModal');
   }
 
@@ -188,10 +199,11 @@
           source_language: document.getElementById('articleLangSelect')?.value || '',
           target_languages: [targetLang],
           force_overwrite: false,
-          async: false
+          async: true
         });
-        if (window.TaarifaToast) window.TaarifaToast.success(t('admin.ai_done_toast'));
-        window.location.href = `/admin/articles/${artId}/edit?edit_lang=${encodeURIComponent(targetLang)}`;
+        if (window.TaarifaModal) window.TaarifaModal.close('manualTranslateModal');
+        if (window.TaarifaToast) window.TaarifaToast.success(t('admin.ai_queued_toast') || t('admin.ai_done_toast'));
+        window.location.reload();
         return;
       }
       window.location.href = `/admin/articles/${artId}/edit?edit_lang=${encodeURIComponent(targetLang)}&copy=${copyFlag}`;

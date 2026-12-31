@@ -87,7 +87,8 @@
       }
 
       const res = await window.TaarifaApi.post(ENDPOINTS[currentEntity](entityId), {
-        target_languages: targetLangs
+        target_languages: targetLangs,
+        async: true
       });
 
       const count = Array.isArray(res.translations) ? res.translations.length : (Array.isArray(res.jobs) ? res.jobs.length : targetLangs.length);
