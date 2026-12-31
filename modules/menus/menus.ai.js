@@ -6,14 +6,14 @@ const { NotFoundError } = require('../../core/server/AppError');
 function registerMenuAiHandlers(context) {
   if (!context?.ai) return;
 
-  context.ai.registerHandler('menu', async ({ entityId, targetLangInput, forceOverwrite, jobId, userId }) => {
+  const menuTranslateHandler = async ({ entityId, targetLangInput, forceOverwrite, jobId, userId }) => {
     const targetLangObj = await trRepo.resolveLanguage(targetLangInput);
     const { rows } = await db.query(`SELECT * FROM ${db.t('menu')} WHERE id = $1`, [Number(entityId)]);
     const source = rows[0];
     if (!source) throw new NotFoundError({ code: 'menu_not_found' });
 
     const allTrs = await db.query(
-      `SELECT tr.*, l.sef, l.lang_code, l.title, l.title_native, l.bcp47, l.lang_id
+      `SELECT tr.*, l.sef, l.lang_code, l.title AS lang_title, l.title_native, l.bcp47, l.lang_id
        FROM ${db.t('menu_translations')} tr
        JOIN ${db.t('languages')} l ON l.lang_id = tr.language_id
        WHERE tr.menu_id = $1
@@ -60,15 +60,19 @@ function registerMenuAiHandlers(context) {
     );
 
     return { skipped: upsertRes.skipped, action: prevTr ? 'updated' : 'created', menuItem: upsertRes.translation };
-  });
+  };
+  context.ai.registerHandler('menu', menuTranslateHandler);
+  context.ai.registerHandler('menu_item', menuTranslateHandler);
 
-  context.ai.registerTitleResolver('menu', async (job) => {
+  const menuTitleResolver = async (job) => {
     const { rows } = await db.query(
       `SELECT title FROM ${db.t('menu_translations')} WHERE menu_id = $1 ORDER BY (language_id = $2) DESC, id ASC LIMIT 1`,
       [job.entity_id, job.source_language_id]
     );
     return rows[0]?.title || null;
-  });
+  };
+  context.ai.registerTitleResolver('menu', menuTitleResolver);
+  context.ai.registerTitleResolver('menu_item', menuTitleResolver);
 
   context.ai.registerUntranslatedProvider('menu_items', async (activeLangs) => {
     const { rows } = await db.query(
