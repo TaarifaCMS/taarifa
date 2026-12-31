@@ -152,7 +152,16 @@ module.exports = wrapController({
 
     const isHomeFeedEnabled = String(cfg.home_feed_enabled ?? '1') !== '0';
     const defaultLayout = ['grid', 'list'].includes(cfg.home_feed_layout) ? cfg.home_feed_layout : 'grid';
-    const layout = ['grid', 'list'].includes(req.query.layout) ? req.query.layout : defaultLayout;
+    const rawCookieHeader = String(req.headers?.cookie || '');
+    const cookieMatch = rawCookieHeader.match(/(?:^|;\s*)taarifa_home_layout=(grid|list)(?:;|$)/);
+    const cookieLayout = (req.cookies && ['grid', 'list'].includes(req.cookies.taarifa_home_layout))
+      ? req.cookies.taarifa_home_layout
+      : (cookieMatch ? cookieMatch[1] : '');
+    const queryLayout = ['grid', 'list'].includes(req.query.layout) ? req.query.layout : '';
+    if (queryLayout && typeof res.cookie === 'function') {
+      res.cookie('taarifa_home_layout', queryLayout, { maxAge: 30 * 24 * 60 * 60 * 1000, path: '/', sameSite: 'lax' });
+    }
+    const layout = queryLayout || cookieLayout || defaultLayout;
     const gridCols = [2, 3, 4].includes(Number(cfg.home_feed_grid_cols)) ? Number(cfg.home_feed_grid_cols) : 2;
     const limit = Math.max(1, parseInt(cfg.home_feed_limit, 10) || 10);
     const enabledFilters = String(cfg.home_feed_filters ?? 'category,author,date,issue,only_new')
