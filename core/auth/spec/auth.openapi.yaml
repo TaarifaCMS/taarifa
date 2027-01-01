@@ -215,3 +215,25 @@ paths:
       responses:
         '200':
           description: Verification sent
+
+  /auth/profile/avatar:
+    x-eov-operation-handler: auth.api.controller
+    post:
+      summary: Upload reader profile avatar image
+      operationId: uploadProfileAvatar
+      x-eov-operation-handler: auth.api.controller
+      x-public: true
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                avatar:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: Avatar uploaded

@@ -143,7 +143,10 @@ async function completePasswordReset(id, passwordHash) {
   return rows[0] || null;
 }
 
-async function updateUserProfile(id, { name, bio, avatarUrl, email, phone, passwordHash }) {
+async function updateUserProfile(id, {
+  name, bio, avatarUrl, email, phone, passwordHash,
+  country, city, street, house, websiteUrl, occupation, birthDate, preferredLang
+}) {
   const sets = [];
   const params = [];
 
@@ -156,18 +159,52 @@ async function updateUserProfile(id, { name, bio, avatarUrl, email, phone, passw
     sets.push(`bio = $${params.length}`);
   }
   if (avatarUrl !== undefined) {
-    params.push(String(avatarUrl));
+    params.push(String(avatarUrl).trim());
     sets.push(`avatar_url = $${params.length}`);
+  }
+  if (country !== undefined) {
+    params.push(String(country).trim());
+    sets.push(`country = $${params.length}`);
+  }
+  if (city !== undefined) {
+    params.push(String(city).trim());
+    sets.push(`city = $${params.length}`);
+  }
+  if (street !== undefined) {
+    params.push(String(street).trim());
+    sets.push(`street = $${params.length}`);
+  }
+  if (house !== undefined) {
+    params.push(String(house).trim());
+    sets.push(`house = $${params.length}`);
+  }
+  if (websiteUrl !== undefined) {
+    params.push(String(websiteUrl).trim());
+    sets.push(`website_url = $${params.length}`);
+  }
+  if (occupation !== undefined) {
+    params.push(String(occupation).trim());
+    sets.push(`occupation = $${params.length}`);
+  }
+  if (birthDate !== undefined) {
+    const cleanDate = String(birthDate || '').trim();
+    params.push(cleanDate || null);
+    sets.push(`birth_date = $${params.length}`);
+  }
+  if (preferredLang !== undefined) {
+    const cleanLang = String(preferredLang || '').trim();
+    params.push(cleanLang || null);
+    sets.push(`preferred_lang = $${params.length}`);
   }
   if (email !== undefined) {
     const cleanEmail = String(email || '').trim().toLowerCase();
     params.push(cleanEmail);
-    sets.push(`email = $${params.length}`, `email_verified_at = NULL`);
+    sets.push(`email = $${params.length}`, `email_verified_at = CASE WHEN LOWER(COALESCE(email, '')) = $${params.length} THEN email_verified_at ELSE NULL END`);
   }
   if (phone !== undefined) {
     const cleanPhone = normalizePhone(phone);
     params.push(cleanPhone || null);
-    sets.push(`phone = $${params.length}`, `phone_verified_at = NULL`);
+    sets.push(`phone = $${params.length}`, `phone_verified_at = CASE WHEN COALESCE(phone, '') = COALESCE($${params.length}, '') THEN phone_verified_at ELSE NULL END`);
   }
   if (passwordHash) {
     params.push(passwordHash);
@@ -182,6 +219,7 @@ async function updateUserProfile(id, { name, bio, avatarUrl, email, phone, passw
      SET ${sets.join(', ')}
      WHERE id = $${params.length}
      RETURNING id, name, username, email, phone, role, auth_provider, avatar_url, bio,
+               country, city, street, house, website_url, occupation, birth_date, preferred_lang,
                is_activated, email_verified_at, phone_verified_at`,
     params
   );

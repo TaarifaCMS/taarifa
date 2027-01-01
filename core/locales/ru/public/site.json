@@ -66,6 +66,24 @@
     "profile_unverified": "Не подтверждён",
     "profile_send_verify": "Отправить ссылку / код подтверждения",
     "profile_verify_sent": "Инструкция по подтверждению отправлена!",
-    "profile_contact_verified": "Ваш контакт успешно подтверждён!"
+    "profile_contact_verified": "Ваш контакт успешно подтверждён!",
+    "admin_panel_link": "Панель управления",
+    "profile_upload_photo": "Загрузить фото",
+    "profile_uploading": "Загрузка...",
+    "profile_photo_uploaded": "Фото загружено",
+    "profile_occupation": "Профессия / род занятий",
+    "profile_occupation_ph": "Журналист, разработчик, читатель...",
+    "profile_birth_date": "Дата рождения",
+    "profile_preferred_lang": "Язык интерфейса по умолчанию",
+    "profile_lang_auto": "По умолчанию сайта",
+    "profile_address_legend": "Адрес (необязательно)",
+    "profile_country": "Страна",
+    "profile_country_ph": "Сербия",
+    "profile_city": "Город",
+    "profile_city_ph": "Суботица",
+    "profile_street": "Улица",
+    "profile_street_ph": "Корзо",
+    "profile_house": "Дом / кв.",
+    "profile_website_url": "Ссылка на свой ресурс или соцсеть"
   }
 }
