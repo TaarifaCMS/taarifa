@@ -185,7 +185,8 @@
     "settings_activation_admin": "Administrator (potvrda kontakta + odobrenje administratora)",
     "settings_activation_hint": "U režimima Samostalna i Administrator korisnik mora da potvrdi e-poštu ili telefon pre prijave.",
     "users_pending_activation": "Čeka aktivaciju",
-    "users_btn_activate": "Aktiviraj"
+    "users_btn_activate": "Aktiviraj",
+    "settings_author_premoderation": "Obavezna predmoderacija za autore (autori čuvaju nacrte, objavljuju urednici/admini)"
   },
   "settings": {
     "sec_site": "Sajt i izdanje",

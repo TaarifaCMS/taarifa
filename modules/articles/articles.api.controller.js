@@ -7,7 +7,11 @@ const ArticlesApiController = wrapController({
   },
 
   async createArticle(req, res) {
-    const created = await articlesService.createArticle(req.body, req.app?.locals?.context, req.session?.adminUser);
+    const premoderation = String(res.locals.siteConfig?.author_premoderation_enabled ?? '1') !== '0';
+    const created = await articlesService.createArticle(req.body, req.app?.locals?.context, {
+      actor: req.session?.adminUser,
+      premoderation
+    });
     res.status(201).json(created);
   },
 
@@ -17,16 +21,27 @@ const ArticlesApiController = wrapController({
   },
 
   async updateArticle(req, res) {
-    res.json(await articlesService.updateArticle(req.params.id, req.body, req.app?.locals?.context, req.session?.adminUser));
+    const premoderation = String(res.locals.siteConfig?.author_premoderation_enabled ?? '1') !== '0';
+    res.json(await articlesService.updateArticle(req.params.id, req.body, req.app?.locals?.context, {
+      actor: req.session?.adminUser,
+      premoderation
+    }));
   },
 
   async setArticleState(req, res) {
-    res.json(await articlesService.setArticleState(req.params.id, req.body.state, req.app?.locals?.context, req.session?.adminUser));
+    const premoderation = String(res.locals.siteConfig?.author_premoderation_enabled ?? '1') !== '0';
+    res.json(await articlesService.setArticleState(req.params.id, req.body.state, req.app?.locals?.context, {
+      actor: req.session?.adminUser,
+      premoderation
+    }));
   },
 
   async deleteArticle(req, res) {
     const permanent = req.query?.permanent === '1' || req.query?.permanent === 'true';
-    res.json(await articlesService.deleteArticle(req.params.id, req.app?.locals?.context, { permanent, actor: req.session?.adminUser }));
+    res.json(await articlesService.deleteArticle(req.params.id, req.app?.locals?.context, {
+      permanent,
+      actor: req.session?.adminUser
+    }));
   },
 
   async deleteArticleTranslation(req, res) {

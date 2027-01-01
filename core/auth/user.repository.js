@@ -152,6 +152,9 @@ async function completePasswordReset(id, passwordHash) {
      RETURNING id, name, username, email, phone, role, auth_provider, avatar_url, bio, is_activated`,
     [passwordHash, id]
   );
+  if (rows[0]) {
+    await invalidateUserSessions(id);
+  }
   return rows[0] || null;
 }
 

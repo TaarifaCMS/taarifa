@@ -51,7 +51,7 @@ services:
       - taarifa_logs:/app/logs
       - taarifa_modules:/app/modules
       - taarifa_themes:/app/themes
-    command: sh -c "cp -rn /app/.builtin-seed/modules/. /app/modules/ && cp -rn /app/.builtin-seed/themes/. /app/themes/ && node bin/cli.js db:up && node bin/www.js"
+    command: sh -c "node bin/docker-sync-assets.js && node bin/cli.js db:up && node bin/www.js"
 
 volumes:
   taarifa_pgdata:
