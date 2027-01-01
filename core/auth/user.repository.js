@@ -326,7 +326,7 @@ async function updateUserModeration(id, { role, block, is_activated, ban_hours, 
      RETURNING id, name, username, email, phone, role, block, is_activated, banned_until, ban_reason`,
     params
   );
-  if (rows[0] && (Number(rows[0].block) === 1 || rows[0].banned_until)) {
+  if (rows[0] && (role !== undefined && role !== null || Number(rows[0].block) === 1 || rows[0].banned_until)) {
     await invalidateUserSessions(id);
   }
   return rows[0] || null;

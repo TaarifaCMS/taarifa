@@ -1,6 +1,24 @@
 const aiSeoService = require('./ai-seo.service');
 const { wrapController } = require('../../core/server/asyncHandler');
 
+const db = require('../../core/database/pool');
+const { ForbiddenError, NotFoundError } = require('../../core/server/AppError');
+
+async function assertAuthorSeoAccess(req, res, articleId) {
+  const actor = req.session?.adminUser;
+  if (!actor || actor.role !== 'author') return;
+  const { rows } = await db.query(`SELECT id, created_by, state FROM ${db.t('articles')} WHERE id = $1`, [Number(articleId)]);
+  const art = rows[0];
+  if (!art) throw new NotFoundError({ code: 'article_not_found' });
+  if (Number(art.created_by) !== Number(actor.id)) {
+    throw new ForbiddenError({ code: 'author_own_articles_only' });
+  }
+  const premod = String(res.locals?.siteConfig?.author_premoderation_enabled ?? '1') !== '0';
+  if (premod && Number(art.state) === 1) {
+    throw new ForbiddenError({ code: 'author_cannot_edit_published' });
+  }
+}
+
 const AiSeoApiController = wrapController({
   async getAiSeoAudit(req, res) {
     res.set('Cache-Control', 'no-store');
@@ -8,6 +26,7 @@ const AiSeoApiController = wrapController({
   },
 
   async generateArticleSeoByAi(req, res) {
+    await assertAuthorSeoAccess(req, res, req.params.id);
     const body = req.body || {};
     res.json(await aiSeoService.generateArticleSeo(req.params.id, {
       lang: body.lang || '',
@@ -48,6 +67,16 @@ const AiSeoApiController = wrapController({
 
   async batchGenerateSeoByAi(req, res) {
     const body = req.body || {};
+    const actor = req.session?.adminUser;
+    if (actor && actor.role === 'author') {
+      for (const item of (body.items || [])) {
+        if (!item.entity_type || item.entity_type === 'article') {
+          await assertAuthorSeoAccess(req, res, item.entity_id);
+        } else {
+          throw new ForbiddenError({ code: 'forbidden' });
+        }
+      }
+    }
     res.json(await aiSeoService.batchEnqueueSeo(body.items || [], {
       userId: req.session?.adminUser?.id || null
     }));

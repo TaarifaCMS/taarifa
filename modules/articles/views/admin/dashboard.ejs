@@ -1,3 +1,4 @@
+<% const isAuthorPremod = typeof adminUser !== 'undefined' && adminUser && adminUser.role === 'author' && String(siteConfig.author_premoderation_enabled ?? '1') !== '0'; %>
 <%
   const nowMs = Date.now();
   const enrichedArticles = (articles || []).map(a => {
@@ -162,7 +163,7 @@
                     <%= t('admin.btn_delete_permanent') %>
                   </button>
                 <% } else { %>
-                  <% if (Number(a.state) !== 1) { %>
+                  <% if (Number(a.state) !== 1 && !isAuthorPremod) { %>
                     <button type="button" class="ta-btn ta-btn-accent ta-btn-sm"
                             data-article-state="<%= a.id %>" data-next-state="1">
                       <%= t('admin.btn_publish') %>
