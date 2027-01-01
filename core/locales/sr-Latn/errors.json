@@ -95,5 +95,6 @@
   "current_password_required": "Unesite trenutnu lozinku za promenu lozinke ili e-pošte",
   "author_cannot_publish": "Autor može da čuva samo radne verzije; objavljivanje je dozvoljeno moderatoru ili administratoru",
   "author_own_articles_only": "Autor može da menja ili briše samo svoje članke",
-  "too_many_comments": "Previše komentara za kratko vreme. Pokušajte ponovo za 10 minuta."
+  "too_many_comments": "Previše komentara za kratko vreme. Pokušajte ponovo za 10 minuta.",
+  "author_cannot_edit_published": "Autor ne može menjati objavljeni članak dok je uključena predmoderacija"
 }

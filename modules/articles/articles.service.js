@@ -76,11 +76,14 @@ async function getArticleById(id, lang = null, options = {}) {
 
 function assertArticleWriteAccess(actor, existingArticle = null, nextState = null, premoderation = true) {
   if (!actor || actor.role !== 'author') return;
-  if (premoderation && nextState !== null && Number(nextState) === 1) {
-    throw new ForbiddenError({ code: 'author_cannot_publish' });
-  }
   if (existingArticle && Number(existingArticle.created_by) !== Number(actor.id)) {
     throw new ForbiddenError({ code: 'author_own_articles_only' });
+  }
+  if (premoderation && existingArticle && Number(existingArticle.state) === 1) {
+    throw new ForbiddenError({ code: 'author_cannot_edit_published' });
+  }
+  if (premoderation && nextState !== null && Number(nextState) === 1) {
+    throw new ForbiddenError({ code: 'author_cannot_publish' });
   }
 }
 
@@ -131,10 +134,11 @@ function isArticlePubliclyVisible(article, now = new Date()) {
   return true;
 }
 
-async function deleteArticle(id, context = null, { permanent = false } = {}) {
+async function deleteArticle(id, context = null, { permanent = false, actor = null } = {}) {
   const artId = Number(id);
   const existing = await contentRepo.findById(artId);
   if (!existing) throw new NotFoundError({ code: 'article_not_found' });
+  assertArticleWriteAccess(actor, existing, null, true);
 
   if (!permanent && Number(existing.state) !== -2) {
     const trashed = await contentRepo.updateState(artId, -2);
@@ -152,10 +156,11 @@ async function deleteArticle(id, context = null, { permanent = false } = {}) {
   return { deleted: true, trashed: false };
 }
 
-async function deleteArticleTranslation(id, lang) {
+async function deleteArticleTranslation(id, lang, actor = null) {
   const artId = Number(id);
   const article = await contentRepo.findById(artId);
   if (!article) throw new NotFoundError({ code: 'article_not_found' });
+  assertArticleWriteAccess(actor, article, null, true);
   const langObj = await trRepo.resolveLanguage(lang);
   if (Number(langObj.lang_id) === Number(article.original_language_id)) {
     throw new BadRequestError({ code: 'cannot_delete_original_translation' });

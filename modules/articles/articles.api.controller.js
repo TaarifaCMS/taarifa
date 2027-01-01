@@ -45,7 +45,11 @@ const ArticlesApiController = wrapController({
   },
 
   async deleteArticleTranslation(req, res) {
-    res.json(await articlesService.deleteArticleTranslation(req.params.id, req.params.lang, req.session?.adminUser));
+    res.json(await articlesService.deleteArticleTranslation(
+      req.params.id,
+      req.params.lang,
+      req.session?.adminUser
+    ));
   }
 });
 
