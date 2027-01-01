@@ -19,6 +19,13 @@ function getOrigin(req, res) {
 
 const ALLOWED_AVATAR_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
 
+function regenerateSession(req) {
+  return new Promise((resolve, reject) => {
+    if (!req.session || typeof req.session.regenerate !== 'function') return resolve();
+    req.session.regenerate((err) => (err ? reject(err) : resolve()));
+  });
+}
+
 const AuthApiController = wrapController({
   async registerReader(req, res) {
     const cfg = res.locals.siteConfig || {};

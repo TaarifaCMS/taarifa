@@ -84,6 +84,7 @@
     "profile_street": "Улица",
     "profile_street_ph": "Корзо",
     "profile_house": "Број куће / стана",
-    "profile_website_url": "Лични веб-сајт или друштвена мрежа"
+    "profile_website_url": "Лични веб-сајт или друштвена мрежа",
+    "profile_current_password": "Тренутна лозинка (обавезна при промени лозинке или е-поште)"
   }
 }

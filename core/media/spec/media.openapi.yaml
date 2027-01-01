@@ -23,7 +23,7 @@ paths:
       summary: Delete media file by category and filename
       operationId: deleteMediaFile
       x-eov-operation-handler: media.api.controller
-      x-roles: [admin, moderator, author]
+      x-roles: [admin, moderator]
       tags: [Media]
       parameters:
         - name: filename

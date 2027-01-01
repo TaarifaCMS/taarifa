@@ -1,4 +1,4 @@
-FROM node:20-alpine
+FROM node:24-alpine
 
 ENV NODE_ENV=production
 
@@ -9,8 +9,10 @@ RUN npm ci --omit=dev && npm cache clean --force
 
 COPY --chown=node:node . .
 
-RUN mkdir -p /app/logs /app/public/media/images /app/public/media/files /app/public/media/audio /app/public/media/docs /app/public/media/videos /app/public/media/vectors \
-  && chown -R node:node /app/logs /app/public/media
+RUN mkdir -p /app/logs /app/public/media/images /app/public/media/files /app/public/media/audio /app/public/media/docs /app/public/media/videos /app/public/media/vectors /app/.builtin-seed/modules /app/.builtin-seed/themes \
+  && cp -r /app/modules/. /app/.builtin-seed/modules/ \
+  && cp -r /app/themes/. /app/.builtin-seed/themes/ \
+  && chown -R node:node /app/logs /app/public/media /app/modules /app/themes /app/.builtin-seed
 
 USER node
 

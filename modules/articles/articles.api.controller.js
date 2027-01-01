@@ -7,7 +7,7 @@ const ArticlesApiController = wrapController({
   },
 
   async createArticle(req, res) {
-    const created = await articlesService.createArticle(req.body, req.app?.locals?.context);
+    const created = await articlesService.createArticle(req.body, req.app?.locals?.context, req.session?.adminUser);
     res.status(201).json(created);
   },
 
@@ -17,20 +17,20 @@ const ArticlesApiController = wrapController({
   },
 
   async updateArticle(req, res) {
-    res.json(await articlesService.updateArticle(req.params.id, req.body, req.app?.locals?.context));
+    res.json(await articlesService.updateArticle(req.params.id, req.body, req.app?.locals?.context, req.session?.adminUser));
   },
 
   async setArticleState(req, res) {
-    res.json(await articlesService.setArticleState(req.params.id, req.body.state, req.app?.locals?.context));
+    res.json(await articlesService.setArticleState(req.params.id, req.body.state, req.app?.locals?.context, req.session?.adminUser));
   },
 
   async deleteArticle(req, res) {
     const permanent = req.query?.permanent === '1' || req.query?.permanent === 'true';
-    res.json(await articlesService.deleteArticle(req.params.id, req.app?.locals?.context, { permanent }));
+    res.json(await articlesService.deleteArticle(req.params.id, req.app?.locals?.context, { permanent, actor: req.session?.adminUser }));
   },
 
   async deleteArticleTranslation(req, res) {
-    res.json(await articlesService.deleteArticleTranslation(req.params.id, req.params.lang));
+    res.json(await articlesService.deleteArticleTranslation(req.params.id, req.params.lang, req.session?.adminUser));
   }
 });
 

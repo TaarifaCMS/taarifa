@@ -84,6 +84,7 @@
     "profile_street": "Улица",
     "profile_street_ph": "Корзо",
     "profile_house": "Дом / кв.",
-    "profile_website_url": "Ссылка на свой ресурс или соцсеть"
+    "profile_website_url": "Ссылка на свой ресурс или соцсеть",
+    "profile_current_password": "Текущий пароль (обязателен при смене пароля или E-mail)"
   }
 }

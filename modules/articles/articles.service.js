@@ -3,7 +3,7 @@ const db = require('../../core/database/pool');
 const trRepo = require('../../core/i18n/translations.repository');
 const contentRepo = require('./content.repository');
 const { resolveAlias } = require('../../core/utils/slugify');
-const { BadRequestError, NotFoundError } = require('../../core/server/AppError');
+const { BadRequestError, ForbiddenError, NotFoundError } = require('../../core/server/AppError');
 
 const ARTICLE_SANITIZE_OPTIONS = {
   allowedTags: sanitizeHtml.defaults.allowedTags.concat([
@@ -72,6 +72,16 @@ async function getArticleById(id, lang = null, options = {}) {
     throw new NotFoundError({ code: 'article_not_found' });
   }
   return article;
+}
+
+function assertArticleWriteAccess(actor, existingArticle = null, nextState = null) {
+  if (!actor || actor.role !== 'author') return;
+  if (nextState !== null && Number(nextState) === 1) {
+    throw new ForbiddenError({ code: 'author_cannot_publish' });
+  }
+  if (existingArticle && Number(existingArticle.created_by) !== Number(actor.id)) {
+    throw new ForbiddenError({ code: 'author_own_articles_only' });
+  }
 }
 
 async function createArticle(data, context = null) {
@@ -149,6 +159,7 @@ async function deleteArticleTranslation(id, lang) {
 }
 
 module.exports = {
+  assertArticleWriteAccess,
   sanitizeArticlePayload,
   isArticlePubliclyVisible,
   deleteArticleTranslation,

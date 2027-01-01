@@ -49,7 +49,9 @@ services:
     volumes:
       - taarifa_media:/app/public/media
       - taarifa_logs:/app/logs
-    command: sh -c "node bin/cli.js db:up && node bin/www.js"
+      - taarifa_modules:/app/modules
+      - taarifa_themes:/app/themes
+    command: sh -c "cp -rn /app/.builtin-seed/modules/. /app/modules/ && cp -rn /app/.builtin-seed/themes/. /app/themes/ && node bin/cli.js db:up && node bin/www.js"
 
 volumes:
   taarifa_pgdata:
@@ -58,3 +60,7 @@ volumes:
     name: taarifa_media
   taarifa_logs:
     name: taarifa_logs
+  taarifa_modules:
+    name: taarifa_modules
+  taarifa_themes:
+    name: taarifa_themes

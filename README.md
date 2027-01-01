@@ -84,7 +84,7 @@ taarifa/
 ## Быстрый старт
 
 ### 1. Требования
-- **Node.js** `>= 20.x`
+- **Node.js** `>= 22.x` (рекомендуется **Node 24 LTS**)
 - **PostgreSQL** `>= 14.x` (или Docker Compose)
 
 ### 2. Установка и настройка окружения
@@ -104,7 +104,7 @@ docker compose --profile full up -d --build
 ### 3. Применение миграций, создание администратора и генерация OpenAPI-типов
 ```bash
 npm run cli -- db:up
-npm run cli -- admin:create admin Admin12345! admin@example.com
+npm run cli -- admin:create admin <STRONG_ADMIN_PASSWORD> admin@example.com
 node core/spec/codegen.js
 ```
 Дополнительные команды CLI (все поддерживают флаг `--prefix=tf_`):
@@ -167,10 +167,43 @@ npm start
 
 Важные детали:
 - **Переключатель `registration_enabled` (`readers_auth` в конфигураторе):** при значении `'0'` отключаются и регистрация, и вход читателей (кнопка входа в шапке скрывается).
-- **Защита секретов:** `auth_google_client_secret`, `auth_facebook_app_secret`, `auth_telegram_bot_token` и `ai_api_key` автоматически вырезаются из публичного `res.locals.siteConfig` и маскируются (`••••••••`) в админке и `GET/PUT /api/v1/settings`. При сохранении формы с маской ранее сохранённый секрет не перезаписывается; чтобы удалить его, очистите поле перед сохранением.
+- **Защита секретов:** `auth_google_client_secret`, `auth_facebook_app_secret`, `auth_telegram_bot_token`, `smtp_pass` и `ai_api_key` автоматически вырезаются из публичного `res.locals.siteConfig` и маскируются (`••••••••`) в админке и `GET/PUT /api/v1/settings`. При сохранении формы с маской ранее сохранённый секрет не перезаписывается; чтобы удалить его, очистите поле перед сохранением.
 - Для защиты от CSRF в OAuth-потоках Google/Facebook `oauthState` явно сохраняется в PostgreSQL-сессии перед редиректом к провайдеру.
 
-> **Ограничения beta-версии:** в `0.1.0-beta.1` пока нет восстановления пароля читателей (forgot password), подтверждения e-mail/телефона, автоматической привязки OAuth-аккаунта к существующему локальному аккаунту по e-mail и строгого `Content-Security-Policy` (в шаблонах используются inline-скрипты).
+- **Исходящая почта (SMTP) и режимы активации (как в Joomla):**
+  - Настраивается в **Настройки → Почта (SMTP)** (с проверкой отправки тестового письма) и **Настройки → Авторизация и соцсети**.
+  - Режимы активации новых аккаунтов: `none` (мгновенная активация), `self` (подтверждение по ссылке из письма или SMS-коду) и `admin` (подтверждение контакта + активация администратором в **Система → Пользователи**).
+  - Поддерживается восстановление пароля (`/auth?reset_token=...`), личный кабинет читателя (`/profile` с загрузкой фото, адресом, личной ссылкой и выбором языка по умолчанию) и подключаемый контракт `context.sms` для внешних SMS-модулей.
+
+---
+
+## Развёртывание в Production
+
+### 1. Reverse Proxy (Nginx / Caddy) и HTTPS
+- Запускайте Node.js за reverse proxy (Nginx или Caddy) с терминацией TLS (HTTPS).
+- Передавайте заголовки `Host`, `X-Forwarded-Proto` и `X-Forwarded-For` (в Express включён `trust proxy = 1`).
+- Обязательно задайте в `.env` сильный `SESSION_SECRET` (не короче 32 символов), `SITE_URL=https://your-domain.example` и сложный `PG_PASSWORD`.
+
+### 2. Резервное копирование (БД и медиафайлы)
+```bash
+# Бэкап базы данных PostgreSQL
+pg_dump -U postgres -d taarifa_db -F c -f backup_taarifa_$(date +%F).dump
+
+# Бэкап загруженных медиафайлов
+tar -czf backup_media_$(date +%F).tar.gz public/media/
+```
+
+### 3. Обновление версии и откат
+```bash
+# Обновление
+git pull origin main
+npm ci --omit=dev
+npm run cli -- db:up
+node core/spec/codegen.js
+
+# Откат последней миграции при необходимости
+npm run cli -- db:down
+```
 
 ---
 

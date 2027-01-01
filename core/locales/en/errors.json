@@ -91,5 +91,9 @@
   "invalid_activation_token": "Activation link or verification code is invalid or expired",
   "invalid_reset_token": "Password reset link or code is invalid or expired",
   "password_too_short": "Password must be at least 8 characters long",
-  "site_url_required_in_production": "SITE_URL must be configured in production before sending email links"
+  "site_url_required_in_production": "SITE_URL must be configured in production before sending email links",
+  "current_password_required": "Please enter your current password to change password or E-mail",
+  "author_cannot_publish": "Authors can only save drafts; publishing requires an Editor or Administrator",
+  "author_own_articles_only": "Authors can only edit or delete their own articles",
+  "too_many_comments": "Too many comments submitted. Please try again in 10 minutes."
 }
