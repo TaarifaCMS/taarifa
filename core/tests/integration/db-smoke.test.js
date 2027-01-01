@@ -99,11 +99,15 @@ describe('Database Integration Smoke Tests', () => {
       return t.skip('Reader registration is disabled in DB settings');
     }
 
+    const prevActivationMode = cfg.user_activation_mode || 'none';
     const phone = `+38160${String(Date.now()).slice(-7)}`;
     const password = 'SmokePassword123!';
     let userId = null;
 
     try {
+      if (prevActivationMode !== 'none') {
+        await settingsService.updateSettings({ user_activation_mode: 'none' });
+      }
       const regRes = await request(app)
         .post('/api/v1/auth/register')
         .send({ name: 'Smoke Reader', email: '', phone, password });
@@ -117,6 +121,9 @@ describe('Database Integration Smoke Tests', () => {
       assert.equal(loginRes.status, 200, JSON.stringify(loginRes.body));
       assert.equal(loginRes.body.id, userId);
     } finally {
+      if (prevActivationMode !== 'none') {
+        await settingsService.updateSettings({ user_activation_mode: prevActivationMode });
+      }
       if (userId) {
         await db.query(`DELETE FROM ${db.t('users')} WHERE id = $1`, [userId]);
       }

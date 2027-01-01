@@ -38,6 +38,8 @@ export interface AuthControllerInterface {
 
   verifyProfileContact(req: Request<any, any, Record<string, any>>, res: Response<any>, next: NextFunction): Promise<any>;
 
+  uploadProfileAvatar(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
+
 }
 
 export interface CategoriesControllerInterface {

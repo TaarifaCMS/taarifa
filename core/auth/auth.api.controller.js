@@ -10,6 +10,8 @@ function getOrigin(req, res) {
   return String(process.env.SITE_URL || getSiteOrigin(req, res)).replace(/\/+$/, '');
 }
 
+const ALLOWED_AVATAR_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
+
 const AuthApiController = wrapController({
   async registerReader(req, res) {
     const cfg = res.locals.siteConfig || {};
@@ -37,6 +39,11 @@ const AuthApiController = wrapController({
       throw new BadRequestError({ code: 'reader_registration_disabled' });
     }
     const user = await readerAuthService.loginLocal(req.body);
+    const fullUser = await userRepo.findById(user.id);
+    if (fullUser && fullUser.preferred_lang) {
+      user.preferred_lang = fullUser.preferred_lang;
+      req.session.lang = fullUser.preferred_lang;
+    }
     req.session.user = user;
     res.json(user);
   },
@@ -64,12 +71,42 @@ const AuthApiController = wrapController({
     res.json(result);
   },
 
+  async uploadProfileAvatar(req, res) {
+    const sessionUser = req.session?.user;
+    if (!sessionUser || !sessionUser.id) {
+      throw new UnauthorizedError({ code: 'unauthorized' });
+    }
+    const file = req.file;
+    if (!file || !ALLOWED_AVATAR_MIMES.has(file.mimetype)) {
+      throw new BadRequestError({ code: 'bad_request' });
+    }
+    const mediaManager = req.app?.locals?.context?.media;
+    if (!mediaManager) {
+      throw new BadRequestError({ code: 'bad_request' });
+    }
+    const uploaded = await mediaManager.upload(file, {
+      category: 'images',
+      uploadedBy: sessionUser.id
+    });
+    const updated = await userRepo.updateUserProfile(sessionUser.id, {
+      avatarUrl: uploaded.url
+    });
+    req.session.user = {
+      ...sessionUser,
+      avatar_url: updated.avatar_url || uploaded.url
+    };
+    res.json({ ok: true, avatar_url: updated.avatar_url || uploaded.url });
+  },
+
   async updateProfile(req, res) {
     const sessionUser = req.session?.user;
     if (!sessionUser || !sessionUser.id) {
       throw new UnauthorizedError({ code: 'unauthorized' });
     }
-    const { name, email, phone, avatar_url, bio, new_password } = req.body || {};
+    const {
+      name, email, phone, avatar_url, bio, new_password,
+      country, city, street, house, website_url, occupation, birth_date, preferred_lang
+    } = req.body || {};
 
     if (email !== undefined && String(email).trim()) {
       const cleanEmail = String(email).trim().toLowerCase();
@@ -89,6 +126,13 @@ const AuthApiController = wrapController({
       }
     }
 
+    if (website_url !== undefined && String(website_url).trim()) {
+      const rawSite = String(website_url).trim();
+      if (!/^https?:\/\//i.test(rawSite)) {
+        throw new BadRequestError({ code: 'bad_request' });
+      }
+    }
+
     let passwordHash = null;
     if (new_password !== undefined && String(new_password).trim()) {
       if (String(new_password).length < 6) {
@@ -103,16 +147,28 @@ const AuthApiController = wrapController({
       phone,
       avatarUrl: avatar_url,
       bio,
-      passwordHash
+      passwordHash,
+      country,
+      city,
+      street,
+      house,
+      websiteUrl: website_url,
+      occupation,
+      birthDate: birth_date,
+      preferredLang: preferred_lang
     });
 
+    if (updated.preferred_lang) {
+      req.session.lang = updated.preferred_lang;
+    }
     req.session.user = {
       ...sessionUser,
       name: updated.name,
       email: updated.email || '',
       phone: updated.phone || '',
       avatar_url: updated.avatar_url || '',
-      bio: updated.bio || ''
+      bio: updated.bio || '',
+      preferred_lang: updated.preferred_lang || ''
     };
     res.json(updated);
   },

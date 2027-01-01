@@ -1,7 +1,10 @@
-<div class="auth-card" style="max-width:620px; margin:24px auto; background:#fff; border:1px solid #E2E8F0; border-radius:14px; padding:28px; box-shadow:0 8px 24px rgba(15,23,42,0.06);">
-  <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:20px; flex-wrap:wrap;">
-    <h1 style="margin:0; font-size:22px; color:var(--brand-dark, #0B132B);"><%= t('public.profile_title') %></h1>
-    <span style="font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px; background:#F1F5F9; color:#334155;">
+<div class="auth-card" style="max-width:720px; margin:24px auto; background:#fff; border:1px solid #E2E8F0; border-radius:16px; padding:28px; box-shadow:0 10px 28px rgba(15,23,42,0.06);">
+  <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:22px; flex-wrap:wrap; border-bottom:1px solid #F1F5F9; padding-bottom:16px;">
+    <div>
+      <h1 style="margin:0; font-size:22px; color:var(--brand-dark, #0B132B);"><%= t('public.profile_title') %></h1>
+      <div style="font-size:12px; color:#64748B; margin-top:4px;"><%= profile.username %></div>
+    </div>
+    <span style="font-size:11px; font-weight:700; padding:4px 10px; border-radius:999px; background:#F1F5F9; color:#334155; letter-spacing:0.04em;">
       <%= profile.auth_provider ? profile.auth_provider.toUpperCase() : 'LOCAL' %>
     </span>
   </div>
@@ -12,25 +15,59 @@
     </div>
   <% } %>
 
-  <form id="readerProfileForm" style="display:flex; flex-direction:column; gap:14px;">
-    <div style="display:flex; align-items:center; gap:14px;">
-      <% if (profile.avatar_url) { %>
-        <img src="<%= profile.avatar_url %>" alt="<%= profile.name %>" style="width:56px; height:56px; border-radius:50%; object-fit:cover; border:1px solid #CBD5E1;">
-      <% } else { %>
-        <div style="width:56px; height:56px; border-radius:50%; background:#0B132B; color:#fff; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:700;">
-          <%= (profile.name || 'U').charAt(0).toUpperCase() %>
+  <form id="readerProfileForm" style="display:flex; flex-direction:column; gap:18px;">
+    <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap; padding:14px; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px;">
+      <div id="profileAvatarPreviewWrap" style="flex-shrink:0;">
+        <% if (profile.avatar_url) { %>
+          <img id="profileAvatarImg" src="<%= profile.avatar_url %>" alt="<%= profile.name %>" style="width:72px; height:72px; border-radius:50%; object-fit:cover; border:2px solid #CBD5E1; display:block;">
+        <% } else { %>
+          <div id="profileAvatarFallback" style="width:72px; height:72px; border-radius:50%; background:#0B132B; color:#fff; display:flex; align-items:center; justify-content:center; font-size:26px; font-weight:700;">
+            <%= (profile.name || 'U').charAt(0).toUpperCase() %>
+          </div>
+        <% } %>
+      </div>
+
+      <div style="flex:1; min-width:220px; display:flex; flex-direction:column; gap:8px;">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <label for="pAvatarFile" style="display:inline-flex; align-items:center; gap:6px; padding:7px 14px; border-radius:8px; background:#0B132B; color:#fff; font-size:12px; font-weight:600; cursor:pointer;">
+            📷 <%= t('public.profile_upload_photo') %>
+          </label>
+          <input type="file" id="pAvatarFile" accept="image/jpeg,image/png,image/webp,image/gif" style="display:none;">
+          <span id="avatarUploadStatus" style="font-size:12px; color:#64748B;"></span>
         </div>
-      <% } %>
-      <label style="flex:1; font-size:13px; font-weight:600; color:#334155;"><%= t('public.profile_avatar_url') %>
-        <input type="url" id="pAvatarUrl" value="<%= profile.avatar_url || '' %>" placeholder="https://..."
-               style="width:100%; padding:9px 10px; margin-top:4px; border:1px solid #CBD5E1; border-radius:8px;">
+        <input type="url" id="pAvatarUrl" value="<%= profile.avatar_url || '' %>" placeholder="<%= t('public.profile_avatar_url') %> (https://...)"
+               style="width:100%; padding:8px 10px; border:1px solid #CBD5E1; border-radius:8px; font-size:12px;">
+      </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px;">
+      <label style="font-size:13px; font-weight:600; color:#334155;"><%= t('public.auth_name_label') %>
+        <input type="text" id="pName" value="<%= profile.name || '' %>" required
+               style="width:100%; padding:10px; margin-top:4px; border:1px solid #CBD5E1; border-radius:8px;">
+      </label>
+
+      <label style="font-size:13px; font-weight:600; color:#334155;"><%= t('public.profile_occupation') %>
+        <input type="text" id="pOccupation" value="<%= profile.occupation || '' %>" placeholder="<%= t('public.profile_occupation_ph') %>"
+               style="width:100%; padding:10px; margin-top:4px; border:1px solid #CBD5E1; border-radius:8px;">
       </label>
     </div>
 
-    <label style="font-size:13px; font-weight:600; color:#334155;"><%= t('public.auth_name_label') %>
-      <input type="text" id="pName" value="<%= profile.name || '' %>" required
-             style="width:100%; padding:10px; margin-top:4px; border:1px solid #CBD5E1; border-radius:8px;">
-    </label>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px;">
+      <label style="font-size:13px; font-weight:600; color:#334155;"><%= t('public.profile_birth_date') %>
+        <% const birthIso = profile.birth_date ? new Date(profile.birth_date).toISOString().slice(0, 10) : ''; %>
+        <input type="date" id="pBirthDate" value="<%= birthIso %>"
+               style="width:100%; padding:10px; margin-top:4px; border:1px solid #CBD5E1; border-radius:8px;">
+      </label>
+
+      <label style="font-size:13px; font-weight:600; color:#334155;"><%= t('public.profile_preferred_lang') %>
+        <select id="pPreferredLang" style="width:100%; padding:10px; margin-top:4px; border:1px solid #CBD5E1; border-radius:8px; background:#fff;">
+          <option value=""><%= t('public.profile_lang_auto') %></option>
+          <% (typeof languages !== 'undefined' ? languages : []).forEach((l) => { %>
+            <option value="<%= l.sef %>" <%= profile.preferred_lang === l.sef ? 'selected' : '' %>><%= l.title_native || l.title %> (<%= l.sef %>)</option>
+          <% }) %>
+        </select>
+      </label>
+    </div>
 
     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px;">
       <label style="font-size:13px; font-weight:600; color:#334155;">E-mail
@@ -62,6 +99,33 @@
       </div>
     <% } %>
 
+    <fieldset style="border:1px solid #E2E8F0; border-radius:12px; padding:14px; margin:0;">
+      <legend style="padding:0 8px; font-size:13px; font-weight:700; color:#0B132B;"><%= t('public.profile_address_legend') %></legend>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px;">
+        <label style="font-size:12px; font-weight:600; color:#334155;"><%= t('public.profile_country') %>
+          <input type="text" id="pCountry" value="<%= profile.country || '' %>" placeholder="<%= t('public.profile_country_ph') %>"
+                 style="width:100%; padding:9px; margin-top:4px; border:1px solid #CBD5E1; border-radius:8px;">
+        </label>
+        <label style="font-size:12px; font-weight:600; color:#334155;"><%= t('public.profile_city') %>
+          <input type="text" id="pCity" value="<%= profile.city || '' %>" placeholder="<%= t('public.profile_city_ph') %>"
+                 style="width:100%; padding:9px; margin-top:4px; border:1px solid #CBD5E1; border-radius:8px;">
+        </label>
+        <label style="font-size:12px; font-weight:600; color:#334155;"><%= t('public.profile_street') %>
+          <input type="text" id="pStreet" value="<%= profile.street || '' %>" placeholder="<%= t('public.profile_street_ph') %>"
+                 style="width:100%; padding:9px; margin-top:4px; border:1px solid #CBD5E1; border-radius:8px;">
+        </label>
+        <label style="font-size:12px; font-weight:600; color:#334155;"><%= t('public.profile_house') %>
+          <input type="text" id="pHouse" value="<%= profile.house || '' %>" placeholder="12A"
+                 style="width:100%; padding:9px; margin-top:4px; border:1px solid #CBD5E1; border-radius:8px;">
+        </label>
+      </div>
+    </fieldset>
+
+    <label style="font-size:13px; font-weight:600; color:#334155;"><%= t('public.profile_website_url') %>
+      <input type="url" id="pWebsiteUrl" value="<%= profile.website_url || '' %>" placeholder="https://example.com"
+             style="width:100%; padding:10px; margin-top:4px; border:1px solid #CBD5E1; border-radius:8px;">
+    </label>
+
     <label style="font-size:13px; font-weight:600; color:#334155;"><%= t('public.profile_bio') %>
       <textarea id="pBio" rows="3" style="width:100%; padding:10px; margin-top:4px; border:1px solid #CBD5E1; border-radius:8px; font-family:inherit;"><%= profile.bio || '' %></textarea>
     </label>
@@ -80,15 +144,52 @@
 </div>
 
 <script>
+document.getElementById('pAvatarFile')?.addEventListener('change', async (e) => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const statusEl = document.getElementById('avatarUploadStatus');
+  statusEl.style.color = '#64748B';
+  statusEl.textContent = <%- JSON.stringify(t('public.profile_uploading')) %>;
+
+  const fd = new FormData();
+  fd.append('avatar', file);
+  try {
+    const res = await fetch('/api/v1/auth/profile/avatar', {
+      method: 'POST',
+      body: fd
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || data.error || 'Upload failed');
+    document.getElementById('pAvatarUrl').value = data.avatar_url;
+    const wrap = document.getElementById('profileAvatarPreviewWrap');
+    if (wrap) {
+      wrap.innerHTML = `<img id="profileAvatarImg" src="${data.avatar_url}" alt="" style="width:72px; height:72px; border-radius:50%; object-fit:cover; border:2px solid #CBD5E1; display:block;">`;
+    }
+    statusEl.style.color = '#059669';
+    statusEl.textContent = '✓ ' + <%- JSON.stringify(t('public.profile_photo_uploaded')) %>;
+  } catch (err) {
+    statusEl.style.color = '#DC2626';
+    statusEl.textContent = err.message;
+  }
+});
+
 document.getElementById('readerProfileForm')?.addEventListener('submit', async (e) => {
   e.preventDefault();
   const msgEl = document.getElementById('profileMsg');
   msgEl.textContent = '';
   const payload = {
     name: document.getElementById('pName').value,
+    occupation: document.getElementById('pOccupation').value,
+    birth_date: document.getElementById('pBirthDate').value,
+    preferred_lang: document.getElementById('pPreferredLang').value,
     email: document.getElementById('pEmail').value,
     phone: document.getElementById('pPhone').value,
     avatar_url: document.getElementById('pAvatarUrl').value,
+    country: document.getElementById('pCountry').value,
+    city: document.getElementById('pCity').value,
+    street: document.getElementById('pStreet').value,
+    house: document.getElementById('pHouse').value,
+    website_url: document.getElementById('pWebsiteUrl').value,
     bio: document.getElementById('pBio').value
   };
   const newPass = document.getElementById('pNewPassword').value;

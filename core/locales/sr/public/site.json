@@ -66,6 +66,24 @@
     "profile_unverified": "Није потврђено",
     "profile_send_verify": "Пошаљи линк / код за потврду",
     "profile_verify_sent": "Упутство за потврду је послато!",
-    "profile_contact_verified": "Ваш контакт је успешно потврђен!"
+    "profile_contact_verified": "Ваш контакт је успешно потврђен!",
+    "admin_panel_link": "Админ панел",
+    "profile_upload_photo": "Отпреми фотографију",
+    "profile_uploading": "Отпремање...",
+    "profile_photo_uploaded": "Фотографија је отпремљена",
+    "profile_occupation": "Занимање",
+    "profile_occupation_ph": "Новинар, програмер, читалац...",
+    "profile_birth_date": "Датум рођења",
+    "profile_preferred_lang": "Подразумевани језик интерфејса",
+    "profile_lang_auto": "Подразумевано за сајт",
+    "profile_address_legend": "Адреса (опционо)",
+    "profile_country": "Држава",
+    "profile_country_ph": "Србија",
+    "profile_city": "Град",
+    "profile_city_ph": "Суботица",
+    "profile_street": "Улица",
+    "profile_street_ph": "Корзо",
+    "profile_house": "Број куће / стана",
+    "profile_website_url": "Лични веб-сајт или друштвена мрежа"
   }
 }

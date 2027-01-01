@@ -66,6 +66,24 @@
     "profile_unverified": "Not verified",
     "profile_send_verify": "Send verification link / code",
     "profile_verify_sent": "Verification instructions sent!",
-    "profile_contact_verified": "Your contact has been successfully verified!"
+    "profile_contact_verified": "Your contact has been successfully verified!",
+    "admin_panel_link": "Admin Panel",
+    "profile_upload_photo": "Upload photo",
+    "profile_uploading": "Uploading...",
+    "profile_photo_uploaded": "Photo uploaded",
+    "profile_occupation": "Occupation / Role",
+    "profile_occupation_ph": "Journalist, Developer, Reader...",
+    "profile_birth_date": "Date of birth",
+    "profile_preferred_lang": "Default interface language",
+    "profile_lang_auto": "Use site default",
+    "profile_address_legend": "Address (optional)",
+    "profile_country": "Country",
+    "profile_country_ph": "Serbia",
+    "profile_city": "City",
+    "profile_city_ph": "Subotica",
+    "profile_street": "Street",
+    "profile_street_ph": "Korzo",
+    "profile_house": "House / Apt",
+    "profile_website_url": "Personal website or social link"
   }
 }
