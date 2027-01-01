@@ -1,3 +1,4 @@
+<% const isAuthorPremod = typeof adminUser !== 'undefined' && adminUser && adminUser.role === 'author' && String(siteConfig.author_premoderation_enabled ?? '1') !== '0'; %>
 <% if (article) { %>
   <div class="ta-tabs ta-mb-12" id="articleTranslationTabs">
     <a href="/admin/articles/<%= article.id %>/edit?edit_lang=<%= encodeURIComponent(originalLangCode) %>"
@@ -99,7 +100,7 @@
                         ✨ SEO
                       </button>
                     <% } %>
-                    <% if (!isPub) { %>
+                    <% if (!isPub && !isAuthorPremod) { %>
                       <button type="button" class="ta-btn ta-btn-accent ta-btn-sm"
                               data-publish-translation="<%= locCode %>"
                               data-article-id="<%= article.id %>">

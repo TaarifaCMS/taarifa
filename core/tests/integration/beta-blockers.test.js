@@ -277,4 +277,83 @@ describe('Beta Release Blockers HTTP Regression Suite', () => {
       await db.query(`DELETE FROM ${db.t('users')} WHERE id IN ($1, $2)`, [adminId, authorId]);
     }
   });
+
+  it('immediately revokes admin access when an administrator is demoted to reader', async (t) => {
+    if (!dbReady) return t.skip('PostgreSQL not reachable');
+
+    const ts = Date.now();
+    const pass = 'DemotePass123!';
+    const hash = await bcrypt.hash(pass, 10);
+
+    const resIns = await db.query(
+      `INSERT INTO ${db.t('users')} (name, username, email, password, role, block, is_activated, "registerDate")
+       VALUES ('Demote Admin', $1, $2, $3, 'admin', 0, TRUE, NOW()) RETURNING id`,
+      [`demote_admin_${ts}`, `demote_${ts}@example.com`, hash]
+    );
+    const adminId = resIns.rows[0].id;
+
+    try {
+      const agent = request.agent(app);
+      await agent.post('/admin/login').send({ username: `demote_admin_${ts}`, password: pass }).expect(302);
+      await agent.get('/api/v1/settings').expect(200);
+
+      // Понижаем роль администратора до reader
+      const userRepo = require('../../auth/user.repository');
+      await userRepo.updateUserModeration(adminId, { role: 'reader' });
+
+      // Открытая сессия больше НЕ имеет доступа к /api/v1/settings
+      const afterDemote = await agent.get('/api/v1/settings');
+      assert.equal([401, 403].includes(afterDemote.status), true);
+    } finally {
+      await db.query(`DELETE FROM ${db.t('users')} WHERE id = $1`, [adminId]);
+    }
+  });
+
+  it('prevents author from running AI-SEO on foreign articles', async (t) => {
+    if (!dbReady) return t.skip('PostgreSQL not reachable');
+
+    const ts = Date.now();
+    const adminPass = 'SeoAdmin123!';
+    const authorPass = 'SeoAuthor123!';
+    const adminHash = await bcrypt.hash(adminPass, 10);
+    const authorHash = await bcrypt.hash(authorPass, 10);
+
+    const adminRes = await db.query(
+      `INSERT INTO ${db.t('users')} (name, username, email, password, role, block, is_activated, "registerDate")
+       VALUES ('SEO Admin', $1, $2, $3, 'admin', 0, TRUE, NOW()) RETURNING id`,
+      [`seo_admin_${ts}`, `seo_admin_${ts}@example.com`, adminHash]
+    );
+    const authorRes = await db.query(
+      `INSERT INTO ${db.t('users')} (name, username, email, password, role, block, is_activated, "registerDate")
+       VALUES ('SEO Author', $1, $2, $3, 'author', 0, TRUE, NOW()) RETURNING id`,
+      [`seo_author_${ts}`, `seo_author_${ts}@example.com`, authorHash]
+    );
+    const adminId = adminRes.rows[0].id;
+    const authorId = authorRes.rows[0].id;
+    let artId = null;
+
+    try {
+      const adminAgent = request.agent(app);
+      const authorAgent = request.agent(app);
+      await adminAgent.post('/admin/login').send({ username: `seo_admin_${ts}`, password: adminPass }).expect(302);
+      await authorAgent.post('/admin/login').send({ username: `seo_author_${ts}`, password: authorPass }).expect(302);
+
+      const art = await adminAgent
+        .post('/api/v1/articles')
+        .send({ title: `Admin SEO Art ${ts}`, introtext: 'Body', catid: 1, state: 1 })
+        .expect(201);
+      artId = art.body.id;
+
+      const seoAttempt = await authorAgent
+        .post(`/api/v1/ai/seo/article/${artId}`)
+        .send({ lang: 'en' });
+      assert.equal(seoAttempt.status, 403);
+    } finally {
+      if (artId) {
+        await db.query(`DELETE FROM ${db.t('article_translations')} WHERE article_id = $1`, [artId]);
+        await db.query(`DELETE FROM ${db.t('articles')} WHERE id = $1`, [artId]);
+      }
+      await db.query(`DELETE FROM ${db.t('users')} WHERE id IN ($1, $2)`, [adminId, authorId]);
+    }
+  });
 });
