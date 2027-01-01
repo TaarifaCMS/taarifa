@@ -39,6 +39,10 @@ const AuthApiController = wrapController({
     res.json(await usersService.updateUserModeration(req.session?.adminUser, req.params.id, req.body));
   },
 
+  async patchUserRole(req, res) {
+    res.json(await usersService.updateUserModeration(req.session?.adminUser, req.params.id, req.body));
+  },
+
   async deleteUser(req, res) {
     await usersService.deleteUser(req.session?.adminUser, req.params.id);
     res.json({ ok: true });

@@ -163,7 +163,8 @@
     "ai_type_category": "Kategorija",
     "ai_type_menu": "Stavka menija",
     "ai_type_poll": "Anketa",
-    "status_ai_draft": "AI nacrt"
+    "status_ai_draft": "AI nacrt",
+    "users_btn_ban": "Banuj"
   },
   "settings": {
     "sec_site": "Sajt i izdanje",
