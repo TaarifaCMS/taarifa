@@ -135,6 +135,21 @@ async function createApp(options = {}) {
   });
   app.use(['/admin/login', '/api/v1/auth/login', '/api/v1/auth/register', '/api/v1/auth/forgot-password', '/api/v1/auth/reset-password', '/auth/activate', '/auth/login'], authLimiter);
 
+  const commentLimiter = rateLimit({
+    windowMs: 10 * 60 * 1000,
+    max: 10,
+    standardHeaders: true,
+    legacyHeaders: false,
+    handler: (req, res) => {
+      const { lang } = detectLanguage(req);
+      const { t } = createTranslator(lang);
+      const msg = t('errors.too_many_comments');
+      res.status(429).json({ code: 'too_many_comments', message: msg, error: msg });
+    }
+  });
+  app.post('/api/v1/comments', commentLimiter);
+
+
   app.use(express.static(path.join(process.cwd(), 'public'), { redirect: false }));
 
   app.use('/themes/:theme/css', (req, res, next) => {

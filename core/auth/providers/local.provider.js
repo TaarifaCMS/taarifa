@@ -53,6 +53,15 @@ function recordReaderFailure(normKey) {
   }
 }
 
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 function generateVerificationToken() {
   return crypto.randomBytes(32).toString('hex');
 }
@@ -68,7 +77,7 @@ async function dispatchVerification({ user, token, siteUrl, siteName, mailer, sm
       to: user.email,
       subject: `${siteName} — Account Activation`,
       text: `Hello ${user.name}! Please activate your account by opening this link: ${verifyLink}`,
-      html: `<p>Hello <strong>${user.name}</strong>!</p><p>Please activate your account on <strong>${siteName}</strong> by clicking the link below:</p><p><a href="${verifyLink}">${verifyLink}</a></p>`
+      html: `<p>Hello <strong>${escapeHtml(user.name)}</strong>!</p><p>Please activate your account on <strong>${escapeHtml(siteName)}</strong> by clicking the link below:</p><p><a href="${verifyLink}">${verifyLink}</a></p>`
     });
     return { channel: 'email' };
   }
@@ -186,7 +195,7 @@ async function requestPasswordReset({ login }, { siteUrl = '', siteName = 'Taari
       to: user.email,
       subject: `${siteName} — Password Recovery`,
       text: `Hello! Reset your password using this link (valid for 1 hour): ${resetLink}`,
-      html: `<p>Hello!</p><p>Click the link below to set a new password on <strong>${siteName}</strong> (valid for 1 hour):</p><p><a href="${resetLink}">${resetLink}</a></p>`
+      html: `<p>Hello <strong>${escapeHtml(user.name)}</strong>!</p><p>Click the link below to set a new password on <strong>${escapeHtml(siteName)}</strong> (valid for 1 hour):</p><p><a href="${resetLink}">${resetLink}</a></p>`
     });
   } else if (canSendSms) {
     await sms.sendCode({ phone: user.phone, code: token, lang });

@@ -132,6 +132,18 @@ async function setResetToken(id, token, expiresAt) {
   );
 }
 
+async function invalidateUserSessions(userId) {
+  const uid = String(Number(userId));
+  if (!uid || uid === 'NaN') return;
+  try {
+    await db.query(
+      `DELETE FROM ${db.t('session')}
+       WHERE sess->'user'->>'id' = $1 OR sess->'adminUser'->>'id' = $1`,
+      [uid]
+    );
+  } catch (_) {}
+}
+
 async function completePasswordReset(id, passwordHash) {
   const { rows } = await db.query(
     `UPDATE ${db.t('users')}

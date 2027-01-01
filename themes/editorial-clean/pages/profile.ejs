@@ -130,6 +130,11 @@
       <textarea id="pBio" rows="3" style="width:100%; padding:10px; margin-top:4px; border:1px solid #CBD5E1; border-radius:8px; font-family:inherit;"><%= profile.bio || '' %></textarea>
     </label>
 
+    <label style="font-size:13px; font-weight:600; color:#334155;"><%= t('public.profile_current_password') %>
+      <input type="password" id="pCurrentPassword" autocomplete="current-password" placeholder="••••••••"
+             style="width:100%; padding:10px; margin-top:4px; border:1px solid #CBD5E1; border-radius:8px;">
+    </label>
+
     <label style="font-size:13px; font-weight:600; color:#334155;"><%= t('public.profile_new_password') %>
       <input type="password" id="pNewPassword" autocomplete="new-password" minlength="8" placeholder="••••••••"
              style="width:100%; padding:10px; margin-top:4px; border:1px solid #CBD5E1; border-radius:8px;">
@@ -206,6 +211,7 @@ document.getElementById('readerProfileForm')?.addEventListener('submit', async (
     msgEl.style.color = '#059669';
     msgEl.textContent = <%- JSON.stringify(t('public.profile_saved')) %>;
     document.getElementById('pNewPassword').value = '';
+    if (document.getElementById('pCurrentPassword')) document.getElementById('pCurrentPassword').value = '';
   } catch (err) {
     msgEl.style.color = '#DC2626';
     msgEl.textContent = err.message;

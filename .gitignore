@@ -157,7 +157,6 @@ vite.config.ts.timestamp-*
 .nx/migrate-runs
 
 logs/
-docs/
 
 # User uploaded media
 public/media/images/*

@@ -84,6 +84,7 @@
     "profile_street": "Street",
     "profile_street_ph": "Korzo",
     "profile_house": "House / Apt",
-    "profile_website_url": "Personal website or social link"
+    "profile_website_url": "Personal website or social link",
+    "profile_current_password": "Current password (required when changing password or E-mail)"
   }
 }

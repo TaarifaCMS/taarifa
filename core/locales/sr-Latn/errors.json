@@ -91,5 +91,9 @@
   "invalid_activation_token": "Link ili kod za aktivaciju je nevažeći ili je istekao",
   "invalid_reset_token": "Link ili kod za resetovanje lozinke je nevažeći ili je istekao",
   "password_too_short": "Lozinka mora imati najmanje 8 karaktera",
-  "site_url_required_in_production": "U production režimu potrebno je podesiti SITE_URL pre slanja linkova putem e-pošte"
+  "site_url_required_in_production": "U production režimu potrebno je podesiti SITE_URL pre slanja linkova putem e-pošte",
+  "current_password_required": "Unesite trenutnu lozinku za promenu lozinke ili e-pošte",
+  "author_cannot_publish": "Autor može da čuva samo radne verzije; objavljivanje je dozvoljeno moderatoru ili administratoru",
+  "author_own_articles_only": "Autor može da menja ili briše samo svoje članke",
+  "too_many_comments": "Previše komentara za kratko vreme. Pokušajte ponovo za 10 minuta."
 }
