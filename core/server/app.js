@@ -133,7 +133,7 @@ async function createApp(options = {}) {
       res.status(429).json({ code: 'too_many_login_attempts', message: msg, error: msg });
     }
   });
-  app.use(['/admin/login', '/api/v1/auth/login', '/api/v1/auth/register', '/auth/login'], authLimiter);
+  app.use(['/admin/login', '/api/v1/auth/login', '/api/v1/auth/register', '/api/v1/auth/forgot-password', '/api/v1/auth/reset-password', '/auth/activate', '/auth/login'], authLimiter);
 
   app.use(express.static(path.join(process.cwd(), 'public'), { redirect: false }));
 

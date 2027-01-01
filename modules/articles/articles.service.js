@@ -68,6 +68,9 @@ async function listForAdmin(limit = 100) {
 async function getArticleById(id, lang = null, options = {}) {
   const article = await contentRepo.findById(Number(id), lang, options);
   if (!article) throw new NotFoundError({ code: 'article_not_found' });
+  if (!options.includeUnpublished && !isArticlePubliclyVisible(article)) {
+    throw new NotFoundError({ code: 'article_not_found' });
+  }
   return article;
 }
 

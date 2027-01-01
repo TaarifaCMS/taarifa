@@ -89,5 +89,7 @@
   "smtp_not_configured": "SMTP mail transport is not configured or disabled",
   "account_not_activated": "Your account is not activated yet. Please verify your email/phone or wait for administrator approval.",
   "invalid_activation_token": "Activation link or verification code is invalid or expired",
-  "invalid_reset_token": "Password reset link or code is invalid or expired"
+  "invalid_reset_token": "Password reset link or code is invalid or expired",
+  "password_too_short": "Password must be at least 8 characters long",
+  "site_url_required_in_production": "SITE_URL must be configured in production before sending email links"
 }

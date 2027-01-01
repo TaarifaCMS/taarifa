@@ -1,3 +1,4 @@
+const { sanitizeSvgContent } = require('./svgSanitizer');
 const fs = require('fs/promises');
 const path = require('path');
 const { BadRequestError, ForbiddenError } = require('../server/AppError');
@@ -137,7 +138,14 @@ class CoreLocalAdapter {
     }
     const safeName = path.basename(file.filename || `${Date.now()}${ext}`);
     const destPath = path.join(MEDIA_ROOT, cat, safeName);
-    if (file.buffer) {
+    if (ext === '.svg') {
+      const rawSvg = file.buffer ? file.buffer.toString('utf8') : await fs.readFile(file.path, 'utf8');
+      const cleanSvg = sanitizeSvgContent(rawSvg);
+      await fs.writeFile(destPath, cleanSvg, 'utf8');
+      if (file.path && file.path !== destPath) {
+        await fs.unlink(file.path).catch(() => {});
+      }
+    } else if (file.buffer) {
       await fs.writeFile(destPath, file.buffer);
     } else if (file.path && file.path !== destPath) {
       await fs.rename(file.path, destPath);
