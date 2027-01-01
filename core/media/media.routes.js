@@ -1,3 +1,5 @@
+const fsSync = require('fs');
+const { sanitizeSvgContent } = require('./svgSanitizer');
 const path = require('path');
 const express = require('express');
 const { createDiskUpload } = require('../server/multerFactory');
@@ -50,10 +52,16 @@ const ctrl = wrapController({
   },
   uploadImage(req, res) {
     if (!req.file) throw new BadRequestError({ code: 'media_file_required' });
+    if (path.extname(req.file.filename).toLowerCase() === '.svg' && req.file.path) {
+      fsSync.writeFileSync(req.file.path, sanitizeSvgContent(fsSync.readFileSync(req.file.path, 'utf8')), 'utf8');
+    }
     res.json({ url: `/images/uploads/${req.file.filename}` });
   },
   uploadMedia(req, res) {
     if (!req.file) throw new BadRequestError({ code: 'media_file_required' });
+    if (path.extname(req.file.filename).toLowerCase() === '.svg' && req.file.path) {
+      fsSync.writeFileSync(req.file.path, sanitizeSvgContent(fsSync.readFileSync(req.file.path, 'utf8')), 'utf8');
+    }
     const ext = path.extname(req.file.originalname).toLowerCase();
     const cat = detectCategoryByExt(ext) || 'images';
     res.json({

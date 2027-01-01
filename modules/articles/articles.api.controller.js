@@ -12,7 +12,8 @@ const ArticlesApiController = wrapController({
   },
 
   async getArticleById(req, res) {
-    res.json(await articlesService.getArticleById(req.params.id));
+    const isStaff = Boolean(req.session?.adminUser && ['admin', 'moderator', 'author'].includes(req.session.adminUser.role));
+    res.json(await articlesService.getArticleById(req.params.id, null, { includeUnpublished: isStaff }));
   },
 
   async updateArticle(req, res) {

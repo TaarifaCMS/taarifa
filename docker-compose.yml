@@ -9,7 +9,7 @@ services:
       POSTGRES_DB: ${PG_DATABASE:-taarifa_db}
       POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C.UTF-8"
     ports:
-      - "${PG_PORT:-5432}:5432"
+      - "127.0.0.1:${PG_PORT:-5432}:5432"
     volumes:
       - taarifa_pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -33,11 +33,11 @@ services:
       PORT: ${PORT:-3000}
       SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET in your .env file}
       AI_SECRET_KEY: ${AI_SECRET_KEY:-}
-      SITE_URL: ${SITE_URL:-http://localhost:3000}
+      SITE_URL: ${SITE_URL:?Set SITE_URL in your .env file}
       PG_HOST: postgres
       PG_PORT: 5432
       PG_USER: ${PG_USER:-postgres}
-      PG_PASSWORD: ${PG_PASSWORD:-postgres}
+      PG_PASSWORD: ${PG_PASSWORD:?Set PG_PASSWORD in your .env file}
       PG_DATABASE: ${PG_DATABASE:-taarifa_db}
       DB_PREFIX: ${DB_PREFIX:-tf_}
       DB_POOL_MAX: ${DB_POOL_MAX:-20}

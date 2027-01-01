@@ -7,7 +7,14 @@ const { BadRequestError, ConflictError, UnauthorizedError } = require('../server
 const { wrapController } = require('../server/asyncHandler');
 
 function getOrigin(req, res) {
-  return String(process.env.SITE_URL || getSiteOrigin(req, res)).replace(/\/+$/, '');
+  const explicitEnv = String(process.env.SITE_URL || '').trim();
+  const explicitDb = String(res.locals?.siteConfig?.site_url || '').trim();
+  if (explicitEnv) return explicitEnv.replace(/\/+$/, '');
+  if (explicitDb) return explicitDb.replace(/\/+$/, '');
+  if (process.env.NODE_ENV === 'production') {
+    return '';
+  }
+  return String(getSiteOrigin(req, res)).replace(/\/+$/, '');
 }
 
 const ALLOWED_AVATAR_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
@@ -135,8 +142,8 @@ const AuthApiController = wrapController({
 
     let passwordHash = null;
     if (new_password !== undefined && String(new_password).trim()) {
-      if (String(new_password).length < 6) {
-        throw new BadRequestError({ code: 'bad_request' });
+      if (String(new_password).length < 8) {
+        throw new BadRequestError({ code: 'password_too_short' });
       }
       passwordHash = await bcrypt.hash(String(new_password), 10);
     }

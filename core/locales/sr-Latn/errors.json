@@ -89,5 +89,7 @@
   "smtp_not_configured": "SMTP slanje pošte nije podešeno ili je onemogućeno",
   "account_not_activated": "Vaš nalog još nije aktiviran. Potvrdite e-poštu/telefon ili sačekajte odobrenje administratora.",
   "invalid_activation_token": "Link ili kod za aktivaciju je nevažeći ili je istekao",
-  "invalid_reset_token": "Link ili kod za resetovanje lozinke je nevažeći ili je istekao"
+  "invalid_reset_token": "Link ili kod za resetovanje lozinke je nevažeći ili je istekao",
+  "password_too_short": "Lozinka mora imati najmanje 8 karaktera",
+  "site_url_required_in_production": "U production režimu potrebno je podesiti SITE_URL pre slanja linkova putem e-pošte"
 }

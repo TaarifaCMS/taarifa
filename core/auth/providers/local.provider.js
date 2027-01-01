@@ -10,6 +10,7 @@ const {
   UnauthorizedError
 } = require('../../server/AppError');
 
+const MIN_PASSWORD_LENGTH = 8;
 const READER_LOGIN_WINDOW_MS = 15 * 60 * 1000;
 const READER_LOGIN_MAX_ATTEMPTS = 5;
 const READER_LOGIN_MAX_MAP_SIZE = 5000;
@@ -52,16 +53,16 @@ function recordReaderFailure(normKey) {
   }
 }
 
-function generateVerificationToken(isSmsOnly = false) {
-  if (isSmsOnly) {
-    return String(crypto.randomInt(100000, 999999));
-  }
-  return crypto.randomBytes(24).toString('hex');
+function generateVerificationToken() {
+  return crypto.randomBytes(32).toString('hex');
 }
 
 async function dispatchVerification({ user, token, siteUrl, siteName, mailer, sms, lang = 'en' }) {
   const cleanUrl = String(siteUrl || '').replace(/\/+$/, '');
   if (user.email && mailer && (await mailer.isConfigured())) {
+    if (process.env.NODE_ENV === 'production' && !cleanUrl) {
+      throw new BadRequestError({ code: 'site_url_required_in_production' });
+    }
     const verifyLink = `${cleanUrl}/auth/activate?token=${encodeURIComponent(token)}`;
     await mailer.send({
       to: user.email,
@@ -85,6 +86,9 @@ async function registerLocal(
   const cleanEmail = String(email || '').trim().toLowerCase();
   const cleanPhone = userRepo.normalizePhone(phone);
 
+  if (!password || String(password).length < MIN_PASSWORD_LENGTH) {
+    throw new BadRequestError({ code: 'password_too_short' });
+  }
   if (!cleanEmail && !cleanPhone) {
     throw new BadRequestError({ code: 'auth_contact_required' });
   }
@@ -162,21 +166,29 @@ async function requestPasswordReset({ login }, { siteUrl = '', siteName = 'Taari
     return { sent: true };
   }
 
-  const isSmsOnly = !user.email && Boolean(user.phone);
-  const token = generateVerificationToken(isSmsOnly);
+  const canSendEmail = Boolean(user.email && !user.email.endsWith('@oauth.local') && mailer && (await mailer.isConfigured()));
+  const canSendSms = Boolean(user.phone && sms && sms.isConfigured());
+  if (!canSendEmail && !canSendSms) {
+    return { sent: true };
+  }
+
+  const token = generateVerificationToken();
   const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
   await userRepo.setResetToken(user.id, token, expiresAt);
 
   const cleanUrl = String(siteUrl || '').replace(/\/+$/, '');
-  if (user.email && mailer && (await mailer.isConfigured())) {
+  if (canSendEmail) {
+    if (process.env.NODE_ENV === 'production' && !cleanUrl) {
+      throw new BadRequestError({ code: 'site_url_required_in_production' });
+    }
     const resetLink = `${cleanUrl}/auth?reset_token=${encodeURIComponent(token)}`;
     await mailer.send({
       to: user.email,
       subject: `${siteName} — Password Recovery`,
-      text: `Hello ${user.name}! Reset your password using this link (valid for 1 hour): ${resetLink}`,
-      html: `<p>Hello <strong>${user.name}</strong>!</p><p>Click the link below to set a new password on <strong>${siteName}</strong> (valid for 1 hour):</p><p><a href="${resetLink}">${resetLink}</a></p>`
+      text: `Hello! Reset your password using this link (valid for 1 hour): ${resetLink}`,
+      html: `<p>Hello!</p><p>Click the link below to set a new password on <strong>${siteName}</strong> (valid for 1 hour):</p><p><a href="${resetLink}">${resetLink}</a></p>`
     });
-  } else if (user.phone && sms && sms.isConfigured()) {
+  } else if (canSendSms) {
     await sms.sendCode({ phone: user.phone, code: token, lang });
   }
 
@@ -184,8 +196,8 @@ async function requestPasswordReset({ login }, { siteUrl = '', siteName = 'Taari
 }
 
 async function resetPasswordWithToken({ token, password }) {
-  if (!password || String(password).length < 6) {
-    throw new BadRequestError({ code: 'bad_request' });
+  if (!password || String(password).length < MIN_PASSWORD_LENGTH) {
+    throw new BadRequestError({ code: 'password_too_short' });
   }
   const user = await userRepo.findByResetToken(token);
   if (!user) {
