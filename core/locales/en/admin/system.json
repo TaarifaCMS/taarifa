@@ -163,7 +163,8 @@
     "ai_type_category": "Category",
     "ai_type_menu": "Menu item",
     "ai_type_poll": "Poll",
-    "status_ai_draft": "AI draft"
+    "status_ai_draft": "AI draft",
+    "users_btn_ban": "Ban"
   },
   "settings": {
     "sec_site": "Site & Issue",

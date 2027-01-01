@@ -163,7 +163,8 @@
     "ai_type_category": "Категорија",
     "ai_type_menu": "Ставка менија",
     "ai_type_poll": "Анкета",
-    "status_ai_draft": "AI нацрт"
+    "status_ai_draft": "AI нацрт",
+    "users_btn_ban": "Бануј"
   },
   "settings": {
     "sec_site": "Сајт и издање",

@@ -4,18 +4,22 @@ import { Request, Response, NextFunction } from 'express';
 export interface AuthControllerInterface {
   registerReader(req: Request<any, any, {
   name?: string;
-  email: string;
+  email?: string;
+  phone?: string;
   password: string;
 }>, res: Response<any>, next: NextFunction): Promise<any>;
 
   loginReader(req: Request<any, any, {
-  email: string;
+  email?: string;
+  phone?: string;
   password: string;
 }>, res: Response<any>, next: NextFunction): Promise<any>;
 
   logoutReader(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
 
   listUsers(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  patchUserRole(req: Request<any, any, Record<string, any>>, res: Response<any>, next: NextFunction): Promise<any>;
 
   updateUserRole(req: Request<any, any, Record<string, any>>, res: Response<any>, next: NextFunction): Promise<any>;
 

@@ -79,6 +79,27 @@ paths:
 
   /users/{id}:
     x-eov-operation-handler: auth.api.controller
+    patch:
+      summary: Partially update user role or moderation status
+      operationId: patchUserRole
+      x-eov-operation-handler: auth.api.controller
+      x-roles: [admin]
+      tags: [Auth]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Updated
     put:
       summary: Update user role or moderation status
       operationId: updateUserRole

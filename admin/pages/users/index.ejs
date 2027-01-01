@@ -80,7 +80,7 @@
                   <span class="ta-muted"><%= t('admin.users_you') %></span>
                 <% } else if (!isProtectedForMod) { %>
                   <button type="button" class="ta-btn ta-btn-primary ta-btn-sm" data-save-user="<%= u.id %>">
-                    <%= t('common.apply') %>
+                    <%= t('admin.users_btn_ban') %>
                   </button>
                   <% if (isSuperAdmin) { %>
                     <button type="button" class="ta-btn ta-btn-danger ta-btn-sm" data-delete-user="<%= u.id %>">
