@@ -190,6 +190,13 @@ const AuthApiController = wrapController({
       preferredLang: preferred_lang
     });
 
+    if (passwordHash) {
+      if (req.session && typeof req.session.destroy === 'function') {
+        await new Promise((resolve) => req.session.destroy(() => resolve()));
+      }
+      return res.json(updated);
+    }
+
     if (updated.preferred_lang) {
       req.session.lang = updated.preferred_lang;
     }
