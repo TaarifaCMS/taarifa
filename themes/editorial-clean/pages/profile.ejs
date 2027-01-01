@@ -154,7 +154,7 @@ document.getElementById('pAvatarFile')?.addEventListener('change', async (e) => 
   const fd = new FormData();
   fd.append('avatar', file);
   try {
-    const res = await fetch('/api/v1/auth/profile/avatar', {
+    const res = await fetch('/auth/profile/avatar', {
       method: 'POST',
       body: fd
     });
