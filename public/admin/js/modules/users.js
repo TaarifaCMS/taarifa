@@ -42,3 +42,17 @@
     }
   });
 })();
+
+document.addEventListener('click', async (e) => {
+  const actBtn = e.target.closest('[data-activate-user]');
+  if (!actBtn) return;
+  const id = actBtn.dataset.activateUser;
+  actBtn.disabled = true;
+  try {
+    await window.TaarifaApi.patch('/api/v1/users/' + id, { is_activated: true });
+    window.location.reload();
+  } catch (err) {
+    actBtn.disabled = false;
+    alert(err.message || 'Error');
+  }
+});

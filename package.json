@@ -3,7 +3,7 @@
   "version": "0.1.0-beta.1",
   "description": "Modular, Spec-First Open-Source CMS built with Node.js, Express & PostgreSQL. Inspired by Joomla, powered by AI.",
   "license": "Apache-2.0",
-  "author": "TaarifaCMS Contributors",
+  "author": "TaarifaCMS Contributors: Andrey S. Spichkin",
   "homepage": "https://github.com/TaarifaCMS/taarifa#readme",
   "repository": {
     "type": "git",
@@ -57,6 +57,7 @@
     "js-yaml": "^4.1.0",
     "multer": "^2.0.0",
     "node-pg-migrate": "^7.8.1",
+    "nodemailer": "^11.4.1",
     "pg": "^8.13.1",
     "sanitize-html": "^2.19.0",
     "swagger-ui-express": "^5.0.1"

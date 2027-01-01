@@ -1,3 +1,4 @@
+const userRepo = require('./user.repository');
 const crypto = require('crypto');
 const adminAuthService = require('./admin-auth.service');
 const readerAuthService = require('./reader-auth.service');
@@ -136,7 +137,47 @@ module.exports = wrapController({
     renderThemePage(req, res, 'auth', {
       pageTitle: res.locals.buildPageTitle(res.locals.t('public.auth_title')),
       oauthError: req.query.error || null,
+      authNotice: req.query.notice || null,
+      resetToken: req.query.reset_token || '',
       siteOrigin: getBaseUrl(req, res),
+      hideSidebars: true
+    });
+  },
+
+  async activateAccount(req, res) {
+    const token = String(req.query.token || '').trim();
+    if (!token) {
+      return res.redirect('/auth?error=' + encodeURIComponent(res.locals.t('errors.invalid_activation_token')));
+    }
+    try {
+      const mode = res.locals.siteConfig?.user_activation_mode || 'self';
+      const user = await readerAuthService.activateAccountByToken(token, mode);
+      const noticeKey = user.is_activated
+        ? 'public.auth_activated_success'
+        : 'public.auth_verified_await_admin';
+      if (req.session?.user && req.session.user.id === user.id) {
+        req.session.user = { ...req.session.user, ...user };
+        return res.redirect('/profile?verified=1');
+      }
+      return res.redirect('/auth?notice=' + encodeURIComponent(res.locals.t(noticeKey)));
+    } catch (err) {
+      return res.redirect('/auth?error=' + encodeURIComponent(formatOAuthError(res, err)));
+    }
+  },
+
+  async profilePage(req, res) {
+    if (!req.session?.user || !req.session.user.id) {
+      return res.redirect('/auth');
+    }
+    const profile = await userRepo.findById(req.session.user.id);
+    if (!profile) {
+      req.session.user = null;
+      return res.redirect('/auth');
+    }
+    renderThemePage(req, res, 'profile', {
+      pageTitle: res.locals.buildPageTitle(res.locals.t('public.profile_title')),
+      profile,
+      verifiedBanner: req.query.verified === '1',
       hideSidebars: true
     });
   },

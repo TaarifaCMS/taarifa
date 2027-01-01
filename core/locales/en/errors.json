@@ -85,5 +85,9 @@
   "ai_seo_no_items": "Select at least one article or category to generate SEO.",
   "cannot_delete_original_translation": "Cannot delete the original language version of the article",
   "at_least_one_editor_mode_required": "Both article editor modes cannot be disabled at the same time. Keep at least one mode enabled.",
-  "module_disabled": "This module is disabled in the current site configuration."
+  "module_disabled": "This module is disabled in the current site configuration.",
+  "smtp_not_configured": "SMTP mail transport is not configured or disabled",
+  "account_not_activated": "Your account is not activated yet. Please verify your email/phone or wait for administrator approval.",
+  "invalid_activation_token": "Activation link or verification code is invalid or expired",
+  "invalid_reset_token": "Password reset link or code is invalid or expired"
 }

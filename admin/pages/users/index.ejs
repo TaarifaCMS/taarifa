@@ -27,7 +27,10 @@
             <td><%= u.id %></td>
             <td>
               <strong><%= u.name %></strong>
-              <div class="ta-muted"><code><%= u.username %></code> (<%= u.auth_provider || 'local' %>)</div>
+              <div class="ta-muted"><code><%= u.username %></code> (<%= u.auth_provider || 'local' %>)
+              <% if (u.is_activated === false) { %>
+                <span class="ta-badge ta-badge-warning" style="margin-left:4px;"><%= t('admin.users_pending_activation') %></span>
+              <% } %></div>
               <% if (Number(u.block) === 1) { %>
                 <span class="ta-badge ta-badge-danger ta-mt-4"><%= t('admin.users_banned_forever') %></span>
               <% } else if (hasTempBan) { %>
@@ -79,7 +82,10 @@
                 <% if (isSelf) { %>
                   <span class="ta-muted"><%= t('admin.users_you') %></span>
                 <% } else if (!isProtectedForMod) { %>
-                  <button type="button" class="ta-btn ta-btn-primary ta-btn-sm" data-save-user="<%= u.id %>">
+                  <% if (u.is_activated === false) { %>
+                <button type="button" class="ta-btn ta-btn-accent ta-btn-sm" data-activate-user="<%= u.id %>">✓ <%= t('admin.users_btn_activate') %></button>
+              <% } %>
+              <button type="button" class="ta-btn ta-btn-primary ta-btn-sm" data-save-user="<%= u.id %>">
                     <%= t('admin.users_btn_ban') %>
                   </button>
                   <% if (isSuperAdmin) { %>

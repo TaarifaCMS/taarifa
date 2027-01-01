@@ -25,6 +25,19 @@ export interface AuthControllerInterface {
 
   deleteUser(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
 
+  forgotPassword(req: Request<any, any, {
+  login: string;
+}>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  resetPassword(req: Request<any, any, {
+  token: string;
+  password: string;
+}>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  updateProfile(req: Request<any, any, Record<string, any>>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  verifyProfileContact(req: Request<any, any, Record<string, any>>, res: Response<any>, next: NextFunction): Promise<any>;
+
 }
 
 export interface CategoriesControllerInterface {
@@ -69,6 +82,10 @@ export interface SettingsControllerInterface {
   getSiteSettings(req: Request<any, any, any>, res: Response<any>, next: NextFunction): Promise<any>;
 
   updateSiteSettings(req: Request<any, any, Record<string, any>>, res: Response<any>, next: NextFunction): Promise<any>;
+
+  sendTestEmail(req: Request<any, any, {
+  to?: string;
+}>, res: Response<any>, next: NextFunction): Promise<any>;
 
 }
 

@@ -17,6 +17,9 @@ const { initLanguages } = require('../languages');
 const { initCategories } = require('../categories');
 const { initMedia } = require('../media');
 const { initTrash } = require('../trash');
+const { MailerManager } = require('../mailer');
+const { SmsManager } = require('../sms');
+const cryptoUtils = require('../utils/cryptoSecrets');
 const { requireAdminWeb, verifySameOrigin } = require('../auth/auth.middleware');
 const authRoutes = require('../auth/auth.routes');
 const usersRoutes = require('../auth/users.routes');
@@ -52,6 +55,8 @@ async function createApp(options = {}) {
   initMedia(context);
   initTrash(context);
   context.ai = createAiManager();
+  context.mailer = new MailerManager({ db, settings: context.settings, logger, crypto: cryptoUtils });
+  context.sms = new SmsManager({ logger });
 
   context.logger = logger;
   app.locals.context = context;
