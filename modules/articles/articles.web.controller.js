@@ -186,7 +186,7 @@ module.exports = wrapController({
     let homeFeed = null;
 
     if (isHomeFeedEnabled) {
-      const [{ items, total }, allIssues] = await Promise.all([
+      const [{ items, total }, allIssues, allAuthors] = await Promise.all([
         contentRepo.findHomeFeed({
           lang,
           catid: filterValues.catid,
@@ -201,6 +201,9 @@ module.exports = wrapController({
         }),
         enabledFilters.includes('issue') && issuesSvc && typeof issuesSvc.listPublishedIssues === 'function'
           ? issuesSvc.listPublishedIssues(lang)
+          : Promise.resolve([]),
+        enabledFilters.includes('author') && typeof contentRepo.findDistinctAuthors === 'function'
+          ? contentRepo.findDistinctAuthors()
           : Promise.resolve([])
       ]);
 
@@ -237,6 +240,7 @@ module.exports = wrapController({
         enabledFilters,
         filterValues,
         categoriesList: res.locals.categories || [],
+        authorsList: allAuthors,
         issuesList: allIssues,
         articles: mapArticlesDates(items, lang),
         total,

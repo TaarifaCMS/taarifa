@@ -478,7 +478,21 @@ async function findByAlias(slugOrAlias, lang = 'en') {
   return rows[0] || null;
 }
 
+async function findDistinctAuthors() {
+  const { rows } = await db.query(
+    `SELECT DISTINCT TRIM(COALESCE(NULLIF(TRIM(a.created_by_alias), ''), u.name)) AS author_name
+     FROM ${db.t('articles')} a
+     LEFT JOIN ${db.t('users')} u ON u.id = a.created_by
+     WHERE a.state = 1
+       AND a.catid > 0
+       AND COALESCE(NULLIF(TRIM(a.created_by_alias), ''), TRIM(u.name), '') <> ''
+     ORDER BY author_name ASC`
+  );
+  return rows.map((r) => r.author_name).filter(Boolean);
+}
+
 module.exports = {
+  findDistinctAuthors,
   publicLanguageJoin,
   findLatest,
   findHomeFeed,
