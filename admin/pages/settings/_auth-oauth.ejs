@@ -13,6 +13,13 @@
     <small class="ta-muted" style="display:block; margin-top:4px;"><%= t('admin.settings_activation_hint') %></small>
   </label>
 
+  <label class="full-col"><%= t('admin.settings_author_premoderation') %>
+    <select name="author_premoderation_enabled">
+      <option value="1" <%= String(settings.author_premoderation_enabled ?? '1') !== '0' ? 'selected' : '' %>><%= t('common.enabled') %></option>
+      <option value="0" <%= String(settings.author_premoderation_enabled ?? '1') === '0' ? 'selected' : '' %>><%= t('common.disabled') %></option>
+    </select>
+  </label>
+
   <label><%= t('admin.settings_oauth_google') %>
     <select name="auth_google_enabled">
       <option value="0" <%= settings.auth_google_enabled !== '1' ? 'selected' : '' %>><%= t('common.disabled') %></option>

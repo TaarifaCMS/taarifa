@@ -86,7 +86,7 @@
   <div class="page-head-actions">
     <button type="button" class="ta-btn ta-btn-primary ta-btn-sm" id="editorTopSaveStayBtn">💾 <%= t('admin.editor_btn_save_stay') %></button>
     <button type="button" class="ta-btn ta-btn-secondary ta-btn-sm" id="editorTopSaveCloseBtn">✅ <%= t('admin.editor_btn_save_close') %></button>
-    <% if (!isArticlePublished) { %>
+    <% if (!isArticlePublished && !isAuthorPremod) { %>
       <button type="button" class="ta-btn ta-btn-accent ta-btn-sm" id="editorTopPublishBtn">🌐 <%= t('admin.editor_btn_publish_now') %></button>
     <% } %>
     <button type="button" class="ta-btn ta-btn-secondary ta-btn-sm" id="editorTopManualTrBtn" <%= hasMissingTranslations ? '' : 'disabled' %>>➕ <%= t('admin.editor_btn_manual_translate') %></button>
@@ -259,7 +259,7 @@
   <div class="table-actions ta-mt-16">
     <button type="button" class="ta-btn ta-btn-primary" id="editorSaveStayBtn">💾 <%= t('admin.editor_btn_save_stay') %></button>
     <button type="submit" class="ta-btn ta-btn-secondary" id="editorSaveCloseBtn">✅ <%= t('admin.editor_btn_save_close') %></button>
-    <% if (!isArticlePublished) { %>
+    <% if (!isArticlePublished && !isAuthorPremod) { %>
       <button type="button" class="ta-btn ta-btn-accent" id="editorPublishBtn">🌐 <%= t('admin.editor_btn_publish_now') %></button>
     <% } %>
     <button type="button" class="ta-btn ta-btn-secondary" id="editorManualTranslateBtn" <%= hasMissingTranslations ? '' : 'disabled' %>>➕ <%= t('admin.editor_btn_manual_translate') %></button>
