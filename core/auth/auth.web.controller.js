@@ -165,6 +165,19 @@ module.exports = wrapController({
     }
   },
 
+  async uploadAvatar(req, res) {
+    if (!req.session?.user || !req.session.user.id) {
+      return res.status(401).json({ code: 'unauthorized', message: 'Unauthorized' });
+    }
+    if (!req.file) {
+      return res.status(400).json({ code: 'media_file_required', message: 'File required' });
+    }
+    const avatarUrl = `/media/images/${req.file.filename}`;
+    await userRepo.updateUserProfile(req.session.user.id, { avatarUrl });
+    req.session.user = { ...req.session.user, avatar_url: avatarUrl };
+    return res.json({ ok: true, avatar_url: avatarUrl });
+  },
+
   async profilePage(req, res) {
     if (!req.session?.user || !req.session.user.id) {
       return res.redirect('/auth');

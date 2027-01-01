@@ -1,3 +1,20 @@
+const path = require('path');
+const { createDiskUpload } = require('../server/multerFactory');
+const { BadRequestError } = require('../server/AppError');
+const { isAllowedMimeForExt } = require('../media/local.adapter');
+
+const AVATAR_EXTS = ['.jpg', '.jpeg', '.png', '.webp', '.gif'];
+const avatarUploadMiddleware = createDiskUpload({
+  resolveDestination: path.join(process.cwd(), 'public/media/images'),
+  fileFilter: (req, file, cb) => {
+    const ext = path.extname(file.originalname || '').toLowerCase();
+    if (!AVATAR_EXTS.includes(ext) || !isAllowedMimeForExt(ext, file.mimetype)) {
+      return cb(new BadRequestError({ code: 'media_unsupported_format', params: { ext } }));
+    }
+    cb(null, true);
+  },
+  limits: { fileSize: 3 * 1024 * 1024 }
+});
 const multer = require('multer');
 const avatarUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 3 * 1024 * 1024 } });
 const express = require('express');
@@ -12,6 +29,7 @@ const publicRouter = express.Router();
 publicRouter.get('/auth', webCtrl.authPage);
 publicRouter.get('/auth/activate', webCtrl.activateAccount);
 publicRouter.get('/profile', webCtrl.profilePage);
+publicRouter.post('/auth/profile/avatar', avatarUploadMiddleware.single('avatar'), webCtrl.uploadAvatar);
 publicRouter.post('/api/v1/auth/profile/avatar', avatarUpload.single('avatar'));
 publicRouter.get('/auth/google', webCtrl.googleStart);
 publicRouter.get('/auth/google/callback', webCtrl.googleCallback);
