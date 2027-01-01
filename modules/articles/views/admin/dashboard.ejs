@@ -163,16 +163,18 @@
                     <%= t('admin.btn_delete_permanent') %>
                   </button>
                 <% } else { %>
-                  <% if (Number(a.state) !== 1 && !isAuthorPremod) { %>
-                    <button type="button" class="ta-btn ta-btn-accent ta-btn-sm"
-                            data-article-state="<%= a.id %>" data-next-state="1">
-                      <%= t('admin.btn_publish') %>
-                    </button>
-                  <% } else { %>
-                    <button type="button" class="ta-btn ta-btn-secondary ta-btn-sm"
-                            data-article-state="<%= a.id %>" data-next-state="0">
-                      <%= t('admin.btn_unpublish') %>
-                    </button>
+                  <% if (!isAuthorPremod) { %>
+                    <% if (Number(a.state) !== 1) { %>
+                      <button type="button" class="ta-btn ta-btn-accent ta-btn-sm"
+                              data-article-state="<%= a.id %>" data-next-state="1">
+                        <%= t('admin.btn_publish') %>
+                      </button>
+                    <% } else { %>
+                      <button type="button" class="ta-btn ta-btn-secondary ta-btn-sm"
+                              data-article-state="<%= a.id %>" data-next-state="0">
+                        <%= t('admin.btn_unpublish') %>
+                      </button>
+                    <% } %>
                   <% } %>
                   <a href="/admin/articles/<%= a.id %>/edit" class="ta-btn ta-btn-secondary ta-btn-sm">
                     <%= t('admin.btn_edit') %>
