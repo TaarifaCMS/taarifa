@@ -1,0 +1,51 @@
+<div class="form-grid">
+  <h3 class="full-col"><%= t('admin.settings_sec_smtp') %></h3>
+  <p class="full-col ta-muted">
+    <%= t('admin.settings_smtp_desc') %>
+  </p>
+
+  <label><%= t('admin.settings_smtp_enabled') %>
+    <select name="smtp_enabled">
+      <option value="0" <%= settings.smtp_enabled !== '1' ? 'selected' : '' %>><%= t('common.disabled') %></option>
+      <option value="1" <%= settings.smtp_enabled === '1' ? 'selected' : '' %>><%= t('common.enabled') %></option>
+    </select>
+  </label>
+
+  <label><%= t('admin.settings_smtp_secure') %>
+    <select name="smtp_secure">
+      <option value="0" <%= settings.smtp_secure !== '1' ? 'selected' : '' %>>STARTTLS / TLS (587 / 25)</option>
+      <option value="1" <%= settings.smtp_secure === '1' ? 'selected' : '' %>>SSL/TLS (465)</option>
+    </select>
+  </label>
+
+  <label><%= t('admin.settings_smtp_host') %>
+    <input type="text" name="smtp_host" value="<%= settings.smtp_host || '' %>" placeholder="https://gmail.com">
+  </label>
+
+  <label><%= t('admin.settings_smtp_port') %>
+    <input type="number" name="smtp_port" value="<%= settings.smtp_port || '587' %>" placeholder="587">
+  </label>
+
+  <label><%= t('admin.settings_smtp_user') %>
+    <input type="text" name="smtp_user" value="<%= settings.smtp_user || '' %>" placeholder="noreply@example.com">
+  </label>
+
+  <label><%= t('admin.settings_smtp_pass') %>
+    <input type="password" name="smtp_pass" value="<%= settings.smtp_pass || '' %>" placeholder="••••••••">
+  </label>
+
+  <label><%= t('admin.settings_smtp_from_name') %>
+    <input type="text" name="smtp_from_name" value="<%= settings.smtp_from_name || '' %>" placeholder="<%= settings.sitename || 'Taarifa CMS' %>">
+  </label>
+
+  <label><%= t('admin.settings_smtp_from_email') %>
+    <input type="email" name="smtp_from_email" value="<%= settings.smtp_from_email || '' %>" placeholder="noreply@example.com">
+  </label>
+
+  <div class="full-col" style="margin-top:8px; padding-top:12px; border-top:1px solid #e2e8f0; display:flex; flex-wrap:wrap; align-items:flex-end; gap:10px;">
+    <label style="flex:1; min-width:220px; margin:0;"><%= t('admin.settings_smtp_test_to') %>
+      <input type="email" id="smtpTestRecipient" value="<%= typeof adminUser !== 'undefined' && adminUser ? (adminUser.email || '') : '' %>" placeholder="admin@example.com">
+    </label>
+    <button type="button" class="ta-btn ta-btn-secondary" id="smtpSendTestBtn">✉️ <%= t('admin.settings_smtp_test_btn') %></button>
+  </div>
+</div>

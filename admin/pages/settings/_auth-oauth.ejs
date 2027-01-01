@@ -4,6 +4,15 @@
     <%= t('admin.settings_oauth_desc') %>
   </p>
 
+  <label class="full-col"><%= t('admin.settings_user_activation_mode') %>
+    <select name="user_activation_mode">
+      <option value="none" <%= settings.user_activation_mode === 'none' ? 'selected' : '' %>><%= t('admin.settings_activation_none') %></option>
+      <option value="self" <%= settings.user_activation_mode === 'self' ? 'selected' : '' %>><%= t('admin.settings_activation_self') %></option>
+      <option value="admin" <%= settings.user_activation_mode === 'admin' ? 'selected' : '' %>><%= t('admin.settings_activation_admin') %></option>
+    </select>
+    <small class="ta-muted" style="display:block; margin-top:4px;"><%= t('admin.settings_activation_hint') %></small>
+  </label>
+
   <label><%= t('admin.settings_oauth_google') %>
     <select name="auth_google_enabled">
       <option value="0" <%= settings.auth_google_enabled !== '1' ? 'selected' : '' %>><%= t('common.disabled') %></option>

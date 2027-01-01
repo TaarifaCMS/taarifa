@@ -6,6 +6,7 @@
   <button type="button" class="ta-tab active" data-settings-tab="site"><%= t('admin.settings_tab_site') %></button>
   <button type="button" class="ta-tab" data-settings-tab="seo"><%= t('admin.settings_tab_seo') %></button>
   <button type="button" class="ta-tab" data-settings-tab="oauth"><%= t('admin.settings_tab_oauth') %></button>
+  <button type="button" class="ta-tab" data-settings-tab="smtp"><%= t('admin.settings_tab_smtp') %></button>
   <button type="button" class="ta-tab" data-settings-tab="footer"><%= t('admin.settings_tab_footer') %></button>
 </div>
 
@@ -20,6 +21,10 @@
 
   <div class="settings-pane ta-hidden" data-settings-pane="oauth">
     <%- include('./_auth-oauth', { settings }) %>
+  </div>
+
+  <div class="settings-pane ta-hidden" data-settings-pane="smtp">
+    <%- include('./_smtp', { settings }) %>
   </div>
 
   <div class="settings-pane ta-hidden" data-settings-pane="footer">

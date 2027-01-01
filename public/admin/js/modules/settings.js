@@ -48,3 +48,18 @@
     });
   }
 })();
+
+document.getElementById('smtpSendTestBtn')?.addEventListener('click', async (e) => {
+  const btn = e.currentTarget;
+  const to = document.getElementById('smtpTestRecipient')?.value || '';
+  const t = (key) => (window.TaarifaI18n ? window.TaarifaI18n.t(key) : key);
+  btn.disabled = true;
+  try {
+    await window.TaarifaApi.post('/api/v1/settings/test-email', { to });
+    if (window.TaarifaToast) window.TaarifaToast.success(t('admin.settings_smtp_test_ok'));
+  } catch (err) {
+    if (window.TaarifaToast) window.TaarifaToast.error(err.message || t('admin.save_error'));
+  } finally {
+    btn.disabled = false;
+  }
+});

@@ -3,6 +3,7 @@ const trRepo = require('../i18n/translations.repository');
 const { BadRequestError } = require('../server/AppError');
 const env = require('../server/env');
 const configRepo = require('./config.repository');
+const { encryptSecret } = require('../utils/cryptoSecrets');
 
 const SECRET_SETTING_KEYS = [
   'auth_google_client_secret',
@@ -75,6 +76,15 @@ async function getSettings() {
     auth_telegram_enabled: map.auth_telegram_enabled ?? '0',
     auth_telegram_bot_username: map.auth_telegram_bot_username || '',
     auth_telegram_bot_token: map.auth_telegram_bot_token || '',
+    user_activation_mode: ['none', 'self', 'admin'].includes(map.user_activation_mode) ? map.user_activation_mode : 'none',
+    smtp_enabled: map.smtp_enabled ?? '0',
+    smtp_host: map.smtp_host || '',
+    smtp_port: map.smtp_port || '587',
+    smtp_secure: map.smtp_secure ?? '0',
+    smtp_user: map.smtp_user || '',
+    smtp_pass: map.smtp_pass || '',
+    smtp_from_name: map.smtp_from_name || '',
+    smtp_from_email: map.smtp_from_email || '',
     system: {
       db_prefix: env.db.prefix,
       pg_database: env.db.database,

@@ -25,3 +25,23 @@ paths:
       responses:
         '200':
           description: Updated settings
+  /settings/test-email:
+    x-eov-operation-handler: settings.api.controller
+    post:
+      summary: Send test email via configured SMTP transport
+      operationId: sendTestEmail
+      x-eov-operation-handler: settings.api.controller
+      x-roles: [admin]
+      tags: [Settings]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                to:
+                  type: string
+      responses:
+        '200':
+          description: Test email sent

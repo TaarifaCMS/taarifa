@@ -71,7 +71,9 @@ function createCoreContext({ db, env, brand }) {
     categories: null,
     media: null,
     settings: null,
-    languages: null
+    languages: null,
+    mailer: null,
+    sms: null
   };
 }
 

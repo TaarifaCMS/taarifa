@@ -1,9 +1,11 @@
+const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const userRepo = require('../user.repository');
 const { checkActiveBan } = require('./banCheck');
 const {
   BadRequestError,
   ConflictError,
+  ForbiddenError,
   TooManyRequestsError,
   UnauthorizedError
 } = require('../../server/AppError');
@@ -50,7 +52,36 @@ function recordReaderFailure(normKey) {
   }
 }
 
-async function registerLocal({ name, email = '', phone = '', password }) {
+function generateVerificationToken(isSmsOnly = false) {
+  if (isSmsOnly) {
+    return String(crypto.randomInt(100000, 999999));
+  }
+  return crypto.randomBytes(24).toString('hex');
+}
+
+async function dispatchVerification({ user, token, siteUrl, siteName, mailer, sms, lang = 'en' }) {
+  const cleanUrl = String(siteUrl || '').replace(/\/+$/, '');
+  if (user.email && mailer && (await mailer.isConfigured())) {
+    const verifyLink = `${cleanUrl}/auth/activate?token=${encodeURIComponent(token)}`;
+    await mailer.send({
+      to: user.email,
+      subject: `${siteName} — Account Activation`,
+      text: `Hello ${user.name}! Please activate your account by opening this link: ${verifyLink}`,
+      html: `<p>Hello <strong>${user.name}</strong>!</p><p>Please activate your account on <strong>${siteName}</strong> by clicking the link below:</p><p><a href="${verifyLink}">${verifyLink}</a></p>`
+    });
+    return { channel: 'email' };
+  }
+  if (user.phone && sms && sms.isConfigured()) {
+    await sms.sendCode({ phone: user.phone, code: token, lang });
+    return { channel: 'sms' };
+  }
+  return { channel: 'admin' };
+}
+
+async function registerLocal(
+  { name, email = '', phone = '', password },
+  { activationMode = 'none', siteUrl = '', siteName = 'Taarifa CMS', mailer = null, sms = null, lang = 'en' } = {}
+) {
   const cleanEmail = String(email || '').trim().toLowerCase();
   const cleanPhone = userRepo.normalizePhone(phone);
 
@@ -73,14 +104,96 @@ async function registerLocal({ name, email = '', phone = '', password }) {
     if (byPhone) throw new ConflictError({ code: 'auth_phone_exists' });
   }
 
+  const mode = ['none', 'self', 'admin'].includes(activationMode) ? activationMode : 'none';
+  const requiresActivation = mode !== 'none';
+  const isSmsOnly = !cleanEmail && Boolean(cleanPhone);
+  const activationToken = requiresActivation ? generateVerificationToken(isSmsOnly) : null;
+  const activationExpiresAt = requiresActivation ? new Date(Date.now() + 24 * 60 * 60 * 1000) : null;
+
   const passwordHash = await bcrypt.hash(password, 10);
   const cleanName = String(name || '').trim() || cleanEmail.split('@')[0] || cleanPhone;
-  return userRepo.createLocalUser({
+  const user = await userRepo.createLocalUser({
     name: cleanName,
     email: cleanEmail,
     phone: cleanPhone,
-    passwordHash
+    passwordHash,
+    isActivated: !requiresActivation,
+    activationToken,
+    activationExpiresAt
   });
+
+  let deliveryChannel = 'none';
+  if (requiresActivation && activationToken) {
+    try {
+      const sent = await dispatchVerification({ user, token: activationToken, siteUrl, siteName, mailer, sms, lang });
+      deliveryChannel = sent.channel;
+    } catch (_) {
+      deliveryChannel = 'admin';
+    }
+  }
+
+  return {
+    ...user,
+    activation_mode: mode,
+    verification_channel: deliveryChannel
+  };
+}
+
+async function activateAccountByToken(token, activationMode = 'self') {
+  const user = await userRepo.findByActivationToken(token);
+  if (!user) {
+    throw new BadRequestError({ code: 'invalid_activation_token' });
+  }
+  const activateNow = activationMode !== 'admin';
+  return userRepo.confirmUserVerification(user.id, {
+    activateNow,
+    verifyEmail: Boolean(user.email),
+    verifyPhone: Boolean(user.phone) && !user.email
+  });
+}
+
+async function requestPasswordReset({ login }, { siteUrl = '', siteName = 'Taarifa CMS', mailer = null, sms = null, lang = 'en' } = {}) {
+  const cleanLogin = String(login || '').trim();
+  if (!cleanLogin) {
+    throw new BadRequestError({ code: 'auth_contact_required' });
+  }
+  const user = await userRepo.findByEmailOrPhone(cleanLogin);
+  if (!user) {
+    return { sent: true };
+  }
+
+  const isSmsOnly = !user.email && Boolean(user.phone);
+  const token = generateVerificationToken(isSmsOnly);
+  const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
+  await userRepo.setResetToken(user.id, token, expiresAt);
+
+  const cleanUrl = String(siteUrl || '').replace(/\/+$/, '');
+  if (user.email && mailer && (await mailer.isConfigured())) {
+    const resetLink = `${cleanUrl}/auth?reset_token=${encodeURIComponent(token)}`;
+    await mailer.send({
+      to: user.email,
+      subject: `${siteName} — Password Recovery`,
+      text: `Hello ${user.name}! Reset your password using this link (valid for 1 hour): ${resetLink}`,
+      html: `<p>Hello <strong>${user.name}</strong>!</p><p>Click the link below to set a new password on <strong>${siteName}</strong> (valid for 1 hour):</p><p><a href="${resetLink}">${resetLink}</a></p>`
+    });
+  } else if (user.phone && sms && sms.isConfigured()) {
+    await sms.sendCode({ phone: user.phone, code: token, lang });
+  }
+
+  return { sent: true };
+}
+
+async function resetPasswordWithToken({ token, password }) {
+  if (!password || String(password).length < 6) {
+    throw new BadRequestError({ code: 'bad_request' });
+  }
+  const user = await userRepo.findByResetToken(token);
+  if (!user) {
+    throw new BadRequestError({ code: 'invalid_reset_token' });
+  }
+  const passwordHash = await bcrypt.hash(String(password), 10);
+  await userRepo.completePasswordReset(user.id, passwordHash);
+  return { ok: true };
 }
 
 async function loginLocal({ email = '', phone = '', password }) {
@@ -107,6 +220,12 @@ async function loginLocal({ email = '', phone = '', password }) {
   readerLoginAttempts.delete(normKey);
   checkActiveBan(user);
 
+  if (user.is_activated === false) {
+    throw new ForbiddenError({ code: 'account_not_activated' });
+  }
+
+  await userRepo.updateLastVisit(user.id);
+
   return {
     id: user.id,
     name: user.name,
@@ -115,8 +234,17 @@ async function loginLocal({ email = '', phone = '', password }) {
     phone: user.phone || '',
     role: user.role || 'reader',
     auth_provider: user.auth_provider || 'local',
-    avatar_url: user.avatar_url || ''
+    avatar_url: user.avatar_url || '',
+    bio: user.bio || ''
   };
 }
 
-module.exports = { registerLocal, loginLocal };
+module.exports = {
+  registerLocal,
+  loginLocal,
+  activateAccountByToken,
+  requestPasswordReset,
+  resetPasswordWithToken,
+  dispatchVerification,
+  generateVerificationToken
+};

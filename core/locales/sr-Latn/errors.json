@@ -85,5 +85,9 @@
   "ai_seo_no_items": "Izaberite bar jedan članak ili rubriku za generisanje SEO.",
   "cannot_delete_original_translation": "Nije moguće obrisati prevod na osnovnom jeziku članka",
   "at_least_one_editor_mode_required": "Nije moguće isključiti oba režima uređivača članaka istovremeno. Ostavite aktivan bar jedan režim.",
-  "module_disabled": "Ovaj modul je onemogućen u trenutnoj konfiguraciji sajta."
+  "module_disabled": "Ovaj modul je onemogućen u trenutnoj konfiguraciji sajta.",
+  "smtp_not_configured": "SMTP slanje pošte nije podešeno ili je onemogućeno",
+  "account_not_activated": "Vaš nalog još nije aktiviran. Potvrdite e-poštu/telefon ili sačekajte odobrenje administratora.",
+  "invalid_activation_token": "Link ili kod za aktivaciju je nevažeći ili je istekao",
+  "invalid_reset_token": "Link ili kod za resetovanje lozinke je nevažeći ili je istekao"
 }

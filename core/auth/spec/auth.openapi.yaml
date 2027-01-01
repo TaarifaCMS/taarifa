@@ -136,3 +136,82 @@ paths:
       responses:
         '200':
           description: Deleted
+
+  /auth/forgot-password:
+    x-eov-operation-handler: auth.api.controller
+    post:
+      summary: Request password reset link or code
+      operationId: forgotPassword
+      x-eov-operation-handler: auth.api.controller
+      x-public: true
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [login]
+              properties:
+                login:
+                  type: string
+      responses:
+        '200':
+          description: Reset instructions sent
+
+  /auth/reset-password:
+    x-eov-operation-handler: auth.api.controller
+    post:
+      summary: Reset password using token
+      operationId: resetPassword
+      x-eov-operation-handler: auth.api.controller
+      x-public: true
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, password]
+              properties:
+                token:
+                  type: string
+                password:
+                  type: string
+      responses:
+        '200':
+          description: Password updated
+
+  /auth/profile:
+    x-eov-operation-handler: auth.api.controller
+    patch:
+      summary: Update current reader profile
+      operationId: updateProfile
+      x-eov-operation-handler: auth.api.controller
+      x-public: true
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Profile updated
+    post:
+      summary: Request contact verification from profile
+      operationId: verifyProfileContact
+      x-eov-operation-handler: auth.api.controller
+      x-public: true
+      tags: [Auth]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Verification sent
