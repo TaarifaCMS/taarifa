@@ -13,6 +13,7 @@ const {
   findAllForAdmin,
   findByIssue,
   findByAlias,
+  findDistinctAuthors,
 } = readRepo;
 
 async function findTranslationsByArticleId(articleId) {
@@ -345,6 +346,7 @@ module.exports = {
   findTranslationByLang,
   upsertTranslation,
   findByAlias,
+  findDistinctAuthors,
   incrementHits,
   create,
   update,
