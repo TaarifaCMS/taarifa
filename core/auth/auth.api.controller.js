@@ -43,6 +43,7 @@ const AuthApiController = wrapController({
     });
 
     if (user.is_activated) {
+      await regenerateSession(req);
       req.session.user = user;
     }
     res.status(201).json(user);
@@ -58,6 +59,7 @@ const AuthApiController = wrapController({
       user.preferred_lang = fullUser.preferred_lang;
       req.session.lang = fullUser.preferred_lang;
     }
+    await regenerateSession(req);
     req.session.user = user;
     res.json(user);
   },
@@ -118,9 +120,25 @@ const AuthApiController = wrapController({
       throw new UnauthorizedError({ code: 'unauthorized' });
     }
     const {
-      name, email, phone, avatar_url, bio, new_password,
+      name, email, phone, avatar_url, bio, current_password, new_password,
       country, city, street, house, website_url, occupation, birth_date, preferred_lang
     } = req.body || {};
+
+    const dbUser = await userRepo.findById(sessionUser.id);
+    if (!dbUser) throw new UnauthorizedError({ code: 'unauthorized' });
+
+    const wantsPasswordChange = Boolean(new_password !== undefined && String(new_password).trim());
+    const wantsEmailChange = Boolean(
+      email !== undefined &&
+      String(email).trim().toLowerCase() !== String(dbUser.email || '').trim().toLowerCase()
+    );
+
+    if ((wantsPasswordChange || wantsEmailChange) && dbUser.password) {
+      const validCurr = Boolean(current_password) && await bcrypt.compare(String(current_password), dbUser.password);
+      if (!validCurr) {
+        throw new BadRequestError({ code: 'current_password_required' });
+      }
+    }
 
     if (email !== undefined && String(email).trim()) {
       const cleanEmail = String(email).trim().toLowerCase();
@@ -171,6 +189,13 @@ const AuthApiController = wrapController({
       birthDate: birth_date,
       preferredLang: preferred_lang
     });
+
+    if (passwordHash) {
+      if (req.session && typeof req.session.destroy === 'function') {
+        await new Promise((resolve) => req.session.destroy(() => resolve()));
+      }
+      return res.json(updated);
+    }
 
     if (updated.preferred_lang) {
       req.session.lang = updated.preferred_lang;

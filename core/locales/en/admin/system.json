@@ -185,7 +185,8 @@
     "settings_activation_admin": "Administrator (Email/SMS verification + Admin approval)",
     "settings_activation_hint": "In Self or Admin mode, users must verify their email (or phone if an SMS provider module is installed) before signing in.",
     "users_pending_activation": "Pending activation",
-    "users_btn_activate": "Activate"
+    "users_btn_activate": "Activate",
+    "settings_author_premoderation": "Require pre-moderation for authors (authors save drafts, editors/admins publish)"
   },
   "settings": {
     "sec_site": "Site & Issue",

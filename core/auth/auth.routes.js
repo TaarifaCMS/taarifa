@@ -29,7 +29,14 @@ const publicRouter = express.Router();
 publicRouter.get('/auth', webCtrl.authPage);
 publicRouter.get('/auth/activate', webCtrl.activateAccount);
 publicRouter.get('/profile', webCtrl.profilePage);
-publicRouter.post('/auth/profile/avatar', avatarUploadMiddleware.single('avatar'), webCtrl.uploadAvatar);
+function requireReaderForUpload(req, res, next) {
+  if (!req.session?.user || !req.session.user.id) {
+    return res.status(401).json({ code: 'unauthorized', message: 'Unauthorized' });
+  }
+  next();
+}
+
+publicRouter.post('/auth/profile/avatar', requireReaderForUpload, avatarUploadMiddleware.single('avatar'), webCtrl.uploadAvatar);
 publicRouter.post('/api/v1/auth/profile/avatar', avatarUpload.single('avatar'));
 publicRouter.get('/auth/google', webCtrl.googleStart);
 publicRouter.get('/auth/google/callback', webCtrl.googleCallback);

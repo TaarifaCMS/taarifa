@@ -193,7 +193,14 @@ pg_dump -U postgres -d taarifa_db -F c -f backup_taarifa_$(date +%F).dump
 tar -czf backup_media_$(date +%F).tar.gz public/media/
 ```
 
-### 3. Обновление версии и откат
+### 3. Обновление Docker-установки
+```bash
+git pull origin main
+docker compose --profile full up -d --build
+```
+При старте контейнера `bin/docker-sync-assets.js` автоматически обновляет код штатных модулей и тем из образа, сохраняя сторонние модули/темы в томах `taarifa_modules` / `taarifa_themes` и пользовательские стили `assets/css/custom.css`.
+
+### 4. Обновление версии и откат (без Docker)
 ```bash
 # Обновление
 git pull origin main

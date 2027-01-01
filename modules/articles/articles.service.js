@@ -74,9 +74,9 @@ async function getArticleById(id, lang = null, options = {}) {
   return article;
 }
 
-function assertArticleWriteAccess(actor, existingArticle = null, nextState = null) {
+function assertArticleWriteAccess(actor, existingArticle = null, nextState = null, premoderation = true) {
   if (!actor || actor.role !== 'author') return;
-  if (nextState !== null && Number(nextState) === 1) {
+  if (premoderation && nextState !== null && Number(nextState) === 1) {
     throw new ForbiddenError({ code: 'author_cannot_publish' });
   }
   if (existingArticle && Number(existingArticle.created_by) !== Number(actor.id)) {
@@ -84,17 +84,23 @@ function assertArticleWriteAccess(actor, existingArticle = null, nextState = nul
   }
 }
 
-async function createArticle(data, context = null) {
+async function createArticle(data, context = null, { actor = null, premoderation = true } = {}) {
   const cleanData = sanitizeArticlePayload(data);
+  const initialState = cleanData.state ?? 0;
+  assertArticleWriteAccess(actor, null, initialState, premoderation);
   const slug = resolveAlias(cleanData.slug || cleanData.alias, cleanData.title);
-  const created = await contentRepo.create({ ...cleanData, slug, alias: slug, state: cleanData.state ?? 0 });
+  const createdBy = actor && actor.id ? Number(actor.id) : (Number(cleanData.created_by) || 0);
+  const created = await contentRepo.create({ ...cleanData, created_by: createdBy, slug, alias: slug, state: initialState });
   if (created && created.id && context?.events) {
     context.events.emit('article.saved', { article: created, data: cleanData });
   }
   return created;
 }
 
-async function setArticleState(id, state, context = null) {
+async function setArticleState(id, state, context = null, { actor = null, premoderation = true } = {}) {
+  const existing = await contentRepo.findById(Number(id));
+  if (!existing) throw new NotFoundError({ code: 'article_not_found' });
+  assertArticleWriteAccess(actor, existing, Number(state), premoderation);
   const updated = await contentRepo.updateState(Number(id), Number(state));
   if (!updated) throw new NotFoundError({ code: 'article_not_found' });
   if (context?.events) {
@@ -103,8 +109,11 @@ async function setArticleState(id, state, context = null) {
   return updated;
 }
 
-async function updateArticle(id, data, context = null) {
+async function updateArticle(id, data, context = null, { actor = null, premoderation = true } = {}) {
+  const existing = await contentRepo.findById(Number(id));
+  if (!existing) throw new NotFoundError({ code: 'article_not_found' });
   const cleanData = sanitizeArticlePayload(data);
+  assertArticleWriteAccess(actor, existing, cleanData.state !== undefined ? Number(cleanData.state) : null, premoderation);
   const slug = resolveAlias(cleanData.slug || cleanData.alias, cleanData.title);
   const updated = await contentRepo.update(Number(id), { ...cleanData, slug, alias: slug });
   if (!updated) throw new NotFoundError({ code: 'article_not_found' });
