@@ -150,4 +150,131 @@ describe('Beta Release Blockers HTTP Regression Suite', () => {
       await db.query(`DELETE FROM ${db.t('users')} WHERE id = $1`, [userId]);
     }
   });
+
+  it('invalidates ALL user sessions (including second device session) on password change and user ban', async (t) => {
+    if (!dbReady) return t.skip('PostgreSQL not reachable');
+
+    const ts = Date.now();
+    const email = `multisess_${ts}@example.com`;
+    const pass1 = 'MultiPass123!';
+    const pass2 = 'MultiPass456!';
+
+    const deviceA = request.agent(app);
+    const deviceB = request.agent(app);
+
+    const reg = await deviceA
+      .post('/api/v1/auth/register')
+      .send({ name: 'Multi Session User', email, phone: '', password: pass1 })
+      .expect(201);
+    const userId = reg.body.id;
+
+    try {
+      // Входим со второго устройства (deviceB)
+      await deviceB.post('/api/v1/auth/login').send({ email, phone: '', password: pass1 }).expect(200);
+
+      // Проверяем, что до смены пароля у пользователя 2 активные сессии
+      const beforeSess = await db.query(
+        `SELECT sid FROM ${db.t('session')} WHERE sess->'user'->>'id' = $1`,
+        [String(userId)]
+      );
+      assert.equal(beforeSess.rows.length, 2);
+
+      // Меняем пароль на устройстве A -> обе сессии (A и B) должны быть удалены
+      await deviceA
+        .patch('/api/v1/auth/profile')
+        .send({ current_password: pass1, new_password: pass2 })
+        .expect(200);
+
+      const afterPassSess = await db.query(
+        `SELECT sid FROM ${db.t('session')} WHERE sess->'user'->>'id' = $1`,
+        [String(userId)]
+      );
+      assert.equal(afterPassSess.rows.length, 0);
+
+      // Снова входим с новым паролем и проверяем завершение сессии при бане
+      await deviceB.post('/api/v1/auth/login').send({ email, phone: '', password: pass2 }).expect(200);
+      const userRepo = require('../../auth/user.repository');
+      await userRepo.updateUserModeration(userId, { block: 1, ban_reason: 'Test ban' });
+
+      const afterBanSess = await db.query(
+        `SELECT sid FROM ${db.t('session')} WHERE sess->'user'->>'id' = $1`,
+        [String(userId)]
+      );
+      assert.equal(afterBanSess.rows.length, 0);
+    } finally {
+      await db.query(`DELETE FROM ${db.t('users')} WHERE id = $1`, [userId]);
+    }
+  });
+
+  it('prevents author from publishing/deleting foreign translations and editing published articles under premoderation', async (t) => {
+    if (!dbReady) return t.skip('PostgreSQL not reachable');
+
+    const ts = Date.now();
+    const adminPass = 'AdminTr123!';
+    const authorPass = 'AuthorTr123!';
+    const adminHash = await bcrypt.hash(adminPass, 10);
+    const authorHash = await bcrypt.hash(authorPass, 10);
+
+    const adminRes = await db.query(
+      `INSERT INTO ${db.t('users')} (name, username, email, password, role, block, is_activated, "registerDate")
+       VALUES ('Tr Admin', $1, $2, $3, 'admin', 0, TRUE, NOW()) RETURNING id`,
+      [`tr_admin_${ts}`, `tr_admin_${ts}@example.com`, adminHash]
+    );
+    const authorRes = await db.query(
+      `INSERT INTO ${db.t('users')} (name, username, email, password, role, block, is_activated, "registerDate")
+       VALUES ('Tr Author', $1, $2, $3, 'author', 0, TRUE, NOW()) RETURNING id`,
+      [`tr_author_${ts}`, `tr_author_${ts}@example.com`, authorHash]
+    );
+    const adminId = adminRes.rows[0].id;
+    const authorId = authorRes.rows[0].id;
+    const createdIds = [];
+
+    try {
+      const adminAgent = request.agent(app);
+      const authorAgent = request.agent(app);
+      await adminAgent.post('/admin/login').send({ username: `tr_admin_${ts}`, password: adminPass }).expect(302);
+      await authorAgent.post('/admin/login').send({ username: `tr_author_${ts}`, password: authorPass }).expect(302);
+
+      // Админ создаёт опубликованную статью (state: 1) с черновиком перевода
+      const art = await adminAgent
+        .post('/api/v1/articles')
+        .send({ title: `Admin Published ${ts}`, introtext: 'Body', catid: 1, state: 1, language: 'en' })
+        .expect(201);
+      createdIds.push(art.body.id);
+
+      await adminAgent
+        .put(`/api/v1/articles/${art.body.id}`)
+        .send({ title: `Admin RU Draft ${ts}`, introtext: 'Текст', catid: 1, state: 1, language: 'ru', translation_status: 'draft' })
+        .expect(200);
+
+      // Автор НЕ может опубликовать перевод чужой статьи через ai-translator
+      const pubForeignTr = await authorAgent.patch(`/api/v1/ai-translator/articles/${art.body.id}/translations/ru/publish`);
+      assert.equal(pubForeignTr.status, 403);
+
+      // Автор НЕ может удалить перевод чужой статьи
+      const delForeignTr = await authorAgent.delete(`/api/v1/articles/${art.body.id}/translations/ru`);
+      assert.equal(delForeignTr.status, 403);
+
+      // Автор создаёт свой черновик (state: 0), админ его публикует (state: 1) -> автор больше не может редактировать опубликованное при предмодерации
+      const ownDraft = await authorAgent
+        .post('/api/v1/articles')
+        .send({ title: `Author Own ${ts}`, introtext: 'Draft', catid: 1, state: 0 })
+        .expect(201);
+      createdIds.push(ownDraft.body.id);
+
+      await adminAgent.patch(`/api/v1/articles/${ownDraft.body.id}/state`).send({ state: 1 }).expect(200);
+
+      const editPublished = await authorAgent
+        .put(`/api/v1/articles/${ownDraft.body.id}`)
+        .send({ title: `Author Edited ${ts}`, introtext: 'Changed', catid: 1 });
+      assert.equal(editPublished.status, 403);
+      assert.equal(editPublished.body.code, 'author_cannot_edit_published');
+    } finally {
+      for (const aid of createdIds) {
+        await db.query(`DELETE FROM ${db.t('article_translations')} WHERE article_id = $1`, [aid]);
+        await db.query(`DELETE FROM ${db.t('articles')} WHERE id = $1`, [aid]);
+      }
+      await db.query(`DELETE FROM ${db.t('users')} WHERE id IN ($1, $2)`, [adminId, authorId]);
+    }
+  });
 });
