@@ -34,7 +34,7 @@ module.exports = function langPrefixMiddleware(req, res, next) {
   const normalizedStripped = strippedUrl.startsWith('/') ? strippedUrl : `/${strippedUrl}`;
 
   if (matchedCode.toLowerCase() === defaultLang.toLowerCase() && (req.method === 'GET' || req.method === 'HEAD')) {
-    return res.redirect(301, normalizedStripped);
+    return res.redirect(302, normalizedStripped);
   }
 
   req.urlLang = matchedCode;

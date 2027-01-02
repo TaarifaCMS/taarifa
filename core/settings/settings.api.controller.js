@@ -23,12 +23,19 @@ const SettingsApiController = wrapController({
       throw new BadRequestError({ code: 'smtp_not_configured' });
     }
     const cfg = await settingsService.getSettings();
-    await mailer.send({
-      to,
-      subject: `${cfg.sitename || 'Taarifa CMS'} — SMTP Test`,
-      text: `SMTP connection test succeeded for ${cfg.sitename || 'Taarifa CMS'}.`,
-      html: `<p><strong>${cfg.sitename || 'Taarifa CMS'}</strong> — SMTP connection test succeeded.</p>`
-    });
+    try {
+      await mailer.send({
+        to,
+        subject: `${cfg.sitename || 'Taarifa CMS'} — SMTP Test`,
+        text: `SMTP connection test succeeded for ${cfg.sitename || 'Taarifa CMS'}.`,
+        html: `<p><strong>${cfg.sitename || 'Taarifa CMS'}</strong> — SMTP connection test succeeded.</p>`
+      });
+    } catch (err) {
+      throw new BadRequestError({
+        code: 'smtp_send_failed',
+        message: err && err.message ? err.message : 'SMTP send failed'
+      });
+    }
     res.json({ ok: true, to });
   }
 });
