@@ -1,0 +1,26 @@
+name: Feature Request
+description: Suggest a new feature, module, or improvement for Taarifa CMS
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What problem does this feature solve for editors, admins, or developers?
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: Describe how you would like this to work (UI, API, CLI, or module contract).
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Additional context
+      description: Any mockups, examples from other CMS platforms, or related modules.
