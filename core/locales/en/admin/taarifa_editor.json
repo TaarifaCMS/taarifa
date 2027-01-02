@@ -32,6 +32,7 @@
     "chars": "Chars",
     "link_title": "Insert / Edit Link",
     "link_url": "Link URL or #anchor",
+    "link_url_placeholder": "https://... or #anchor",
     "link_anchor_pick": "Or pick a page anchor / heading",
     "link_anchor_none": "— None —",
     "link_text": "Link text",

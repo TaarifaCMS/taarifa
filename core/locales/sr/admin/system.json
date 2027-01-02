@@ -183,6 +183,8 @@
     "settings_activation_none": "Без потврде (активирај одмах)",
     "settings_activation_self": "Самостална (потврда путем е-поште или SMS-а)",
     "settings_activation_admin": "Администратор (потврда контакта + одобрење администратора)",
+    "noindex_label": "noindex (забрани претраживачима да индексирају ову страницу)",
+    "sidebar_open_menu": "Отвори мени",
     "settings_activation_hint": "У режимима Самостална и Администратор корисник мора да потврди е-пошту или телефон пре пријаве.",
     "users_pending_activation": "Чека активацију",
     "users_btn_activate": "Активирај",

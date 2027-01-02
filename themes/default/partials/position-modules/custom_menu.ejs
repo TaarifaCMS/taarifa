@@ -14,7 +14,7 @@
     ? Number(category.id)
     : ((typeof article !== 'undefined' && article && article.catid) ? Number(article.catid) : null);
 
-  // Собираем ID текущей рубрики и всех её родительских рубрик из дерева categories
+  // Collect the IDs of the current category and all its parents from the categories tree
   const activeCatChain = new Set();
   if (activeCatId) {
     activeCatChain.add(activeCatId);
@@ -226,11 +226,11 @@
 <% } %>
 
 <style>
-  /* --- Общие иконки пунктов --- */
+  /* --- Shared item icons --- */
   .nav-cat-icon-img { width: 16px; height: 16px; object-fit: contain; vertical-align: middle; }
   .nav-cat-icon-emoji { font-size: 14px; line-height: 1; }
 
-  /* --- Активный пункт и активный родительский пункт меню (фирменный градиент Taarifa) --- */
+  /* --- Active item and active parent item (Taarifa brand gradient) --- */
   .nav-pill.is-active,
   .nav-sublink.is-active,
   .ta-vmenu-link.is-active {
@@ -244,7 +244,7 @@
     color: #ffffff !important;
   }
 
-  /* --- Горизонтальный режим (header_nav, center_*, footer) --- */
+  /* --- Horizontal mode (header_nav, center_*, footer) --- */
   .modern-nav-inner { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
   .modern-nav-item { position: relative; }
   .nav-caret { font-size: 11px; opacity: 0.8; }
@@ -332,7 +332,7 @@
   }
   .nav-art-link:hover { background: #f8fafc; color: #2563eb; }
 
-  /* --- Вертикальный каскадный режим (left, right) --- */
+  /* --- Vertical cascading mode (left, right) --- */
   .ta-vmenu-widget,
   .ta-vmenu-body { overflow: visible !important; }
   .ta-vmenu-list,
@@ -388,7 +388,7 @@
   .ta-vmenu-flyout-right { left: calc(100% + 4px); }
   .ta-vmenu-flyout-left { right: calc(100% + 4px); }
 
-  /* Невидимый мостик для плавного перехода курсора во вложенное меню */
+  /* Invisible bridge so the cursor can move smoothly into a submenu */
   .ta-vmenu-flyout-right::before,
   .ta-vmenu-flyout-left::before {
     content: '';

@@ -67,7 +67,7 @@
       }
       initialized = true;
     } catch (_) {
-      // Игнорируем сетевые сбои при фоновом опросе
+      // Ignore network errors during background polling
     }
   }
 

@@ -62,7 +62,7 @@
   color: #FFFFFF;
 }
 
-/* --- ПЕРЕКЛЮЧАТЕЛЬ ЯЗЫКОВ --- */
+/* --- LANGUAGE SWITCHER --- */
 .ta-lang-btn {
   display: inline-flex;
   align-items: center;
@@ -128,7 +128,7 @@
   color: #FFFFFF;
 }
 
-/* --- ЭКРАН ВХОДА --- */
+/* --- LOGIN SCREEN --- */
 .login-screen {
   display: flex;
   align-items: center;

@@ -1,16 +1,16 @@
-# Политика безопасности (Security Policy)
+# Security Policy
 
-## Поддерживаемые версии
+## Supported Versions
 
-| Версия | Поддержка обновлений безопасности |
+| Version | Security updates |
 | --- | --- |
-| `0.1.0-beta.x` | Да |
+| `0.1.0-beta.x` | Yes |
 
-## Как сообщить об уязвимости
+## Reporting a Vulnerability
 
-Пожалуйста, **не публикуйте** детали уязвимостей безопасности в публичных GitHub Issues.
+Please **do not publish** details of security vulnerabilities in public GitHub Issues.
 
-Если вы обнаружили проблему безопасности в Taarifa CMS:
-1. Используйте функцию **Private Vulnerability Reporting** во вкладке **Security → Advisories** репозитория на GitHub, либо свяжитесь напрямую с сопровождающими проекта.
-2. Укажите шаги воспроизведения, затронутые эндпоинты/файлы и возможный сценарий эксплуатации.
-3. Мы подтвердим получение отчёта в течение 48 часов и выпустим патч до публичного раскрытия деталей.
+If you find a security problem in Taarifa CMS:
+1. Use **Private Vulnerability Reporting** under the repository's **Security → Advisories** tab on GitHub, or contact the project maintainers directly.
+2. Include the steps to reproduce, the affected endpoints or files, and a possible exploitation scenario.
+3. We will acknowledge your report within 48 hours and release a patch before any details are publicly disclosed.

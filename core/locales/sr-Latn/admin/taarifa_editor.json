@@ -32,6 +32,7 @@
     "chars": "Znakova",
     "link_title": "Umetanje / izmena veze",
     "link_url": "URL veze ili #sidro",
+    "link_url_placeholder": "https://... ili #sidro",
     "link_anchor_pick": "Ili izaberite sidro / naslov stranice",
     "link_anchor_none": "— Nije izabrano —",
     "link_text": "Tekst veze",

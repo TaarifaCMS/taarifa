@@ -169,17 +169,17 @@ describe('Beta Release Blockers HTTP Regression Suite', () => {
     const userId = reg.body.id;
 
     try {
-      // Входим со второго устройства (deviceB)
+      // Sign in from a second device (deviceB)
       await deviceB.post('/api/v1/auth/login').send({ email, phone: '', password: pass1 }).expect(200);
 
-      // Проверяем, что до смены пароля у пользователя 2 активные сессии
+      // Check that the user has 2 active sessions before the password change
       const beforeSess = await db.query(
         `SELECT sid FROM ${db.t('session')} WHERE sess->'user'->>'id' = $1`,
         [String(userId)]
       );
       assert.equal(beforeSess.rows.length, 2);
 
-      // Меняем пароль на устройстве A -> обе сессии (A и B) должны быть удалены
+      // Change the password on device A -> both sessions (A and B) must be removed
       await deviceA
         .patch('/api/v1/auth/profile')
         .send({ current_password: pass1, new_password: pass2 })
@@ -191,7 +191,7 @@ describe('Beta Release Blockers HTTP Regression Suite', () => {
       );
       assert.equal(afterPassSess.rows.length, 0);
 
-      // Снова входим с новым паролем и проверяем завершение сессии при бане
+      // Sign in again with the new password and check that a ban ends the session
       await deviceB.post('/api/v1/auth/login').send({ email, phone: '', password: pass2 }).expect(200);
       const userRepo = require('../../auth/user.repository');
       await userRepo.updateUserModeration(userId, { block: 1, ban_reason: 'Test ban' });
@@ -235,7 +235,7 @@ describe('Beta Release Blockers HTTP Regression Suite', () => {
       await adminAgent.post('/admin/login').send({ username: `tr_admin_${ts}`, password: adminPass }).expect(302);
       await authorAgent.post('/admin/login').send({ username: `tr_author_${ts}`, password: authorPass }).expect(302);
 
-      // Админ создаёт опубликованную статью (state: 1) с черновиком перевода
+      // Admin creates a published article (state: 1) with a draft translation
       const art = await adminAgent
         .post('/api/v1/articles')
         .send({ title: `Admin Published ${ts}`, introtext: 'Body', catid: 1, state: 1, language: 'en' })
@@ -247,15 +247,15 @@ describe('Beta Release Blockers HTTP Regression Suite', () => {
         .send({ title: `Admin RU Draft ${ts}`, introtext: 'Текст', catid: 1, state: 1, language: 'ru', translation_status: 'draft' })
         .expect(200);
 
-      // Автор НЕ может опубликовать перевод чужой статьи через ai-translator
+      // Author can NOT publish a translation of someone else's article via ai-translator
       const pubForeignTr = await authorAgent.patch(`/api/v1/ai-translator/articles/${art.body.id}/translations/ru/publish`);
       assert.equal(pubForeignTr.status, 403);
 
-      // Автор НЕ может удалить перевод чужой статьи
+      // Author can NOT delete a translation of someone else's article
       const delForeignTr = await authorAgent.delete(`/api/v1/articles/${art.body.id}/translations/ru`);
       assert.equal(delForeignTr.status, 403);
 
-      // Автор создаёт свой черновик (state: 0), админ его публикует (state: 1) -> автор больше не может редактировать опубликованное при предмодерации
+      // Author creates a draft (state: 0), admin publishes it (state: 1) -> with pre-moderation the author can no longer edit it
       const ownDraft = await authorAgent
         .post('/api/v1/articles')
         .send({ title: `Author Own ${ts}`, introtext: 'Draft', catid: 1, state: 0 })
@@ -297,11 +297,11 @@ describe('Beta Release Blockers HTTP Regression Suite', () => {
       await agent.post('/admin/login').send({ username: `demote_admin_${ts}`, password: pass }).expect(302);
       await agent.get('/api/v1/settings').expect(200);
 
-      // Понижаем роль администратора до reader
+      // Demote the administrator to reader
       const userRepo = require('../../auth/user.repository');
       await userRepo.updateUserModeration(adminId, { role: 'reader' });
 
-      // Открытая сессия больше НЕ имеет доступа к /api/v1/settings
+      // The open session no longer has access to /api/v1/settings
       const afterDemote = await agent.get('/api/v1/settings');
       assert.equal([401, 403].includes(afterDemote.status), true);
     } finally {
