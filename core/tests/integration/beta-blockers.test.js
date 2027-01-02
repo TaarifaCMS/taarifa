@@ -113,8 +113,23 @@ describe('Beta Release Blockers HTTP Regression Suite', () => {
     }
   });
 
+  async function withInstantActivation(fn) {
+    const settingsSvc = require('../../settings');
+    const prev = await settingsSvc.getSettings();
+    await settingsSvc.updateSettings({ user_activation_mode: 'none', smtp_enabled: '0' });
+    try {
+      return await fn();
+    } finally {
+      await settingsSvc.updateSettings({
+        user_activation_mode: prev.user_activation_mode || 'none',
+        smtp_enabled: prev.smtp_enabled || '0'
+      });
+    }
+  }
+
   it('requires valid current_password on PATCH /api/v1/auth/profile and invalidates sessions after password change', async (t) => {
     if (!dbReady) return t.skip('PostgreSQL not reachable');
+    return withInstantActivation(async () => {
 
     const ts = Date.now();
     const email = `reader_${ts}@example.com`;
@@ -149,10 +164,12 @@ describe('Beta Release Blockers HTTP Regression Suite', () => {
     } finally {
       await db.query(`DELETE FROM ${db.t('users')} WHERE id = $1`, [userId]);
     }
+    });
   });
 
   it('invalidates ALL user sessions (including second device session) on password change and user ban', async (t) => {
     if (!dbReady) return t.skip('PostgreSQL not reachable');
+    return withInstantActivation(async () => {
 
     const ts = Date.now();
     const email = `multisess_${ts}@example.com`;
@@ -204,6 +221,7 @@ describe('Beta Release Blockers HTTP Regression Suite', () => {
     } finally {
       await db.query(`DELETE FROM ${db.t('users')} WHERE id = $1`, [userId]);
     }
+    });
   });
 
   it('prevents author from publishing/deleting foreign translations and editing published articles under premoderation', async (t) => {
