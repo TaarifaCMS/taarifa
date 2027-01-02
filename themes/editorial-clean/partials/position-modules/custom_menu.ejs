@@ -1,7 +1,10 @@
 <%
   const isVertical = slot === 'left' || slot === 'right';
   const isRightSidebar = slot === 'right';
-  const rawNodes = Array.isArray(widget.items) ? widget.items : [];
+  const rawNodes = (Array.isArray(widget.items) ? widget.items : []).map(n => ({
+    ...n,
+    link: (n.link && n.link.startsWith("/") && typeof localeUrl === "function") ? localeUrl(n.link) : n.link
+  }));
   const menuNodes = widget.show_home
     ? [{ title: t('public.home'), link: (typeof localeUrl === 'function' ? localeUrl('/') : '/'), type: 'home', icon: '🏠', children: [], recent_articles: [] }, ...rawNodes]
     : rawNodes;
