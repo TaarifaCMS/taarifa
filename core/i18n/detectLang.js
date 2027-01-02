@@ -1,7 +1,7 @@
 const { getAvailableLocales } = require('./loader');
 
 const COOKIE_NAME = 'ta_lang';
-const COOKIE_MAX_AGE = 365 * 24 * 60 * 60 * 1000; // 1 год
+const COOKIE_MAX_AGE = 365 * 24 * 60 * 60 * 1000; // 1 year
 
 function normalizeLangCode(raw, allowedCodes) {
   if (!raw || typeof raw !== 'string') return null;
@@ -72,46 +72,46 @@ function detectLanguage(req, options = {}) {
 
   const cookies = parseCookies(req.headers?.cookie);
 
-  // 1. Языковой префикс из URL (например /en/..., /sr-latn/...)
+  // 1. Language prefix from the URL (e.g. /en/..., /sr-latn/...)
   const fromPath = normalizeLangCode(req.urlLang, allowedCodes);
   if (fromPath) {
     return { lang: fromPath, source: 'path', explicit: true };
   }
 
-  // 2. Явный query-параметр ?lang=
+  // 2. Explicit ?lang= query parameter
   const fromQuery = normalizeLangCode(req.query?.lang, allowedCodes);
   if (fromQuery) {
     return { lang: fromQuery, source: 'query', explicit: true };
   }
 
-  // 3. Для публичных страниц без языкового префикса в URL (и без ?lang=)
-  // используем язык по умолчанию (defaultLang), чтобы переход на "/" с "/en" возвращал русский и обновлял cookie
+  // 3. For public pages without a language prefix in the URL (and without ?lang=)
+  // use the default language (defaultLang), so going from "/en" to "/" restores it and updates the cookie
   if (options.isPublicPage) {
     const cookieLang = normalizeLangCode(cookies[COOKIE_NAME], allowedCodes);
     const needCookieReset = Boolean(cookieLang && cookieLang.toLowerCase() !== fallback.toLowerCase());
     return { lang: fallback, source: 'default_path', explicit: needCookieReset };
   }
 
-  // 4. Язык интерфейса из профиля авторизованного пользователя (админка / API)
+  // 4. Interface language from the signed-in user's profile (admin / API)
   const userUiLang = req.session?.adminLang || req.session?.adminUser?.ui_lang || req.session?.user?.ui_lang || req.user?.ui_lang;
   const fromUser = normalizeLangCode(userUiLang, allowedCodes);
   if (fromUser) {
     return { lang: fromUser, source: 'user', explicit: false };
   }
 
-  // 5. Cookie ta_lang (админка / API)
+  // 5. ta_lang cookie (admin / API)
   const fromCookie = normalizeLangCode(cookies[COOKIE_NAME], allowedCodes);
   if (fromCookie) {
     return { lang: fromCookie, source: 'cookie', explicit: false };
   }
 
-  // 6. Заголовок браузера Accept-Language
+  // 6. Browser Accept-Language header
   const fromHeader = parseAcceptLanguage(req.headers?.['accept-language'], allowedCodes);
   if (fromHeader) {
     return { lang: fromHeader, source: 'header', explicit: false };
   }
 
-  // 7. Язык по умолчанию
+  // 7. Default language
   return { lang: fallback, source: 'default', explicit: false };
 }
 
@@ -124,7 +124,7 @@ function buildLangSwitchUrl(originalUrl, targetLang, options = {}) {
   try {
     const url = new URL(originalUrl || '/', 'http://localhost');
 
-    // Для админки и API не используем URL-префиксы /{lang}/ — всегда передаём явный ?lang=
+    // Admin and API do not use /{lang}/ URL prefixes: always pass an explicit ?lang=
     if (url.pathname.startsWith('/admin') || url.pathname.startsWith('/api/')) {
       url.searchParams.set('lang', normalizedTarget);
       return `${url.pathname}${url.search}`;
@@ -132,13 +132,13 @@ function buildLangSwitchUrl(originalUrl, targetLang, options = {}) {
 
     url.searchParams.delete('lang');
 
-    // Если передан точный альтернативный URL для конкретной страницы (например, статья со своим slug)
+    // If an exact alternate URL is given for the page (e.g. an article with its own slug)
     if (options.alternateMap && options.alternateMap[normalizedTarget]) {
       const altUrl = new URL(options.alternateMap[normalizedTarget], 'http://localhost');
       return `${altUrl.pathname}${url.search}`;
     }
 
-    // Снимаем старый префикс языка из pathname, если он был
+    // Strip the old language prefix from pathname, if present
     const segments = url.pathname.split('/');
     if (segments.length > 1 && segments[1]) {
       const firstSeg = normalizeLangCode(segments[1], allCodes);

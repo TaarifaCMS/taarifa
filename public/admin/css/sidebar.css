@@ -338,7 +338,7 @@ body.sidebar-collapsed .admin-nav-item {
   }
 }
 
-/* === КАСТОМНЫЙ СКРОЛЛБАР САЙДБАРА === */
+/* === CUSTOM SIDEBAR SCROLLBAR === */
 .admin-sidebar-nav {
   scrollbar-width: thin;
   scrollbar-color: rgba(148, 163, 184, 0.25) transparent;

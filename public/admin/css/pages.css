@@ -1,4 +1,4 @@
-/* --- РЕДАКТОР МАТЕРИАЛА (SUNEDITOR + ГАЗЕТНАЯ ПАНЕЛЬ) --- */
+/* --- ARTICLE EDITOR (SUNEDITOR + NEWSPAPER PANEL) --- */
 .newspaper-bar {
   display: flex;
   flex-wrap: wrap;
@@ -54,7 +54,7 @@
   margin: 18px 0;
 }
 
-/* --- МЕДИА-МЕНЕДЖЕР --- */
+/* --- MEDIA MANAGER --- */
 .media-dropzone {
   border: 2px dashed var(--ta-border-strong);
   background: var(--ta-bg);
@@ -123,7 +123,7 @@
   background-position: 0 0, 0 8px, 8px -8px, -8px 0;
 }
 
-/* --- РЕДАКТОР ТЕМ --- */
+/* --- THEME EDITOR --- */
 .theme-editor-grid {
   display: grid;
   grid-template-columns: 270px 1fr;
@@ -185,7 +185,7 @@
   resize: vertical;
 }
 
-/* --- СТАТИСТИКА И АНАЛИТИКА --- */
+/* --- STATISTICS AND ANALYTICS --- */
 .kpi-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
@@ -225,7 +225,7 @@
   align-items: start;
 }
 
-/* --- ВИДЖЕТЫ И МОДУЛИ --- */
+/* --- WIDGETS AND MODULES --- */
 .wm-group-row td {
   background: var(--ta-surface-muted);
   font-weight: 700;
@@ -253,7 +253,7 @@
   }
 }
 
-/* --- KPI КАРТОЧКИ СТАТИСТИКИ --- */
+/* --- KPI STATISTIC CARDS --- */
 .kpi-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
@@ -307,7 +307,7 @@
   color: var(--ta-primary, #0b132b);
 }
 
-/* --- ПАНЕЛЬ ПОИСКА И ФИЛЬТРОВ МАТЕРИАЛОВ --- */
+/* --- ARTICLE SEARCH AND FILTER PANEL --- */
 .ta-articles-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -435,7 +435,7 @@
   color: var(--ta-text-subtle);
 }
 
-/* --- ГАЗЕТНАЯ ВЁРСТКА ВНУТРИ SUNEDITOR --- */
+/* --- NEWSPAPER LAYOUT INSIDE SUNEDITOR --- */
 .sun-editor-editable .newspaper-lead {
   font-size: 1.12em;
   font-weight: 600;

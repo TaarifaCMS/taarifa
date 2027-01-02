@@ -183,6 +183,8 @@
     "settings_activation_none": "Нет (активировать сразу при регистрации)",
     "settings_activation_self": "Самостоятельная (подтверждение по E-mail или SMS)",
     "settings_activation_admin": "Администратором (подтверждение контакта + активация админом)",
+    "noindex_label": "noindex (запретить поисковикам индексировать эту страницу)",
+    "sidebar_open_menu": "Открыть меню",
     "settings_activation_hint": "В режимах «Самостоятельная» и «Администратором» пользователь должен подтвердить E-mail (или телефон при наличии SMS-модуля) перед входом.",
     "users_pending_activation": "Ожидает активации",
     "users_btn_activate": "Активировать",

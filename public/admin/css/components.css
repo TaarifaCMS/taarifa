@@ -1,4 +1,4 @@
-/* --- КНОПКИ --- */
+/* --- BUTTONS --- */
 .btn,
 .ta-btn {
   display: inline-flex;
@@ -120,7 +120,7 @@
   width: 100%;
 }
 
-/* --- ТАБЛИЦЫ --- */
+/* --- TABLES --- */
 .table-scroll {
   overflow-x: auto;
 }
@@ -177,7 +177,7 @@
   background: var(--ta-surface);
 }
 
-/* --- БЕЙДЖИ СТАТУСОВ --- */
+/* --- STATUS BADGES --- */
 .ta-badge,
 .badge {
   display: inline-flex;
@@ -221,7 +221,7 @@
   color: var(--ta-text-muted);
 }
 
-/* --- ВКЛАДКИ (TABS) --- */
+/* --- TABS --- */
 .ta-tabs {
   display: flex;
   gap: 8px;
@@ -251,7 +251,7 @@
   border-color: var(--ta-brand-dark);
 }
 
-/* --- LED-ИНДИКАТОРЫ СОСТОЯНИЯ --- */
+/* --- LED STATUS INDICATORS --- */
 .status-led {
   display: inline-flex;
   align-items: center;
@@ -291,7 +291,7 @@
   box-shadow: 0 1px 4px rgba(220, 38, 38, 0.4);
 }
 
-/* --- ЕДИНЫЕ МОДАЛЬНЫЕ ОКНА --- */
+/* --- SHARED MODAL DIALOGS --- */
 .ta-modal-backdrop {
   position: fixed;
   inset: 0;
@@ -373,7 +373,7 @@
   border-top: 1px solid var(--ta-border);
 }
 
-/* --- DROPDOWN МЕНЮ (ВНУТРИ КОНТЕНТА) --- */
+/* --- DROPDOWN MENU (INSIDE CONTENT) --- */
 .ta-dropdown {
   position: relative;
   display: inline-block;
@@ -412,7 +412,7 @@
   color: var(--ta-brand-dark);
 }
 
-/* --- TOAST УВЕДОМЛЕНИЯ --- */
+/* --- TOAST NOTIFICATIONS --- */
 .ta-toast-container {
   position: fixed;
   right: 20px;
@@ -438,7 +438,7 @@
 .ta-toast.is-success { border-left-color: var(--ta-brand-accent); }
 .ta-toast.is-error { border-left-color: var(--ta-danger-solid); }
 
-/* --- УТИЛИТЫ ВЁРСТКИ И ОТСТУПОВ (DESIGN SYSTEM) --- */
+/* --- LAYOUT AND SPACING UTILITIES (DESIGN SYSTEM) --- */
 .ta-hidden { display: none; }
 .ta-nowrap { white-space: nowrap; }
 .ta-text-center { text-align: center; }

@@ -32,6 +32,7 @@
     "chars": "Знакова",
     "link_title": "Уметање / измена везе",
     "link_url": "URL везе или #сидро",
+    "link_url_placeholder": "https://... или #сидро",
     "link_anchor_pick": "Или изаберите сидро / наслов странице",
     "link_anchor_none": "— Није изабрано —",
     "link_text": "Текст везе",

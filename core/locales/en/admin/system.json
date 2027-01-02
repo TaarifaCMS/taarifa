@@ -183,6 +183,8 @@
     "settings_activation_none": "None (Activate immediately)",
     "settings_activation_self": "Self (Email / SMS verification required)",
     "settings_activation_admin": "Administrator (Email/SMS verification + Admin approval)",
+    "noindex_label": "noindex (prevent search engines from indexing this page)",
+    "sidebar_open_menu": "Open menu",
     "settings_activation_hint": "In Self or Admin mode, users must verify their email (or phone if an SMS provider module is installed) before signing in.",
     "users_pending_activation": "Pending activation",
     "users_btn_activate": "Activate",

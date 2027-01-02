@@ -252,7 +252,7 @@
     </label>
     <label class="ta-checkbox-label full-col">
       <input type="checkbox" name="noindex" value="1" <%= (article && article.noindex) ? 'checked' : '' %>>
-      <span>noindex (запретить поисковикам индексировать эту страницу)</span>
+      <span><%= t('admin.noindex_label') %></span>
     </label>
   </div>
 

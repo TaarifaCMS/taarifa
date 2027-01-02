@@ -32,6 +32,7 @@
     "chars": "Символов",
     "link_title": "Вставка / редактирование ссылки",
     "link_url": "URL ссылки или #якорь",
+    "link_url_placeholder": "https://... или #якорь",
     "link_anchor_pick": "Или выберите якорь / заголовок страницы",
     "link_anchor_none": "— Не выбрано —",
     "link_text": "Текст ссылки",

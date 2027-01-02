@@ -390,7 +390,7 @@
   }
 
 
-  // Управление обложкой и галереей анонса (слева от редактора в блоке «2. Анонс»)
+  // Intro cover and gallery controls (left of the editor in the "2. Intro" block)
   let imageModalTarget = 'editor';
   let galleryList = [];
   const galJsonInput = document.getElementById('introGalleryJsonInput');

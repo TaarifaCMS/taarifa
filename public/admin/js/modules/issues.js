@@ -1,7 +1,7 @@
 (() => {
   const t = (key) => (window.TaarifaI18n ? window.TaarifaI18n.t(key) : key);
 
-  // Создание нового выпуска
+  // Create a new issue
   const createForm = document.getElementById('createIssueForm');
   if (createForm) {
     createForm.addEventListener('submit', async (e) => {
@@ -23,7 +23,7 @@
     });
   }
 
-  // Открытие модалки редактирования и кнопки действий
+  // Open the edit modal and action buttons
   document.addEventListener('click', async (e) => {
     const editBtn = e.target.closest('[data-edit-issue]');
     if (editBtn) {
@@ -89,7 +89,7 @@
     }
   });
 
-  // Сохранение изменений выпуска
+  // Save issue changes
   const editForm = document.getElementById('editIssueForm');
   if (editForm) {
     editForm.addEventListener('submit', async (e) => {
